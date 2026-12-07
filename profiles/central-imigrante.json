@@ -90,6 +90,29 @@
       "layout": "banner",
       "links": [
         {
+          "id": "mapa-brasileiros",
+          "eyebrow": "Mapa da comunidade",
+          "title": "Mapa dos Brasileiros na Espanha",
+          "description": "Descubra onde vivem os brasileiros na Espanha e ganhe a sua casa no mapa.",
+          "cta": "Ver o mapa",
+          "url": "https://mapa-brasileiros-espanha.vercel.app/",
+          "image": "assets/central-imigrante/mapa-brasileiros.webp",
+          "imageAlt": "Mapa da Espanha com as casas douradas dos primeiros moradores",
+          "tone": "red",
+          "bgWord": "MAPA",
+          "badge": "GRÁTIS",
+          "features": [
+            "Siga a @centraldoimigrante.es",
+            "Comente o nome da sua cidade num post do perfil",
+            "A sua casa aparece no mapa, num ponto sorteado da cidade (nunca no seu endereço)",
+            "O primeiro de cada cidade ganha a casa dourada de fundador"
+          ],
+          "enabled": true,
+          "utm": true,
+          "flip": true,
+          "imageFit": "photo"
+        },
+        {
           "id": "grupo-whatsapp",
           "eyebrow": "Comunidade",
           "title": "Grupo do WhatsApp",
