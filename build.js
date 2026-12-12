@@ -80,8 +80,22 @@ function isHttp(url) {
   }
 }
 
+function isSitePath(url) {
+  return (
+    /^\.\/[a-z0-9][a-z0-9./_-]*\/?$/i.test(url) &&
+    !url.includes("..") &&
+    !url.includes("//")
+  )
+}
+
 function applyUtm(url, profileId, utm) {
-  if (!url || url.startsWith("#") || url.startsWith("mailto:") || url.startsWith("tel:")) {
+  if (
+    !url ||
+    url.startsWith("#") ||
+    url.startsWith("mailto:") ||
+    url.startsWith("tel:") ||
+    isSitePath(url)
+  ) {
     return url
   }
   let parsed
@@ -116,6 +130,8 @@ function assertSafeUrl(url, label) {
   if (!value) throw new Error(`${label}: url vazia`)
   if (value === "#") return
   if (/^#[a-z0-9-]+$/.test(value)) return
+  // Página no mesmo perfil, como ./ultra-studio/. Sem protocolo e sem UTM.
+  if (isSitePath(value)) return
   let parsed
   try {
     parsed = new URL(value)
@@ -804,6 +820,7 @@ function build() {
   const urls = [
     ...(rootId ? [directoryCanonical] : [`${base}/`]),
     ...profiles.map((profile) => profileCanonical(profile, base)),
+    `${base}/douglasdev/ultra-studio/`,
   ]
   writeText(
     path.join(ROOT, "sitemap.xml"),
@@ -893,9 +910,44 @@ function assertBuilt(profiles) {
     "https://darkpagesai.vercel.app/?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=douglasdev",
     "Dark Pages sem UTM"
   )
-  expect(douglas, 'href="#curso-chuteiras"', "Placeholder de chuteiras deveria continuar #")
+  expect(
+    douglas,
+    'id="ultra-studio" href="./ultra-studio/" data-link-id="ultra-studio" class="highlight"',
+    "Ultra Studio sem card destacado na bio"
+  )
+  expect(
+    douglas,
+    "Kit completo de skills e presets de agência para criar carrosséis realistas no Claude Code e Codex.",
+    "Descrição do Ultra Studio ausente"
+  )
+  if (douglas.indexOf('id="ultra-studio"') > douglas.indexOf('id="dark-pages"')) {
+    throw new Error("Ultra Studio precisa ser o primeiro card de /douglasdev/")
+  }
+  if (/chuteir/i.test(douglas)) {
+    throw new Error("Chuteiras não pode aparecer em /douglasdev/")
+  }
+  const douglasJson = fs.readFileSync(path.join(PROFILES_DIR, "douglasdev.json"), "utf8")
+  if (/chuteir/i.test(douglasJson)) {
+    throw new Error("profiles/douglasdev.json ainda cita chuteiras")
+  }
   reject(douglas, "utm_campaign=douglasdev#", "UTM grudou num link interno")
-  reject(douglas, "curso-chuteiras?utm", "Placeholder de chuteiras não pode levar UTM")
+  reject(douglas, "ultra-studio/?utm", "Link relativo do Ultra Studio não pode levar UTM")
+  if (
+    applyUtm("./ultra-studio/", "douglasdev", { source: "instagram", medium: "bio" }) !==
+    "./ultra-studio/"
+  ) {
+    throw new Error("UTM entrou no caminho ./ultra-studio/")
+  }
+  assertSafeUrl("./ultra-studio/", "ultra-studio")
+  for (const bad of ["../ultra-studio/", "//instagram.com", "javascript:alert(1)", "ultra-studio/"]) {
+    let threw = false
+    try {
+      assertSafeUrl(bad, "teste")
+    } catch (error) {
+      threw = true
+    }
+    if (!threw) throw new Error(`URL insegura aceita: ${bad}`)
+  }
   expect(douglas, "https://instagram.com/o.douglas.dev?utm_source=instagram", "Instagram sem UTM")
   expect(
     douglas,
@@ -1076,6 +1128,35 @@ function assertBuilt(profiles) {
       throw new Error(`Página de ${profile.id} não foi gerada`)
     }
   }
+
+  const ultraIndex = path.join(ROOT, "douglasdev", "ultra-studio", "index.html")
+  if (!fs.existsSync(ultraIndex)) {
+    throw new Error("douglasdev/ultra-studio/index.html ausente. O build não pode apagar essa página.")
+  }
+  const ultraHtml = fs.readFileSync(ultraIndex, "utf8")
+  reject(ultraHtml, "Página gerada por build.js", "build.js sobrescreveu a página do Ultra Studio")
+  expect(ultraHtml, "OFFER_CONFIG", "Ultra Studio sem OFFER_CONFIG")
+  expect(ultraHtml, "Condição de Lançamento", "Oferta sem condição de lançamento")
+  expect(ultraHtml, "Feito para o seu nicho", "Vitrine de nichos ausente")
+  if (ultraHtml.includes("\u2014")) {
+    throw new Error("A página do Ultra Studio tem travessão")
+  }
+  const ultraAssets = [
+    "dittu-cover.webp",
+    "dittu-mosaic.webp",
+    "vertice-cover.webp",
+    "vertice-mosaic.webp",
+    "mila-cover.webp",
+    "mila-mosaic.webp",
+  ]
+  for (const asset of ultraAssets) {
+    if (!fs.existsSync(path.join(ROOT, "douglasdev", "ultra-studio", "assets", asset))) {
+      throw new Error(`Asset ausente: ${asset}`)
+    }
+    expect(ultraHtml, asset, `Página sem ${asset}`)
+  }
+  const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")
+  expect(sitemap, "/douglasdev/ultra-studio/", "Sitemap sem a página do Ultra Studio")
 }
 
 build()

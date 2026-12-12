@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<!-- Página estática do Ultra Studio. O node build.js não gera este arquivo e não apaga esta pasta. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      /* ============================================================
+         OFFER_CONFIG
+         Cole o preço e a URL de checkout (Hotmart, Lastlink ou Kiwify).
+         Salve este arquivo. Os campos vazios são de propósito:
+         a página mostra "Condição de Lançamento" e o botão abre o
+         Instagram de supportContact. Não invente valor. Não há timer.
+         priceCash e priceInstallments entram como texto pronto,
+         do jeito que devem aparecer para quem visita.
+         ============================================================ */
+      const OFFER_CONFIG = {
+        checkoutUrl: "",
+        priceCash: "",
+        priceInstallments: "",
+        guaranteeDays: 7,
+        supportContact: "@o.douglas.dev",
+      }
+      window.OFFER_CONFIG = OFFER_CONFIG
+      document.documentElement.classList.add("js")
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ultra Studio · Carrosséis de agência no Claude Code e no Codex</title>
+    <meta
+      name="description"
+      content="Kit de skills e presets para criar carrosséis realistas no Claude Code e no Codex, com a identidade visual do cliente. Por Douglas Dev (@o.douglas.dev)."
+    />
+    <meta name="author" content="Douglas Dev" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0F0D0C" />
+    <link rel="canonical" href="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/" />
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Ultra Studio" />
+    <meta property="og:title" content="Ultra Studio · Carrosséis de agência no Claude Code e no Codex" />
+    <meta
+      property="og:description"
+      content="Três identidades reais, um mesmo motor. Skills e presets para carrosséis 1080x1350 com o brand-kit do cliente."
+    />
+    <meta property="og:url" content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/" />
+    <meta
+      property="og:image"
+      content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/assets/vertice-mosaic-full.webp"
+    />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="2160" />
+    <meta property="og:image:height" content="1350" />
+    <meta
+      property="og:image:alt"
+      content="Sete slides do carrossel Estúdio Vértice sobre iluminação, gerados pelo Ultra Studio."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ultra Studio · Carrosséis de agência no Claude Code e no Codex" />
+    <meta
+      name="twitter:description"
+      content="Três identidades reais, um mesmo motor. Skills e presets para carrosséis 1080x1350 com o brand-kit do cliente."
+    />
+    <meta
+      name="twitter:image"
+      content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/assets/vertice-mosaic-full.webp"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="assets/dittu-cover.webp" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "inLanguage": "pt-BR",
+        "name": "Ultra Studio",
+        "description": "Kit de skills e presets para criar carrosséis realistas no Claude Code e no Codex, com a identidade visual do cliente.",
+        "url": "https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/",
+        "publisher": {
+          "@type": "Person",
+          "name": "Douglas Dev",
+          "alternateName": "@o.douglas.dev",
+          "url": "https://instagram.com/o.douglas.dev"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --cream: #fff8ef;
+        --ink: #0f0d0c;
+        --obsidian: #181615;
+        --coral: #e8421a;
+        --coral-deep: #c73512;
+        --coral-hot: #ff6a3d;
+        --peach: #ffe6da;
+        --gold: #ffc94a;
+        --muted: #6b625c;
+        --line: rgba(15, 13, 12, 0.1);
+        --card: #fffcf8;
+        --radius: 22px;
+        --shadow: 0 18px 44px rgba(15, 13, 12, 0.08);
+        --display: "Inter Tight", Inter, sans-serif;
+        --sans: Inter, "Segoe UI", sans-serif;
+        --gutter: 16px;
+        --nav: 68px;
+      }
+
+      *,
+      *::before,
+      *::after { box-sizing: border-box; }
+
+      [hidden] { display: none !important; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background-color: var(--cream);
+        background-image:
+          linear-gradient(to right, rgba(15, 13, 12, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(15, 13, 12, 0.035) 1px, transparent 1px);
+        background-size: 56px 56px;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 17px;
+        line-height: 1.55;
+        color-scheme: light;
+      }
+
+      img { max-width: 100%; height: auto; display: block; }
+      button, input, textarea { font: inherit; color: inherit; }
+      a { color: inherit; }
+      h1, h2, h3, p { margin: 0; }
+      ul, ol { margin: 0; padding: 0; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.86em;
+        overflow-wrap: break-word;
+      }
+
+      .skip {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        z-index: 50;
+        padding: 8px 12px;
+        background: var(--ink);
+        color: var(--cream);
+        border-radius: 8px;
+        text-decoration: none;
+        transform: translateY(-160%);
+      }
+      .skip:focus { transform: none; }
+
+      :focus-visible {
+        outline: 3px solid var(--coral);
+        outline-offset: 3px;
+      }
+
+      .wrap {
+        width: min(1120px, calc(100% - var(--gutter) * 2));
+        margin-inline: auto;
+        min-width: 0;
+      }
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--nav);
+        padding: 10px var(--gutter);
+        background: #fff8ef;
+        border-bottom: 1px solid rgba(15, 13, 12, 0.06);
+      }
+
+      .brand, .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        min-width: 0;
+      }
+      .brand { font-family: var(--display); font-weight: 650; letter-spacing: -0.03em; }
+      .brand-mark {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: linear-gradient(140deg, var(--coral-hot), var(--coral) 55%, var(--gold));
+        flex: none;
+      }
+      .nav-links a:not(.btn) {
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+        cursor: pointer;
+      }
+      .btn-coral { background: var(--coral-deep); color: #fff; }
+      .btn-coral:hover { background: var(--coral); }
+      .btn-ghost { background: transparent; border-color: rgba(15, 13, 12, 0.22); color: var(--ink); }
+      .btn-ghost:hover { background: rgba(15, 13, 12, 0.04); }
+      .btn-light { background: var(--cream); color: var(--ink); }
+      .btn-light:hover { background: #fff; }
+
+      .hero { padding: 20px 0 56px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--coral-deep);
+        font-family: var(--display);
+        font-size: 0.75rem;
+        font-weight: 650;
+        letter-spacing: 0.12em;
+      }
+      h1 {
+        max-width: 16ch;
+        margin-top: 16px;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2.15rem, 4.8vw, 3.85rem);
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+      .stage { margin-top: 20px; }
+      .lede {
+        max-width: 46rem;
+        margin-top: 22px;
+        font-size: 1.08rem;
+        color: var(--ink);
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .trust {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .swipe-hint {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .stage-grid {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 8px var(--gutter) 12px;
+        scroll-padding-inline: var(--gutter);
+      }
+      .shot {
+        flex: 0 0 78%;
+        scroll-snap-align: center;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+        text-decoration: none;
+        color: inherit;
+      }
+      .shot img, .zoom img, .cover-btn img, .film button img {
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .shot-meta { display: grid; gap: 2px; }
+      .shot-meta strong,
+      .shot-meta span { display: block; }
+      .shot-meta strong, .job h3, .card h3, .steps h3 {
+        font-family: var(--display);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .shot-meta span, .muted { color: var(--muted); }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+        list-style: none;
+      }
+      .chips a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 252, 248, 0.8);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .chips a:hover { background: var(--peach); border-color: transparent; }
+
+      .band, .hero, .job { scroll-margin-top: calc(var(--nav) + 16px); }
+      .band { padding: 72px 0; }
+      .band-dark {
+        background: var(--ink);
+        color: #f6f1ea;
+        background-image: none;
+      }
+      .band-dark .muted { color: rgba(246, 241, 234, 0.72); }
+      .band-peach { background: var(--peach); background-image: none; }
+
+      .eyebrow {
+        font-family: var(--display);
+        font-weight: 650;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--coral-deep);
+      }
+      .band-dark .eyebrow { color: var(--gold); }
+      .eyebrow span { margin-right: 0.35em; }
+
+      h2 {
+        max-width: 18ch;
+        margin-top: 10px;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+      }
+      .section-lede {
+        max-width: 40rem;
+        margin-top: 14px;
+        font-size: 1.05rem;
+      }
+
+      .tablist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 26px;
+      }
+      .tab {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(246, 241, 234, 0.28);
+        background: transparent;
+        color: #f6f1ea;
+        text-decoration: none;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--cream);
+        color: var(--ink);
+        border-color: var(--cream);
+      }
+
+      .js .panel { display: none; }
+      .js .panel.is-on { display: block; }
+      .panel { margin-top: 18px; }
+      .panel + .panel { margin-top: 36px; }
+      .panel-grid { display: grid; gap: 14px; }
+      .panel-grid > * { min-width: 0; }
+      .cover-btn, .zoom, .film button {
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+        text-align: left;
+        color: inherit;
+        text-decoration: none;
+        min-width: 0;
+      }
+      .cover-btn { width: min(280px, 78%); }
+      .zoom-hint, .cover-btn span {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        min-height: 32px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 248, 239, 0.94);
+        color: var(--ink);
+        font-family: var(--display);
+        font-size: 0.78rem;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .panel-note { margin-top: 12px; color: rgba(246, 241, 234, 0.78); }
+
+      .style-rail {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 2px;
+        padding-bottom: 4px;
+      }
+      .style-rail button {
+        flex: 0 0 148px;
+        scroll-snap-align: start;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: zoom-in;
+      }
+      .style-rail img {
+        width: 148px;
+        height: 185px;
+        object-fit: cover;
+        border-radius: 16px;
+        max-width: none;
+        box-shadow: var(--shadow);
+      }
+      .style-rail span {
+        display: block;
+        margin-top: 8px;
+        font-family: var(--display);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .jobs {
+        display: grid;
+        gap: 16px;
+        margin-top: 22px;
+        list-style: none;
+        align-items: start;
+      }
+      .job {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 0;
+        display: grid;
+        overflow: hidden;
+        scroll-margin-top: calc(var(--nav) + 16px);
+      }
+      .job-shot {
+        display: grid;
+        color: inherit;
+        text-decoration: none;
+        cursor: zoom-in;
+      }
+      .job-shot img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .job-shot .zoom-hint { display: none; }
+      .style-tag {
+        justify-self: start;
+        margin: 14px 16px 0;
+        min-height: 28px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--coral-deep);
+        font-family: var(--display);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .job-copy {
+        display: grid;
+        gap: 8px;
+        padding: 8px 16px 18px;
+      }
+      .job-index {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        color: var(--coral-deep);
+        font-size: 0.78rem;
+      }
+      .job h3 { font-size: 1.35rem; }
+      .job p { color: var(--ink); }
+      .pill {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--ink);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .job-shot .zoom-hint { right: 12px; bottom: 12px; }
+
+      .modes {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .modes article, .card, .offer-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .modes article { background: #fff; }
+      .modes h3, .card h3 { font-size: 1.35rem; margin-top: 6px; }
+
+      .split, .kit, .steps { display: grid; gap: 12px; margin-top: 28px; }
+      .card ul, .checks { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
+      .card li, .checks li { display: flex; gap: 10px; align-items: flex-start; }
+      .dot {
+        width: 8px;
+        height: 8px;
+        margin-top: 8px;
+        border-radius: 50%;
+        background: var(--coral-deep);
+        flex: none;
+      }
+      .tick, .check {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        border-radius: 50%;
+        background: var(--coral);
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .tick::after, .check::after {
+        content: "";
+        width: 7px;
+        height: 4px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg) translate(0, -1px);
+      }
+      .card.no .tick { background: var(--ink); }
+
+      .kit article {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .kit h3 { font-size: 1.28rem; margin: 8px 0; }
+      .idx {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        color: var(--coral-deep);
+        font-size: 0.78rem;
+      }
+
+      .steps { list-style: none; }
+      .steps li {
+        background: var(--obsidian);
+        border-radius: var(--radius);
+        padding: 20px;
+        border: 1px solid rgba(246, 241, 234, 0.08);
+      }
+      .steps .num {
+        font-family: var(--display);
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--gold);
+        letter-spacing: -0.04em;
+      }
+      .steps h3 { margin: 8px 0; font-size: 1.35rem; }
+      .steps p { color: rgba(246, 241, 234, 0.78); }
+
+      .offer-head h2 { max-width: 16ch; }
+      .film {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .film button img { width: 100%; }
+      .offer-grid { display: grid; gap: 16px; margin-top: 18px; }
+      .checks { margin-top: 18px; }
+      .band-dark .checks { color: #f6f1ea; }
+      .use-line { margin-top: 16px; color: rgba(246, 241, 234, 0.78); }
+      .offer-card {
+        background: var(--obsidian);
+        color: #f6f1ea;
+        border-color: rgba(246, 241, 234, 0.1);
+        box-shadow: none;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .offer-kicker {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-size: 0.78rem;
+      }
+      .offer-price {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2.4rem, 5vw, 3.4rem);
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .offer-installments { color: rgba(246, 241, 234, 0.8); }
+      .offer-note { color: rgba(246, 241, 234, 0.78); }
+      .offer-card .btn { width: 100%; margin-top: 6px; }
+      .seal {
+        margin-top: 6px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: var(--peach);
+        color: var(--ink);
+      }
+      .seal strong { font-family: var(--display); }
+
+      .faq { margin-top: 22px; border-top: 1px solid var(--line); }
+      .faq-item { border-bottom: 1px solid var(--line); }
+      .faq-item summary {
+        cursor: pointer;
+        list-style: none;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-family: var(--display);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-size: 1.05rem;
+      }
+      .faq-item summary::-webkit-details-marker { display: none; }
+      .faq-item summary::after {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-right: 2px solid var(--coral-deep);
+        border-bottom: 2px solid var(--coral-deep);
+        transform: rotate(45deg);
+        flex: none;
+      }
+      .faq-item[open] summary::after { transform: rotate(225deg); }
+      .faq-body { padding: 0 0 18px; max-width: 44rem; color: var(--ink); }
+      .faq-body p + p { margin-top: 8px; }
+
+      .site-footer {
+        background: var(--ink);
+        color: #f6f1ea;
+        padding: 36px 0 calc(36px + env(safe-area-inset-bottom));
+      }
+      .footer-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 32px;
+        justify-content: space-between;
+        align-items: end;
+      }
+      .wordmark {
+        font-family: var(--display);
+        font-weight: 650;
+        font-size: 1.4rem;
+        letter-spacing: -0.04em;
+      }
+      .footer-nav { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+      .footer-nav a { color: #f6f1ea; font-weight: 550; }
+
+      .dock {
+        position: fixed;
+        z-index: 25;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+      }
+      .dock .btn { width: 100%; min-height: 48px; }
+      .dock.is-hidden { visibility: hidden; }
+      body:has(dialog[open]) .dock { visibility: hidden; }
+
+      .lightbox {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        width: auto;
+        max-width: min(1120px, calc(100% - 16px));
+        max-height: calc(100dvh - 16px);
+        overflow: visible;
+      }
+      .lightbox::backdrop { background: rgba(15, 13, 12, 0.9); }
+      .lb-stage {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "close close close"
+          "prev img next"
+          "cap cap cap";
+        align-items: center;
+        gap: 8px;
+      }
+      .lb-stage img {
+        grid-area: img;
+        justify-self: center;
+        max-width: 100%;
+        max-height: calc(100dvh - 150px);
+        width: auto;
+        height: auto;
+        border-radius: 16px;
+        background: var(--obsidian);
+        box-shadow: none;
+      }
+      .lb-close, .lb-prev, .lb-next {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--cream);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .lb-close { grid-area: close; justify-self: end; }
+      .lb-prev { grid-area: prev; }
+      .lb-next { grid-area: next; }
+      .lb-meta { grid-area: cap; color: #f6f1ea; text-align: center; font-size: 0.92rem; }
+
+      @media (min-width: 720px) {
+        .jobs, .modes, .split { grid-template-columns: 1fr 1fr; }
+      }
+
+      @media (min-width: 760px) {
+        :root { --gutter: 24px; }
+        .nav-cta { display: inline-flex; }
+        .stage-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+          overflow: visible;
+          margin-inline: 0;
+          padding: 18px 0 0;
+          align-items: start;
+        }
+        .shot { flex: none; }
+        .stage-grid .shot:nth-child(1),
+        .stage-grid .shot:nth-child(3) { margin-top: 8px; }
+        .swipe-hint { display: none; }
+        .panel-grid {
+          grid-template-columns: 280px minmax(0, 1fr);
+          align-items: start;
+        }
+        .cover-btn { width: 100%; }
+        .kit { grid-template-columns: 1fr 1fr; }
+        .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .offer-grid { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); align-items: start; }
+        .dock { display: none; }
+      }
+
+      @media (max-width: 759px) {
+        .nav-cta { display: none; }
+        body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+        .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      }
+
+      @media (min-width: 1040px) {
+        .kit { grid-template-columns: 1fr 1fr 1fr; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      body {
+        background-color: #fff8ef;
+        color: #0f0f10;
+        color-scheme: light;
+        background-image:
+          linear-gradient(to right, #ece6dc 1px, transparent 1px),
+          linear-gradient(to bottom, #ece6dc 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+      h1, h2, .display {
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        color: #0f0f10;
+      }
+      .nav {
+        background: rgba(251, 248, 243, 0.94);
+        color: #0f0f10;
+        border-bottom: 1px solid #eae4da;
+      }
+      .btn-coral, .btn-light { background: #e8421a; color: #fff; }
+      .btn-coral:hover, .btn-light:hover { background: #ff6a3d; }
+      .pill-solid {
+        display: inline-block;
+        background: #e8421a;
+        color: #fff;
+        border-radius: 10px;
+        padding: 0.02em 0.28em 0.06em;
+        line-height: 1.15;
+      }
+      .light { background: transparent; }
+      .ink {
+        background: #0b0b0c;
+        color: #f7f2eb;
+        background-image: none;
+      }
+      .ink h2, .ink h3, .ink p { color: #f7f2eb; }
+      .ink .eyebrow, .ink .style-rail span { color: #ff6a3d; }
+      .band-dark { background: #0b0b0c; color: #f7f2eb; }
+      .mod { display: grid; gap: 22px; margin-top: 36px; }
+      .mod-side h3 { font-size: 1.7rem; max-width: 8ch; margin-top: 12px; }
+      .mod-kicker { margin-top: 8px; color: #e8421a; font-family: var(--display); font-weight: 800; letter-spacing: 0.14em; font-size: 0.78rem; }
+      .num-badge {
+        display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px;
+        background: #111; color: #fff; font-family: var(--display); font-weight: 800;
+      }
+      .mod-grid, .choice-grid { display: grid; gap: 14px; }
+      .wcard {
+        background: #fff; border: 1px solid #eae4da; border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 15, 16, 0.05); overflow: hidden;
+      }
+      .wcard img.shot-top, .wcard .shot-top { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #111; }
+      .wcard .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px; background: #141210; }
+      .wcard .trio img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+      .wcard .body { padding: 16px 18px 18px; }
+      .wcard h3 { font-size: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .wcard p { margin-top: 8px; color: #3a3533; }
+      .pill-solid.sm { font-size: 0.68rem; letter-spacing: 0.06em; border-radius: 999px; padding: 0.28em 0.55em; }
+      .forget-kicker { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; letter-spacing: 0.14em; font-size: 0.78rem; }
+      .forget-kicker i { width: 8px; height: 8px; border-radius: 50%; background: #e8421a; display: inline-block; }
+      @font-face {
+        font-family: "Pacifico Local";
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: url("assets/pacifico-latin.woff2") format("woff2");
+      }
+      .struck { display: flex; flex-wrap: wrap; gap: 16px 22px; list-style: none; margin-top: 28px; justify-content: center; }
+      .struck li { width: 92px; text-align: center; font-size: 0.78rem; font-weight: 600; color: #0f0f10; }
+      .struck .ico { display: block; width: 72px; height: 72px; margin: 0 auto 8px; }
+      .black-banner {
+        margin-top: 28px; background: #0d0d0f; color: #fff; border-radius: 24px; padding: 28px;
+        display: grid; gap: 18px; align-items: center;
+        overflow: hidden;
+      }
+      .black-banner h2 { color: #fff; }
+      .black-banner .orange { color: #ff6a3d; }
+      .mini-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .mini-pills span { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 8px 12px; font-size: 0.85rem; }
+      .banner-art { display: flex; gap: 10px; align-items: flex-end; }
+      .banner-art img { width: 28%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 30px rgba(0,0,0,.35); }
+      .banner-art img:nth-child(2) { transform: translateY(-16px) rotate(-4deg); width: 34%; }
+      .round-btn {
+        width: 56px; height: 56px; border-radius: 50%; background: #e8421a; color: #fff;
+        display: grid; place-items: center; text-decoration: none; font-size: 1.3rem; justify-self: end;
+      }
+      .rail-controls { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+      .rail-track { flex: 1; height: 3px; background: rgba(255,255,255,.16); border-radius: 99px; overflow: hidden; }
+      .rail-track span { display: block; height: 100%; width: 20%; background: #e8421a; }
+      .rail-controls button {
+        width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+        background: transparent; color: #fff; cursor: pointer;
+      }
+      .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; position: relative; }
+      .flow::before {
+        content: ""; position: absolute; left: 8%; right: 8%; top: 18px; border-top: 2px dashed #e8421a;
+      }
+      .flow-step { position: relative; }
+      .flow-n {
+        width: 36px; height: 36px; border-radius: 50%; background: #e8421a; color: #fff;
+        display: grid; place-items: center; font-family: var(--display); font-weight: 800; margin-bottom: 12px; position: relative; z-index: 1;
+      }
+      .flow-step h3 { font-size: 1rem; margin-bottom: 8px; }
+      .mini {
+        background: #121110; color: #f7f2eb; border-radius: 16px; padding: 12px; min-height: 180px;
+      }
+      .mini small { display: block; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb199; font-size: 0.68rem; margin-bottom: 8px; }
+      .swatches { display: flex; gap: 6px; }
+      .swatches i { width: 28px; height: 28px; border-radius: 8px; display: block; }
+      .mini ol { margin-top: 8px; display: grid; gap: 6px; font-size: 0.85rem; }
+      .mini .fake-btn { display: inline-flex; margin-top: 10px; background: #e8421a; color: #fff; border-radius: 999px; padding: 8px 12px; text-decoration: none; font-weight: 700; font-size: 0.85rem; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .choice { padding: 22px; }
+      .choice b.big { font-family: var(--display); font-weight: 800; font-size: 3rem; color: #e8421a; line-height: 1; }
+      .choice h3 { margin-top: 8px; }
+      .checks-white { display: grid; gap: 10px; padding: 18px 20px; margin-top: 14px; }
+      .checks-white li { display: flex; gap: 10px; align-items: flex-start; }
+      .orange-slab {
+        background: #e8421a; color: #fff; border-radius: 24px; padding: 28px;
+        display: grid; gap: 22px;
+      }
+      .orange-slab h2 { color: #fff; }
+      .orange-slab li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.35); }
+      .orange-slab li:first-child { border-top: 0; }
+      .orange-ico { width: 36px; height: 36px; border-radius: 12px; background: #fff; color: #e8421a; display: grid; place-items: center; flex: none; font-weight: 800; }
+      .offer-card { background: #121110; color: #f7f2eb; border-radius: 22px; }
+      .offer-kicker { color: #ff6a3d; }
+      .site-footer { background: #fbf8f3; color: #0f0f10; }
+      .style-tag { background: rgba(232, 66, 26, 0.16); color: #e8421a; }
+      .ink .job { background: #121110; border-color: rgba(255,255,255,.08); }
+      .ink .job p, .ink .job h3 { color: #f7f2eb; }
+      .tab { color: #f7f2eb; border-color: rgba(255,255,255,.25); }
+      .tab[aria-selected="true"] { background: #e8421a; color: #fff; border-color: #e8421a; }
+      @media (min-width: 860px) {
+        .mod { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+        .mod-grid { grid-template-columns: 1fr 1fr; }
+        .choice-grid { grid-template-columns: 1fr 1fr; }
+        .checks-white { grid-template-columns: 1fr 1fr; }
+        .black-banner { grid-template-columns: 1.1fr 0.9fr; }
+        .orange-slab { grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+      }
+      @media (max-width: 800px) {
+        .flow { grid-template-columns: 1fr 1fr; }
+        .flow::before { display: none; }
+      }
+
+      .promo-bar{background:#0f0d0c;color:#fff;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 16px;font-size:13px;font-weight:600}
+      .promo-bar a{color:#fff;text-decoration:none}
+      .bd-hero{text-align:center;min-height:100svh;display:flex;flex-direction:column}
+      .bd-hero-inner{max-width:920px;margin:auto;padding:48px 20px 64px}
+      .logo-ultra{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,64px);letter-spacing:-0.05em;line-height:.86;color:#0f0d0c}
+      .logo-studio{display:inline-block;margin-top:6px;background:#e8421a;color:#fff;font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:clamp(18px,2.4vw,26px);padding:6px 14px 7px;transform:rotate(-1.5deg)}
+      .logo-micro{margin:12px 0 0;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0f0d0c}
+      .proof-pill{display:inline-flex;align-items:center;gap:8px;margin:28px 0 18px;background:#0f0d0c;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600}
+      .proof-pill i{width:8px;height:8px;border-radius:50%;background:#ff6a3d;box-shadow:0 0 10px #ff6a3d}
+      .bd-hero h1{max-width:18em;margin:0 auto;font-family:var(--display);font-weight:800;font-size:clamp(34px,4.6vw,56px);letter-spacing:-0.03em;line-height:1.06;color:#0f0d0c}
+      .bd-hero h1 .pill-solid{display:table;margin:8px auto;padding:.08em .28em .12em}
+      .bd-sub{max-width:38rem;margin:18px auto 0;color:#5a5550;font-size:1.05rem}
+      .bd-sub strong{display:block;color:#0f0d0c;margin-top:4px}
+      .cta-giant{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;background:#e8421a;color:#fff;border-radius:999px;padding:20px 44px;font-family:var(--display);font-weight:800;letter-spacing:.04em;text-decoration:none;box-shadow:0 16px 40px rgba(232,66,26,.35)}
+      .cta-giant:hover{background:#ff6a3d}
+      .cta-note{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#0f0d0c;color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}
+      .dark-shell-wrap{width:min(1180px,calc(100% - 32px));margin:8px auto 28px}
+      .dark-shell{background:#0f0d0c;color:#f7f2eb;border-radius:28px;padding:8px 8px 20px}
+      .dark-shell .wrap{width:min(1080px,calc(100% - 16px))}
+      .dark-shell .band{background:transparent}
+      .nav{background:rgba(255,248,239,.94)}
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <main id="conteudo">
+<section class="bd-hero" id="abertura">
+        <div class="promo-bar">
+          <span>Ultra Studio · Acesso vitalício</span>
+          <a class="pill-solid sm" href="#oferta">Condição de Lançamento</a>
+        </div>
+        <div class="bd-hero-inner">
+          <p class="logo-ultra">ULTRA</p>
+          <div class="logo-studio">STUDIO</div>
+          <p class="logo-micro">◆ SISTEMA DE CRIAÇÃO COM IA</p>
+          <p class="proof-pill"><i></i> +10 nichos reais já validados no Ultra Studio</p>
+          <h1>Todas as nossas ferramentas, com acesso vitalício, para você<span class="pill-solid">criar carrosséis com cara de agência</span>em minutos com a ajuda do Claude.</h1>
+          <p class="bd-sub">O sistema completo para criar carrosséis estáticos e em vídeo, prontos para postar todos os dias.<strong>Paleta, tipo, foto e textura saem do brand-kit.json.</strong></p>
+          <div>
+            <a class="cta-giant" id="hero-cta" data-keep-label href="#oferta">QUERO MEU ULTRA STUDIO →</a>
+          </div>
+          <div><span class="cta-note">● Acesso vitalício · 100% editável</span></div>
+        </div>
+      </section>
+<header class="nav" id="topo">
+      <a class="brand" href="#topo">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Ultra Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="../">Douglas Dev</a>
+        <a class="btn btn-coral nav-cta" id="header-cta" href="#oferta">Condição de lançamento</a>
+      </div>
+    </header>
+      <div class="dark-shell-wrap"><div class="dark-shell">
+<section class="band ink" id="vitrine" aria-labelledby="vitrine-title">
+        <div class="wrap">
+          <p class="eyebrow">01 / VITRINE REAL · ULTRA STUDIO</p>
+          <h2 id="vitrine-title" class="display">Veja tudo o que o <span style="color:#ff6a3d">Ultra Studio</span> cria por você.</h2>
+          <p class="section-lede">Nutrição, arquitetura e lifestyle, gerados de verdade. Capa e carrossel completo em 1080x1350. Toque para inspecionar.</p>
+          <div class="tablist" role="tablist" aria-label="Carrosséis gerados">
+            <a class="tab" id="tab-dittu" href="#painel-dittu" role="tab" aria-selected="true" aria-controls="painel-dittu" data-tab="dittu">Dark Glow Científico</a>
+            <a class="tab" id="tab-vertice" href="#painel-vertice" role="tab" aria-selected="false" aria-controls="painel-vertice" data-tab="vertice">Editorial Claro</a>
+            <a class="tab" id="tab-mila" href="#painel-mila" role="tab" aria-selected="false" aria-controls="painel-mila" data-tab="mila">Colagem Editorial Pop</a>
+          </div>
+
+          <div class="panel is-on" id="painel-dittu" role="tabpanel" aria-labelledby="tab-dittu">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="dittu">
+                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team em dark glow esmeralda." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/dittu-mosaic-full.webp" data-full="assets/dittu-mosaic-full.webp" data-shot="dittu-mosaic" data-caption="Dittu Team · 7 slides · Dark Glow científico" aria-label="Ampliar os 7 slides do carrossel Dittu Team">
+                <img src="assets/dittu-mosaic.webp" width="1400" height="872" alt="Sete slides do carrossel Dittu Team sobre peptídeos, do gancho à chamada final." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Dittu Team · Nutrição e ciência · dark glow e esmeralda.</p>
+          </div>
+
+          <div class="panel" id="painel-vertice" role="tabpanel" aria-labelledby="tab-vertice">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="vertice">
+                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro com terracota." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/vertice-mosaic-full.webp" data-full="assets/vertice-mosaic-full.webp" data-shot="vertice-mosaic" data-caption="Estúdio Vértice · 7 slides e o painel do brand-kit" aria-label="Ampliar os 7 slides do carrossel Estúdio Vértice">
+                <img src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Sete slides do carrossel Estúdio Vértice sobre iluminação e o painel do brand-kit dessa identidade." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Estúdio Vértice · Arquitetura e interiores · editorial claro, quente, terracota. O último quadro é o brand-kit dessa peça.</p>
+          </div>
+
+          <div class="panel" id="painel-mila" role="tabpanel" aria-labelledby="tab-mila">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="mila">
+                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem editorial pop." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/mila-mosaic-full.webp" data-full="assets/mila-mosaic-full.webp" data-shot="mila-mosaic" data-caption="Studio Mila · 6 slides · Colagem Editorial Pop" aria-label="Ampliar os 6 slides do carrossel Studio Mila">
+                <img src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Seis slides do carrossel Studio Mila sobre rotina leve, em colagem editorial pop." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Studio Mila · Lifestyle feminino · colagem editorial pop.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band ink" id="nichos" aria-labelledby="nichos-title">
+        <div class="wrap">
+          <p class="eyebrow">10 PROFISSÕES · CAPAS REAIS</p>
+          <h2 id="nichos-title" class="display">Feito para o seu nicho</h2>
+          <p class="section-lede">Cada profissão entra com a própria identidade no <code>brand-kit.json</code>: paleta, tipografia, direção de foto, grading e textura. As capas abaixo são peças reais desse fluxo. Toque para ver em 1080x1350.</p>
+          <div class="style-rail" aria-label="Amplitude de estilos">
+            <button type="button" data-open-shot="blogueiras" data-gallery="nichos"><img src="assets/mila-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Editorial Pop</span></button>
+            <button type="button" data-open-shot="nutricionistas" data-gallery="nichos"><img src="assets/dittu-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Dark Glow</span></button>
+            <button type="button" data-open-shot="medicos" data-gallery="nichos"><img src="assets/medicos-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Editorial Clínico</span></button>
+            <button type="button" data-open-shot="dentistas" data-gallery="nichos"><img src="assets/dentistas-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Clean Luxury</span></button>
+            <button type="button" data-open-shot="imobiliarias" data-gallery="nichos"><img src="assets/imobiliaria-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Luxo Escuro</span></button>
+            <button type="button" data-open-shot="personais" data-gallery="nichos"><img src="assets/personal-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Dark Sport</span></button>
+            <button type="button" data-open-shot="fisio" data-gallery="nichos"><img src="assets/fisio-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Orgânico</span></button>
+            <button type="button" data-open-shot="manicures" data-gallery="nichos"><img src="assets/manicures-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Pop</span></button>
+            <button type="button" data-open-shot="estetica" data-gallery="nichos"><img src="assets/estetica-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Botânico Glass</span></button>
+            <button type="button" data-open-shot="cabelo" data-gallery="nichos"><img src="assets/cabelo-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Revista Fashion</span></button>
+          </div>
+          <div class="rail-controls">
+            <div class="rail-track" aria-hidden="true"><span id="rail-bar"></span></div>
+            <button type="button" id="rail-prev" aria-label="Ver estilos anteriores">←</button>
+            <button type="button" id="rail-next" aria-label="Ver próximos estilos">→</button>
+          </div>
+          <ul class="jobs">
+            <li class="job" id="nicho-blogueiras">
+              <a class="job-shot" href="assets/mila-cover-full.webp" data-full="assets/mila-cover-full.webp" data-gallery="nichos" data-shot="blogueiras" data-caption="Studio Mila · Lifestyle · Colagem Editorial Pop · 1080x1350" aria-label="Ampliar a capa Studio Mila em 1080x1350">
+                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, rotina leve, colagem editorial pop." loading="lazy" />
+                <span class="style-tag">Colagem Editorial Pop</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">01 /</p>
+                <h3>Blogueiras</h3>
+                <p>Studio Mila. Lifestyle e criadoras de conteúdo, com foto do celular ou cena gerada.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-nutricionistas">
+              <a class="job-shot" href="assets/dittu-cover-full.webp" data-full="assets/dittu-cover-full.webp" data-gallery="nichos" data-shot="nutricionistas" data-caption="Dittu Team · Nutrição · Dark Glow esmeralda · 1080x1350" aria-label="Ampliar a capa Dittu Team em 1080x1350">
+                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team sobre peptídeos, dark glow esmeralda." loading="lazy" />
+                <span class="style-tag">Dark Glow</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">02 /</p>
+                <h3>Nutricionistas</h3>
+                <p>Dittu Team. Carrossel científico, com autoridade e leitura clara.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-medicos">
+              <a class="job-shot" href="assets/medicos-cover-full.webp" data-full="assets/medicos-cover-full.webp" data-gallery="nichos" data-shot="medicos" data-caption="Dr. Henrique Alves · Cardiologia · Editorial clínico · 1080x1350" aria-label="Ampliar a capa de cardiologia em 1080x1350">
+                <img src="assets/medicos-cover.webp" width="900" height="1125" alt="Capa de check-up cardiológico do Dr. Henrique Alves, editorial clínico claro." loading="lazy" />
+                <span class="style-tag">Editorial Clínico</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">03 /</p>
+                <h3>Médicos</h3>
+                <p>Dr. Henrique Alves, cardiologia. Conteúdo informativo com sobriedade editorial.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-dentistas">
+              <a class="job-shot" href="assets/dentistas-cover-full.webp" data-full="assets/dentistas-cover-full.webp" data-gallery="nichos" data-shot="dentistas" data-caption="Clínica Lumière Odonto · Clean luxury · 1080x1350" aria-label="Ampliar a capa da Clínica Lumière Odonto em 1080x1350">
+                <img src="assets/dentistas-cover.webp" width="900" height="1125" alt="Capa da Clínica Lumière Odonto sobre lentes de contato dental, branco e ouro champagne." loading="lazy" />
+                <span class="style-tag">Clean Luxury</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">04 /</p>
+                <h3>Dentistas</h3>
+                <p>Clínica Lumière Odonto. Estética dental e educação de pacientes, branco e ouro champagne.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-imobiliarias">
+              <a class="job-shot" href="assets/imobiliaria-cover-full.webp" data-full="assets/imobiliaria-cover-full.webp" data-gallery="nichos" data-shot="imobiliarias" data-caption="Vanguard Imóveis · Luxo escuro e bronze · 1080x1350" aria-label="Ampliar a capa Vanguard Imóveis em 1080x1350">
+                <img src="assets/imobiliaria-cover.webp" width="900" height="1125" alt="Capa Vanguard Imóveis, apartamento de alto padrão ao entardecer, luxo escuro e bronze." loading="lazy" />
+                <span class="style-tag">Luxo Escuro</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">05 /</p>
+                <h3>Imobiliárias e corretores</h3>
+                <p>Vanguard Imóveis. Vitrine de alto padrão e guia de compra, escuro e bronze.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-personais">
+              <a class="job-shot" href="assets/personal-cover-full.webp" data-full="assets/personal-cover-full.webp" data-gallery="nichos" data-shot="personais" data-caption="Treinador Lucas Braga · Dark sport · 1080x1350" aria-label="Ampliar a capa do Treinador Lucas Braga em 1080x1350">
+                <img src="assets/personal-cover.webp" width="900" height="1125" alt="Capa de treino de perna do Treinador Lucas Braga, preto e verde-lima." loading="lazy" />
+                <span class="style-tag">Dark Sport</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">06 /</p>
+                <h3>Personal trainers</h3>
+                <p>Treinador Lucas Braga. Treino, mito e chamada para consultoria, preto e verde-lima.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-fisioterapeutas">
+              <a class="job-shot" href="assets/fisio-cover-full.webp" data-full="assets/fisio-cover-full.webp" data-gallery="nichos" data-shot="fisio" data-caption="Instituto Kineo Fisio · Orgânico, areia e verde sálvia · 1080x1350" aria-label="Ampliar a capa do Instituto Kineo Fisio em 1080x1350">
+                <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa do Instituto Kineo Fisio sobre dor lombar, editorial orgânico areia e verde sálvia." loading="lazy" />
+                <span class="style-tag">Orgânico</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">07 /</p>
+                <h3>Fisioterapeutas</h3>
+                <p>Instituto Kineo Fisio. Postura, reabilitação e alívio de dores, areia e verde sálvia.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-manicures">
+              <a class="job-shot" href="assets/manicures-cover-full.webp" data-full="assets/manicures-cover-full.webp" data-gallery="nichos" data-shot="manicures" data-caption="Atelier Bella Unhas · Colagem pop bordô e rosa · 1080x1350" aria-label="Ampliar a capa Atelier Bella Unhas em 1080x1350">
+                <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas, alongamento em gel, colagem pop bordô e rosa." loading="lazy" />
+                <span class="style-tag">Colagem Pop</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">08 /</p>
+                <h3>Manicures</h3>
+                <p>Atelier Bella Unhas. Portfólio, agenda e tendência, bordô e rosa.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-esteticistas">
+              <a class="job-shot" href="assets/estetica-cover-full.webp" data-full="assets/estetica-cover-full.webp" data-gallery="nichos" data-shot="estetica" data-caption="Pele Viva Estética · Botânico glass · 1080x1350" aria-label="Ampliar a capa Pele Viva Estética em 1080x1350">
+                <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva Estética sobre a ordem da rotina facial, visual botânico e glass." loading="lazy" />
+                <span class="style-tag">Botânico Glass</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">09 /</p>
+                <h3>Esteticistas</h3>
+                <p>Pele Viva Estética. Procedimento, skincare e rotina, com visual de clínica.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+            <li class="job" id="nicho-cabeleireiras">
+              <a class="job-shot" href="assets/cabelo-cover-full.webp" data-full="assets/cabelo-cover-full.webp" data-gallery="nichos" data-shot="cabelo" data-caption="Maison Hair Studio · Revista fashion, grafite e champagne · 1080x1350" aria-label="Ampliar a capa Maison Hair Studio em 1080x1350">
+                <img src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio, morena iluminada, revista fashion grafite e champagne." loading="lazy" />
+                <span class="style-tag">Revista Fashion</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">10 /</p>
+                <h3>Cabeleireiras</h3>
+                <p>Maison Hair Studio. Transformação, cuidado capilar e vitrine de salão, grafite e champagne.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
+            </li>
+          </ul>
+          <div class="modes">
+            <article>
+              <p class="eyebrow">Modo A</p>
+              <h3>Gerar a cena</h3>
+              <p>Chave de Gemini, fal.ai ou OpenAI no <code>.env</code>. O motor cria a foto e aplica o grading da marca.</p>
+            </article>
+            <article>
+              <p class="eyebrow">Modo B</p>
+              <h3>Suas fotos</h3>
+              <p>Solte arquivos do celular ou do estúdio em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+      </div></div>
+      <section class="band light hero" id="kit" aria-labelledby="kit-title">
+        <div class="wrap">
+          <h2 id="kit-title" class="display">Todos os produtos com acesso vitalício dentro do <span class="pill-solid">Ultra Studio.</span></h2>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">01</span>
+              <h3>Motor de criação</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <a href="./maquina/"><img class="shot-top" src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Prévia da Máquina de Carrosséis com slides reais." loading="lazy" /></a>
+                <div class="body">
+                  <h3><a href="./maquina/">Máquina de Carrosséis</a> <span class="pill-solid sm">LANÇAMENTO</span></h3>
+                  <p>Gera o carrossel no navegador, da capa ao último slide. Abre a prévia em <a href="./maquina/">./maquina/</a>.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/dittu-mosaic.webp" width="1400" height="872" alt="Sete slides do carrossel Dittu Team." loading="lazy" />
+                <div class="body">
+                  <h3>Carrosséis com Claude</h3>
+                  <p>As 4 skills pedem o tema, montam o storyboard e exportam os slides dentro do Claude Code, do Codex ou do Cursor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, dark glow." loading="lazy" />
+                  <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro." loading="lazy" />
+                  <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem pop." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>4 presets e 10 composições</h3>
+                  <p>Dark Glow, Editorial Claro e Colagem Editorial Pop, mais editorial-serif, condensado-impacto e fundo-chapado-recorte. A colagem pop traz 10 composições.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Carrossel Estúdio Vértice com o painel do brand-kit." loading="lazy" />
+                <div class="body">
+                  <h3>Brand kit e QA visual automático</h3>
+                  <p>Paleta, tipografia mista e direção fotográfica mudam o resultado inteiro. O último quadro do Estúdio Vértice é o brand-kit dessa peça.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team revisada para publicação." loading="lazy" />
+                <div class="body">
+                  <h3>QA visual automático</h3>
+                  <p>A skill qa-visual revisa o slide antes de exportar o PNG 1080x1350.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">02</span>
+              <h3>Estrutura e fluxo</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva, cena gerada." loading="lazy" />
+                  <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas." loading="lazy" />
+                  <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa Instituto Kineo Fisio." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>Modo duplo de fotos</h3>
+                  <p>Gere a cena com Gemini, fal.ai ou OpenAI no <code>.env</code>, ou solte suas fotos em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio em 1080x1350." loading="lazy" />
+                <div class="body">
+                  <h3>Motor offline 1080x1350 e fontes OFL</h3>
+                  <p>Playwright monta o slide na máquina, com Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat embutidas. Instalador em 1 clique no Mac (<code>.command</code>) e no Windows (<code>.bat</code>).</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band light" id="esquece" aria-labelledby="esquece-title">
+        <div class="wrap">
+          <p class="forget-kicker"><i></i> ESQUECE TUDO ISSO</p>
+          <h2 id="esquece-title" class="display">Você não precisa mais pagar caro por <span style="color:#e8421a">designer ou agência.</span></h2>
+          <ul class="struck" aria-label="Ferramentas que o fluxo substitui">
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#001E36"/>
+                <rect x="1.4" y="1.4" width="73.2" height="73.2" rx="14.6" fill="none" stroke="#31A8FF" stroke-width="1.4"/>
+                <text x="38" y="48" text-anchor="middle" fill="#31A8FF" font-family="Plus Jakarta Sans, Inter Tight, sans-serif" font-size="30" font-weight="800">Ps</text>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Photoshop
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#1E1E1E"/>
+                <g transform="translate(22 13) scale(0.84)">
+                  <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
+                  <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
+                  <path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
+                  <path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
+                  <path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
+                </g>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Figma
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <defs>
+                  <linearGradient id="canva-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00C4CC"/>
+                    <stop offset="50%" stop-color="#3F7CEB"/>
+                    <stop offset="100%" stop-color="#7D2AE8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="76" height="76" rx="16" fill="url(#canva-grad)"/>
+                <text x="38" y="46" text-anchor="middle" fill="#fff" font-family="Pacifico Local, cursive" font-size="20">Canva</text>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Canva
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#F4F1EC"/>
+                <rect x="1" y="1" width="74" height="74" rx="15" fill="none" stroke="#E4DDD4"/>
+                <g fill="none" stroke="#2A2624" stroke-width="2.2">
+                  <rect x="22" y="22" width="14" height="14" rx="2"/>
+                  <rect x="40" y="22" width="14" height="14" rx="2"/>
+                  <rect x="22" y="40" width="14" height="14" rx="2"/>
+                  <rect x="40" y="40" width="14" height="14" rx="2"/>
+                </g>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Templates
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <defs>
+                  <linearGradient id="design-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#31A8FF"/>
+                    <stop offset="100%" stop-color="#7D2AE8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="76" height="76" rx="16" fill="url(#design-grad)"/>
+                <path fill="#fff" d="M24 50l6.2-1.4 16-16a2.2 2.2 0 0 0 0-3.1l-3.7-3.7a2.2 2.2 0 0 0-3.1 0l-16 16L24 50zm18.2-22.2l3.2 3.2"/>
+                <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M46 24.5l5.2 5.2"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Designer
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#111111"/>
+                <path fill="#fff" d="M26 34h24a2 2 0 0 1 2 2v14a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V36a2 2 0 0 1 2-2z"/>
+                <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M32 34v-3a6 6 0 0 1 12 0v3"/>
+                <rect x="35" y="40" width="6" height="5" rx="1" fill="#111"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Agência
+            </li>
+          </ul>
+          <h2 class="display" style="margin-top:28px">Agora tudo é feito com <span style="color:#e8421a">poucos comandos.</span></h2>
+          <p class="muted">* no Claude</p>
+          <div class="black-banner">
+            <div>
+              <h2>Conheça as <span class="orange">ferramentas</span> que vão fazer o trabalho pesado por você.</h2>
+              <div class="mini-pills">
+                <span>4 skills prontas</span>
+                <span>10+ nichos reais</span>
+                <span>Motor 1080x1350</span>
+              </div>
+              <a class="btn btn-coral" id="hero-cta" href="#oferta" style="margin-top:16px">Ver a condição de lançamento</a>
+            </div>
+            <div>
+              <div class="banner-art" aria-hidden="true">
+                <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/mila-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+              </div>
+              <a class="round-btn" href="#oferta" aria-label="Ir para a oferta">↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band light" id="passos" aria-labelledby="passos-title">
+        <div class="wrap">
+          <p class="eyebrow">02 / FLUXO · ACESSO VITALÍCIO</p>
+          <h2 id="passos-title" class="display">Do zero ao carrossel pronto em <span class="pill-solid">4 passos simples.</span></h2>
+          <div class="flow">
+            <div class="flow-step">
+              <div class="flow-n">1</div>
+              <h3>Brand kit</h3>
+              <div class="mini">
+                <small>01 Brand kit</small>
+                <div class="swatches" aria-hidden="true"><i style="background:#0f0d0c"></i><i style="background:#e8421a"></i><i style="background:#ffc94a"></i><i style="background:#fbf8f3"></i></div>
+                <p>Cores, tipografia e modo de foto no brand-kit.json.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">2</div>
+              <h3>Direção de arte</h3>
+              <div class="mini">
+                <small>02 Direção</small>
+                <ol><li>01 Gancho da capa</li><li>02 Desenvolvimento</li><li>03 Chamada final</li></ol>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">3</div>
+              <h3>Escolha o estilo</h3>
+              <div class="mini">
+                <small>03 Estilo</small>
+                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="" loading="lazy" style="width:72px;height:90px;object-fit:cover;border-radius:10px" />
+                <p>Dark Glow, Editorial Claro ou Colagem Pop.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">4</div>
+              <h3>Slides prontos</h3>
+              <div class="mini">
+                <small>04 PNG 1080x1350</small>
+                <p>O QA visual revisa e o motor exporta.</p>
+                <a class="fake-btn" href="#oferta">Baixar slides</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band light" id="modos" aria-labelledby="modos-title">
+        <div class="wrap">
+          <h2 id="modos-title" class="display">Dois jeitos de criar. <span class="pill-solid">Você escolhe.</span></h2>
+          <div class="choice-grid">
+            <article class="wcard choice">
+              <b class="big">1</b>
+              <h3>Gerar fotos automaticamente com IA</h3>
+              <p>Chave de Gemini, fal.ai ou OpenAI no .env. O motor cria a cena e aplica o grading da marca.</p>
+            </article>
+            <article class="wcard choice">
+              <b class="big">2</b>
+              <h3>Usar suas próprias fotos em fotos-usuario/</h3>
+              <p>Arquivos do celular ou do estúdio. O modo fotos-proprias recorta a profundidade e trata a cor.</p>
+            </article>
+          </div>
+          <ul class="wcard checks-white">
+            <li><span class="tick" aria-hidden="true"></span><span>Sem Figma, Canva ou Photoshop</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>PNG 1080x1350 pronto para postar</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>Roda offline no Mac e no Windows</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>Identidade visual 100% da sua marca</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band light" aria-labelledby="antes-title">
+        <div class="wrap">
+          <div class="orange-slab">
+            <h2 id="antes-title" class="display">Antes, você dependia de designer ou perdia horas no Canva. Agora, gera carrosséis com cara de agência em minutos.</h2>
+            <ul>
+              <li><span class="orange-ico">1</span><span>O brand-kit.json aplica paleta, tipo e textura em todos os slides.</span></li>
+              <li><span class="orange-ico">2</span><span>As 4 skills rodam no Claude Code, no Codex e no Cursor.</span></li>
+              <li><span class="orange-ico">3</span><span>O QA visual devolve o PNG 1080x1350 pronto para publicar.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="band light" id="oferta" aria-labelledby="oferta-title">
+        <div class="wrap">
+          <div class="offer-head">
+            <p class="eyebrow"><span>07 /</span> A oferta</p>
+            <h2 id="oferta-title">O kit completo, com acesso vitalício.</h2>
+          </div>
+          <div class="film" aria-label="Capas para ampliar">
+            <button type="button" data-open-shot="dittu"><img src="assets/dittu-cover.webp" width="900" height="1125" alt="Abrir a capa Dittu Team" loading="lazy" /></button>
+            <button type="button" data-open-shot="vertice"><img src="assets/vertice-cover.webp" width="900" height="1125" alt="Abrir a capa Estúdio Vértice" loading="lazy" /></button>
+            <button type="button" data-open-shot="mila"><img src="assets/mila-cover.webp" width="900" height="1125" alt="Abrir a capa Studio Mila" loading="lazy" /></button>
+          </div>
+          <div class="offer-grid">
+            <div>
+              <ul class="checks">
+                <li><span class="check" aria-hidden="true"></span><span>4 skills: <code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code>, <code>qa-visual</code>.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span><code>brand-kit.json</code> com paleta, tipografia, direção de foto, grading e textura.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>4 presets de agência e 10 composições na Colagem Editorial Pop.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Modo automático (API no <code>.env</code>) e modo <code>fotos-proprias</code>.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Motor local 1080x1350, Playwright e fontes OFL embutidas.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Banco de referências visuais.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Instalador Mac (<code>.command</code>) e Windows (<code>.bat</code>), com guia.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Acesso vitalício.</span></li>
+              </ul>
+              <p class="use-line">Uso comercial nos projetos dos seus clientes. Cada um com o próprio <code>brand-kit.json</code>.</p>
+            </div>
+            <aside class="offer-card" aria-labelledby="offer-kicker">
+              <p class="offer-kicker" id="offer-kicker">Condição de Lançamento</p>
+              <p class="offer-price" id="offer-price" hidden></p>
+              <p class="offer-installments" id="offer-installments" hidden></p>
+              <p class="offer-note" id="offer-note">O valor e o checkout desta condição saem direto com o Douglas. Enquanto isso, chame no Instagram.</p>
+              <a class="btn btn-light" id="offer-cta" href="https://ig.me/m/o.douglas.dev" target="_blank" rel="noopener noreferrer">Falar com @o.douglas.dev</a>
+              <p class="seal"><strong><span data-guarantee-days>7</span> dias</strong> para testar. Se o kit não servir ao seu fluxo, peça o reembolso nesse prazo.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="duvidas" aria-labelledby="faq-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>08 /</span> Dúvidas</p>
+          <h2 id="faq-title">Respostas diretas.</h2>
+          <div class="faq">
+            <details class="faq-item" open>
+              <summary>Preciso pagar uma API de imagem?</summary>
+              <div class="faq-body">
+                <p>Dá para usar o kit sem API. No modo <code>fotos-proprias</code>, você coloca suas fotos na pasta <code>fotos-usuario/</code> e o motor faz o recorte de profundidade e o tratamento de cor. Prompts livres também funcionam sem chave.</p>
+                <p>O modo 100% automático pede uma chave no arquivo <code>.env</code>: Gemini, fal.ai ou OpenAI. Essa assinatura e esses créditos ficam por sua conta.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Funciona no Claude Code e no Codex, no Mac e no Windows?</summary>
+              <div class="faq-body">
+                <p>Sim. As quatro skills estão prontas para o Claude Code e para o Codex. O instalador é um arquivo <code>.command</code> no Mac e um <code>.bat</code> no Windows, com guia passo a passo.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Posso usar nos clientes da agência?</summary>
+              <div class="faq-body">
+                <p>Sim. O uso é comercial, nos projetos dos seus clientes. Cada cliente entra com o próprio <code>brand-kit.json</code>, então paleta, fonte e foto não se misturam.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>O acesso inclui atualização?</summary>
+              <div class="faq-body">
+                <p>O acesso ao material do kit é vitalício. Não há mensalidade nesta página. Novidade do Ultra Studio, quando houver, é avisada no <a data-ig-profile href="https://instagram.com/o.douglas.dev" target="_blank" rel="noopener noreferrer"><span data-handle>@o.douglas.dev</span></a>.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Os carrosséis desta página são de clientes?</summary>
+              <div class="faq-body">
+                <p>Foram gerados pelo Ultra Studio. Dittu Team, Estúdio Vértice e Studio Mila são identidades de demonstração, em três direções visuais diferentes. Não são print de cliente, não são depoimento e esta página não publica número de alcance.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Qual é a garantia?</summary>
+              <div class="faq-body">
+                <p>Você tem <span data-guarantee-days>7</span> dias para testar. Se o kit não encaixar no seu fluxo, peça o reembolso dentro desse prazo, pelo canal da compra.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Serve para a minha profissão?</summary>
+              <div class="faq-body">
+                <p>A identidade sai do <code>brand-kit.json</code>. A vitrine mostra peças reais de lifestyle, nutrição, arquitetura, clínica, odontologia, imóveis, treino, fisio e beleza. O mesmo fluxo cobre a sua profissão: você traz a paleta e as fotos, geradas ou da pasta <code>fotos-usuario/</code>.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Preciso saber programar?</summary>
+              <div class="faq-body">
+                <p>Não é um curso de código. Você preenche o <code>brand-kit.json</code> com o guia ao lado e conversa com o Claude Code ou o Codex em português. A assinatura dessas ferramentas fica por sua conta. O kit também não é um editor de arrastar bloco no navegador.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="wordmark">Ultra Studio</p>
+          <p class="muted">por Douglas Dev</p>
+        </div>
+        <nav class="footer-nav" aria-label="Rodapé">
+          <a data-ig-profile data-handle href="https://instagram.com/o.douglas.dev" rel="me noopener noreferrer" target="_blank">@o.douglas.dev</a>
+          <a href="../">Link da bio</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="dock" id="dock">
+      <a class="btn btn-coral" id="dock-cta" href="https://ig.me/m/o.douglas.dev" target="_blank" rel="noopener noreferrer">Chamar no Instagram</a>
+    </div>
+
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lb-cap">
+      <figure class="lb-stage">
+        <button type="button" class="lb-close" id="lb-close" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="lb-prev" id="lb-prev" aria-label="Slide anterior">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 6 L8 12 L14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="lb-next" id="lb-next" aria-label="Próximo slide">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 6 L16 12 L10 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <img id="lb-img" alt="" />
+        <figcaption class="lb-meta" id="lb-cap"></figcaption>
+      </figure>
+    </dialog>
+
+    <script>
+      function handleOf(config) {
+        return String((config && config.supportContact) || "@o.douglas.dev").trim() || "@o.douglas.dev"
+      }
+
+      function bareHandle(config) {
+        return handleOf(config).replace(/^@/, "")
+      }
+
+      function isCheckout(url) {
+        try {
+          const parsed = new URL(url)
+          return parsed.protocol === "http:" || parsed.protocol === "https:"
+        } catch (error) {
+          return false
+        }
+      }
+
+      function renderOffer(override) {
+        const cfg = override || window.OFFER_CONFIG || {}
+        const days = Number(cfg.guaranteeDays) > 0 ? Number(cfg.guaranteeDays) : 7
+        document.querySelectorAll("[data-guarantee-days]").forEach((node) => {
+          node.textContent = String(days)
+        })
+
+        const handle = handleOf(cfg)
+        const bare = bareHandle(cfg)
+        const profile = "https://instagram.com/" + bare
+        const dm = "https://ig.me/m/" + bare
+        document.querySelectorAll("[data-ig-profile]").forEach((node) => {
+          node.href = profile
+        })
+        document.querySelectorAll("[data-handle]").forEach((node) => {
+          node.textContent = handle.startsWith("@") ? handle : "@" + bare
+        })
+
+        const checkout = String(cfg.checkoutUrl || "").trim()
+        const valid = isCheckout(checkout)
+        const price = String(cfg.priceCash || "").trim()
+        const installments = String(cfg.priceInstallments || "").trim()
+        const priceEl = document.getElementById("offer-price")
+        const instEl = document.getElementById("offer-installments")
+        const note = document.getElementById("offer-note")
+
+        priceEl.hidden = !price
+        priceEl.textContent = price
+        instEl.hidden = !installments
+        instEl.textContent = installments
+        note.hidden = Boolean(valid || price || installments)
+
+        const offerCta = document.getElementById("offer-cta")
+        const dockCta = document.getElementById("dock-cta")
+        const headerCta = document.getElementById("header-cta")
+        const heroCta = document.getElementById("hero-cta")
+
+        function point(node, href, label, external) {
+          if (!node) return
+          node.href = href
+          if (!node.hasAttribute("data-keep-label")) node.textContent = label
+          if (external) {
+            node.target = "_blank"
+            node.rel = "noopener noreferrer"
+          } else {
+            node.removeAttribute("target")
+            node.removeAttribute("rel")
+          }
+        }
+
+        if (valid) {
+          point(offerCta, checkout, "Quero o Ultra Studio", true)
+          point(dockCta, checkout, "Quero o Ultra Studio", true)
+          point(headerCta, checkout, "Quero o Ultra Studio", true)
+          point(heroCta, checkout, "Quero o Ultra Studio", true)
+        } else {
+          point(offerCta, dm, "Falar com " + (handle.startsWith("@") ? handle : "@" + bare), true)
+          point(dockCta, dm, "Chamar no Instagram", true)
+          point(headerCta, "#oferta", "Condição de lançamento", false)
+          point(heroCta, "#oferta", "Ver a condição de lançamento", false)
+        }
+      }
+
+      window.renderOffer = renderOffer
+
+      const tabs = Array.from(document.querySelectorAll("[data-tab]"))
+      const panels = Array.from(document.querySelectorAll("[role='tabpanel']"))
+
+      function activateTab(id, focus) {
+        tabs.forEach((tab) => {
+          const on = tab.dataset.tab === id
+          tab.setAttribute("aria-selected", on ? "true" : "false")
+          tab.tabIndex = on ? 0 : -1
+          if (on && focus) tab.focus()
+        })
+        panels.forEach((panel) => {
+          panel.classList.toggle("is-on", panel.id === "painel-" + id)
+        })
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", (event) => {
+          event.preventDefault()
+          activateTab(tab.dataset.tab, false)
+        })
+      })
+
+      const tablist = document.querySelector("[role='tablist']")
+      if (tablist) {
+        tablist.addEventListener("keydown", (event) => {
+          const index = tabs.indexOf(document.activeElement)
+          if (index < 0) return
+          let next = null
+          if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length]
+          if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length]
+          if (event.key === "Home") next = tabs[0]
+          if (event.key === "End") next = tabs[tabs.length - 1]
+          if (!next) return
+          event.preventDefault()
+          activateTab(next.dataset.tab, true)
+        })
+      }
+
+      const fromHash = location.hash.replace("#painel-", "")
+      if (["dittu", "vertice", "mila"].includes(fromHash)) activateTab(fromHash, false)
+      else activateTab("dittu", false)
+
+      document.querySelectorAll("[data-open-tab]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const id = link.dataset.openTab
+          if (!id) return
+          event.preventDefault()
+          activateTab(id, false)
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          document.getElementById("vitrine").scrollIntoView({ behavior: reduce ? "auto" : "smooth" })
+        })
+      })
+
+      const shots = Array.from(document.querySelectorAll("a[data-full]"))
+      const dialog = document.getElementById("lightbox")
+      const lbImg = document.getElementById("lb-img")
+      const lbCap = document.getElementById("lb-cap")
+      let lbSet = shots
+      let lbIndex = 0
+
+      function galleryName(node) {
+        return (node && node.dataset.gallery) || "pecas"
+      }
+
+      function setFor(shot) {
+        const name = galleryName(shot)
+        return shots.filter((item) => galleryName(item) === name)
+      }
+
+      function openLb(index, set) {
+        if (set) lbSet = set
+        if (!lbSet.length) return
+        lbIndex = (index + lbSet.length) % lbSet.length
+        const shot = lbSet[lbIndex]
+        lbImg.src = shot.dataset.full
+        lbImg.alt = shot.dataset.caption || shot.querySelector("img")?.alt || ""
+        lbCap.textContent = shot.dataset.caption || ""
+        if (!dialog.open) dialog.showModal()
+      }
+
+      shots.forEach((shot) => {
+        shot.addEventListener("click", (event) => {
+          event.preventDefault()
+          const set = setFor(shot)
+          openLb(set.indexOf(shot), set)
+        })
+      })
+
+      document.querySelectorAll("[data-open-shot]").forEach((node) => {
+        node.addEventListener("click", (event) => {
+          event.preventDefault()
+          const preferred = node.dataset.gallery
+          const pool = preferred ? shots.filter((shot) => galleryName(shot) === preferred) : shots
+          const index = pool.findIndex((shot) => shot.dataset.shot === node.dataset.openShot)
+          if (index < 0) return
+          openLb(index, preferred ? pool : setFor(pool[index]))
+        })
+      })
+
+      document.getElementById("lb-close").addEventListener("click", () => dialog.close())
+      document.getElementById("lb-prev").addEventListener("click", () => openLb(lbIndex - 1))
+      document.getElementById("lb-next").addEventListener("click", () => openLb(lbIndex + 1))
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+      dialog.addEventListener("close", () => {
+        lbImg.removeAttribute("src")
+      })
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault()
+          openLb(lbIndex + 1)
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault()
+          openLb(lbIndex - 1)
+        }
+      })
+
+      const dock = document.getElementById("dock")
+      const oferta = document.getElementById("oferta")
+      const hero = document.querySelector(".bd-hero")
+      if (dock && oferta && hero && "IntersectionObserver" in window) {
+        const seen = new Map()
+        const watcher = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting))
+            const hide = seen.get(hero) || seen.get(oferta)
+            dock.classList.toggle("is-hidden", Boolean(hide))
+          },
+          { threshold: 0.2 }
+        )
+        watcher.observe(hero)
+        watcher.observe(oferta)
+      }
+
+      const rail = document.querySelector(".style-rail")
+      const railBar = document.getElementById("rail-bar")
+      const syncRail = () => {
+        if (!rail || !railBar) return
+        const max = rail.scrollWidth - rail.clientWidth
+        const ratio = max <= 0 ? 1 : rail.scrollLeft / max
+        railBar.style.width = Math.max(18, ratio * 100) + "%"
+      }
+      if (rail) rail.addEventListener("scroll", syncRail, { passive: true })
+      document.getElementById("rail-next")?.addEventListener("click", () => {
+        rail.scrollBy({ left: 240, behavior: "smooth" })
+      })
+      document.getElementById("rail-prev")?.addEventListener("click", () => {
+        rail.scrollBy({ left: -240, behavior: "smooth" })
+      })
+      syncRail()
+
+      renderOffer()
+    </script>
+  </body>
+</html>

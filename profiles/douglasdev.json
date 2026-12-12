@@ -2,7 +2,7 @@
   "id": "douglasdev",
   "order": 1,
   "navTitle": "IA e automação",
-  "navDescription": "Projetos, curso e redes de @o.douglas.dev.",
+  "navDescription": "Projetos e redes de @o.douglas.dev.",
   "navIcon": "💻",
   "profile": {
     "kind": "person",
@@ -33,7 +33,7 @@
   },
   "seo": {
     "title": "Douglas Ribeiro dos Santos (@o.douglas.dev)",
-    "description": "Links de Douglas Ribeiro dos Santos: Dark Pages AI, curso de importação de chuteiras, Instagram, LinkedIn e GitHub.",
+    "description": "Links de Douglas Ribeiro dos Santos: Ultra Studio, Dark Pages AI, Instagram, LinkedIn e GitHub.",
     "type": "profile",
     "siteName": "Douglas Ribeiro dos Santos",
     "imageAlt": "Douglas Ribeiro dos Santos, @o.douglas.dev. Links de IA e automação."
@@ -49,23 +49,22 @@
       "layout": "list",
       "links": [
         {
+          "id": "ultra-studio",
+          "title": "Ultra Studio",
+          "description": "Kit completo de skills e presets de agência para criar carrosséis realistas no Claude Code e Codex.",
+          "url": "./ultra-studio/",
+          "icon": "✦",
+          "badge": "",
+          "highlight": true,
+          "enabled": true,
+          "utm": false
+        },
+        {
           "id": "dark-pages",
           "title": "Dark Pages AI",
           "description": "Editor de vídeos, IA e agendamento num só painel.",
           "url": "https://darkpagesai.vercel.app",
           "icon": "🎬",
-          "badge": "",
-          "highlight": false,
-          "enabled": true,
-          "utm": true
-        },
-        {
-          "id": "curso-chuteiras",
-          "title": "Curso de importação de chuteiras",
-          "description": "Passo a passo para importar chuteiras.",
-          "url": "#",
-          "todo": "TODO: colar a URL do curso de importação de chuteiras",
-          "icon": "👟",
           "badge": "",
           "highlight": false,
           "enabled": true,
