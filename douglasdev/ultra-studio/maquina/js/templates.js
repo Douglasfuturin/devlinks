@@ -59,6 +59,7 @@
 
   M.CATEGORIES = [
     "TODOS OS TEMAS",
+    "Capas Editoriais",
     "Editorial",
     "Dark & Luxo",
     "Colagem & Pop",
@@ -82,6 +83,125 @@
   }
 
   M.TEMPLATES = [
+    {
+      id: "editorial-impacto",
+      code: "01",
+      name: "IMPACTO CONDENSADO",
+      category: "Capas Editoriais",
+      keywords: "anton condensado capa impacto caixa alta",
+      scene: "impacto",
+      texture: "none",
+      overlay: "none",
+      overlayOpacity: 1,
+      frame: "full",
+      noSwipe: true,
+      prompt: "O método que transforma um perfil em atenção",
+      layout: { headline: { w: 90 }, gradient: 1 },
+      palettes: {
+        dark: { bg: "#050505", bg2: "#1a120f", text: "#FFFFFF", muted: "rgba(255,255,255,.8)", accent: "#F04E23", accent2: "#FFFFFF", card: "#111111", ink: "#FFFFFF", line: "rgba(255,255,255,.2)" },
+        light: { bg: "#F7F3EE", bg2: "#E7D7C8", text: "#111111", muted: "rgba(17,17,17,.7)", accent: "#F04E23", accent2: "#111111", card: "#FFFFFF", ink: "#111111", line: "rgba(17,17,17,.12)" },
+      },
+      styles: stylePack(
+        { font: "Anton", size: 78, upper: true, align: "center", tracking: -0.8, lineHeight: 0.96, weight: 700 },
+        { font: "Inter", size: 26, bold: false, align: "center", tracking: 0, lineHeight: 1.3, weight: 500 }
+      ),
+      sampleBrand: { name: "Estúdio Norte", handle: "@seuhandle", tag: "Atenção • Método • Conteúdo" },
+      sample: [
+        { role: "cover", kicker: "01", headline: "O único método que transforma *seu perfil* em uma máquina de atenção", highlight: "perfil", body: "" },
+        { role: "point", kicker: "02", headline: "O gancho decide se a pessoa *fica* ou passa", highlight: "fica", body: "Os dois primeiros segundos carregam a promessa inteira." },
+        { role: "cta", kicker: "08", headline: "Salva este guia e aplica no *próximo post*", highlight: "próximo", body: "Um tema. Uma tese. Uma chamada." },
+      ],
+    },
+    {
+      id: "editorial-esquerda",
+      code: "02",
+      name: "EDITORIAL ESQUERDA",
+      category: "Capas Editoriais",
+      keywords: "eyebrow esquerda editorial bastidores",
+      scene: "bastidor",
+      texture: "none",
+      overlay: "none",
+      overlayOpacity: 1,
+      frame: "full",
+      noSwipe: true,
+      prompt: "O que muda quando o conteúdo deixa de ser improviso",
+      layout: { headline: { w: 86 }, gradient: 1 },
+      chrome: { eyebrow: "Por dentro dos bastidores" },
+      palettes: {
+        dark: { bg: "#050505", bg2: "#2a211c", text: "#FFFFFF", muted: "rgba(255,255,255,.78)", accent: "#F04E23", accent2: "#FFFFFF", card: "#111", ink: "#FFFFFF", line: "rgba(240,78,35,.8)" },
+        light: { bg: "#F6F1EA", bg2: "#E6D5C6", text: "#161616", muted: "rgba(22,22,22,.7)", accent: "#F04E23", accent2: "#161616", card: "#fff", ink: "#161616", line: "rgba(240,78,35,.8)" },
+      },
+      styles: stylePack(
+        { font: "Inter", size: 64, upper: false, align: "left", tracking: -1.9, lineHeight: 1.08, weight: 800 },
+        { font: "Inter", size: 26, bold: false, align: "left", tracking: 0, lineHeight: 1.35, weight: 500 }
+      ),
+      sampleBrand: { name: "Banca Clara", handle: "@seuhandle", tag: "Bastidores • Edição • Roteiro" },
+      sample: [
+        { role: "cover", kicker: "01", headline: "O que muda quando o conteúdo deixa de ser *improviso*", highlight: "improviso", body: "" },
+        { role: "point", kicker: "02", headline: "A primeira linha faz o trabalho da *capa*", highlight: "capa", body: "Se ela não promete uma virada, o resto não é lido." },
+        { role: "cta", kicker: "08", headline: "Leva este mapa para a *próxima pauta*", highlight: "próxima", body: "Salva e usa como roteiro da semana." },
+      ],
+    },
+    {
+      id: "editorial-split",
+      code: "03",
+      name: "SPLIT DUPLO + BASE PRETA",
+      category: "Capas Editoriais",
+      keywords: "split duas fotos pill base preta",
+      scene: "splitL",
+      texture: "none",
+      overlay: "none",
+      overlayOpacity: 0,
+      frame: "split",
+      noSwipe: true,
+      prompt: "As ferramentas mudam e o critério de edição continua",
+      layout: { headline: { w: 88 }, split: { height: 60, cut: 50 }, gradient: 1 },
+      chrome: { pill: "IA e ferramentas" },
+      palettes: {
+        dark: { bg: "#000000", bg2: "#1c2430", text: "#FFFFFF", muted: "rgba(255,255,255,.75)", accent: "#F04E23", accent2: "#FFFFFF", card: "#000", ink: "#FFFFFF", line: "rgba(255,255,255,.7)" },
+        light: { bg: "#111111", bg2: "#e7d7c4", text: "#FFFFFF", muted: "rgba(255,255,255,.75)", accent: "#F04E23", accent2: "#fff", card: "#000", ink: "#fff", line: "rgba(255,255,255,.7)" },
+      },
+      styles: stylePack(
+        { font: "Inter", size: 54, upper: false, align: "left", tracking: -1.6, lineHeight: 1.08, weight: 800 },
+        { font: "Inter", size: 24, bold: false, align: "left", tracking: 0, lineHeight: 1.35, weight: 500 }
+      ),
+      sampleBrand: { name: "Oficina Norte", handle: "@seuhandle", tag: "IA • Ferramentas • Critério" },
+      sample: [
+        { role: "cover", kicker: "01", headline: "As ferramentas mudam. O critério de *edição* continua seu.", highlight: "edição", body: "" },
+        { role: "point", kicker: "02", headline: "Um fluxo curto vence a *lista infinita*", highlight: "lista", body: "Três passos cabem na semana. Trinta, não." },
+        { role: "cta", kicker: "08", headline: "Fecha o sistema e *publica*", highlight: "publica", body: "Salva o mapa e roda no próximo tema." },
+      ],
+    },
+    {
+      id: "editorial-card-claro",
+      code: "04",
+      name: "CARD FLUTUANTE CLARO",
+      category: "Capas Editoriais",
+      keywords: "card flutuante claro creme estudo",
+      scene: "claro",
+      texture: "none",
+      overlay: "none",
+      overlayOpacity: 0.2,
+      frame: "card",
+      noSwipe: true,
+      prompt: "O estudo que mostra onde a atenção realmente para",
+      layout: { card: { w: 90, radius: 28, pad: 36 }, gradient: 1 },
+      chrome: { category: "ESTUDO DE CASO", cardColor: "#F5F3EE", divider: true },
+      palettes: {
+        light: { bg: "#E7E1D8", bg2: "#F3EFE8", text: "#111111", muted: "#5c564e", accent: "#F04E23", accent2: "#111111", card: "#F5F3EE", ink: "#111111", line: "rgba(17,17,17,.12)" },
+        dark: { bg: "#1a1816", bg2: "#2a2622", text: "#F5F3EE", muted: "rgba(245,243,238,.7)", accent: "#F04E23", accent2: "#F5F3EE", card: "#F5F3EE", ink: "#111111", line: "rgba(17,17,17,.12)" },
+      },
+      styles: stylePack(
+        { font: "Inter", size: 48, upper: false, align: "left", tracking: -1.4, lineHeight: 1.08, weight: 800 },
+        { font: "Inter", size: 22, bold: false, align: "left", tracking: 0, lineHeight: 1.35, weight: 500 }
+      ),
+      sampleBrand: { name: "Ateliê Estudo", handle: "@seuhandle", tag: "Estudo • Atenção • Caso" },
+      sample: [
+        { role: "cover", kicker: "01", headline: "O estudo que mostra onde a atenção *realmente* para", highlight: "realmente", body: "" },
+        { role: "point", kicker: "02", headline: "Um exemplo concreto vale mais que o *conceito*", highlight: "conceito", body: "A cena convence. O abstrato só apresenta." },
+        { role: "cta", kicker: "08", headline: "Aplica o mesmo recorte no *seu tema*", highlight: "seu", body: "Salva o card e troca só a frase." },
+      ],
+    },
     {
       id: "dark-glow",
       code: "01",

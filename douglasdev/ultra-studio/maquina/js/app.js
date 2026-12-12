@@ -3,7 +3,7 @@
   const M = root.Maquina
   const KEY = "ultra.maquina.v1"
   const KEYS = "ultra.maquina.keys"
-  const LIGHT = new Set(["editorial-claro", "colagem-pop", "chapado", "clinico", "clean-luxury", "botanico", "threads"])
+  const LIGHT = new Set(["editorial-card-claro", "editorial-claro", "colagem-pop", "chapado", "clinico", "clean-luxury", "botanico", "threads"])
 
   const state = {
     route: "home",
@@ -111,7 +111,22 @@
       headlineStyle: M.textStyle(pack.headline),
       bodyStyle: M.textStyle(pack.body),
       media: M.defaultMedia(),
+      mediaB: M.defaultMedia(),
       colors: { bg: "", overlay: "", overlayOpacity: null, texture: "", touched: false },
+      chrome: Object.assign({
+        topLeft: "Powered by Ultra Studio",
+        topCenter: (template.sampleBrand && template.sampleBrand.handle) || "@seuhandle",
+        topRight: String(index + 1).padStart(2, "0") + " //",
+        eyebrow: "Por dentro dos bastidores",
+        pill: "IA e ferramentas",
+        category: "ESTUDO DE CASO",
+        verified: true,
+        divider: true,
+        pillVisible: true,
+        cardColor: "#F5F3EE",
+        baseColor: "#000000",
+      }, template.chrome || {}),
+      layout: JSON.parse(JSON.stringify(template.layout || { gradient: 1 })),
     }
   }
 
@@ -242,15 +257,17 @@
     document.getElementById("view-editor").hidden = state.route !== "editor"
   }
 
-  function projectCard(item) {
+  function projectCard(item, index) {
+    const tones = ["cream", "dark", "orange"]
     const card = document.createElement("article")
-    card.className = "pcard"
+    card.className = "pcard tone-" + tones[(index || 0) % tones.length]
     card.innerHTML =
+      '<button type="button" class="card-go" data-action="open-project" data-id="' + item.id + '" aria-label="Abrir">↗</button>' +
       '<div class="mosaic">' +
-      [0, 1, 2, 3].map((index) => '<canvas data-slide="' + index + '"></canvas>').join("") +
+      [0, 1, 2, 3].map((slot) => '<canvas data-slide="' + slot + '"></canvas>').join("") +
       "</div>" +
       '<button type="button" class="pcard-open" data-action="open-project" data-id="' + item.id + '">' + escapeHtml(item.name) + "</button>" +
-      '<div class="pcard-meta"><span>' + item.slides.length + " slides</span><span class=\"spacer\"></span>" +
+      '<div class="pcard-meta"><span>' + item.slides.length + ' slides</span><span class="spacer"></span>' +
       '<button type="button" class="icon-btn" data-action="dup-project" data-id="' + item.id + '" aria-label="Duplicar">⧉</button>' +
       '<button type="button" class="icon-btn" data-action="del-project" data-id="' + item.id + '" aria-label="Excluir">×</button></div>'
     return card
@@ -260,16 +277,20 @@
     return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]))
   }
 
-  function templateCard(template, selectable) {
+  function templateCard(template, selectable, index) {
+    const tones = ["cream", "orange", "dark"]
     const card = document.createElement("article")
-    card.className = "tcard" + (selectable && state.modalTemplate === template.id ? " is-selected" : "")
+    const feature = !selectable && index === 0 ? " feature" : ""
+    card.className = "tcard tone-" + tones[(index || 0) % tones.length] + feature + (selectable && state.modalTemplate === template.id ? " is-selected" : "")
     card.innerHTML =
+      '<button type="button" class="card-go" data-action="use-template" data-id="' + template.id + '" aria-label="Usar">↗</button>' +
       '<button type="button" class="tcard-hit" data-action="pick-template" data-id="' + template.id + '">' +
       '<canvas data-template="' + template.id + '"></canvas><span class="tcheck" aria-hidden="true">✓</span></button>' +
       '<div class="tcard-hover">' +
       '<button type="button" data-action="use-template" data-id="' + template.id + '">Usar</button>' +
       '<button type="button" data-action="preview-template" data-id="' + template.id + '">Pré-visualizar</button></div>' +
       '<div class="tcard-meta"><strong>#' + template.code + " " + escapeHtml(template.name) + "</strong>" +
+      "<span>" + escapeHtml(template.category) + "</span>" +
       '<span class="badge">ESTÁTICO + VÍDEO</span></div>'
     return card
   }
@@ -306,15 +327,15 @@
       homes.innerHTML = '<p class="help">Nenhum projeto ainda.</p>'
       pages.innerHTML = homes.innerHTML
     } else {
-      list.forEach((item) => {
-        homes.appendChild(projectCard(item))
-        pages.appendChild(projectCard(item))
+      list.forEach((item, index) => {
+        homes.appendChild(projectCard(item, index))
+        pages.appendChild(projectCard(item, index))
       })
     }
     const mount = (id) => {
       const host = document.getElementById(id)
       host.innerHTML = ""
-      M.TEMPLATES.forEach((template) => host.appendChild(templateCard(template, false)))
+      M.TEMPLATES.forEach((template, index) => host.appendChild(templateCard(template, false, index)))
       return host
     }
     const homeTemplates = mount("home-templates")
@@ -331,7 +352,7 @@
   function renderModalGrid() {
     const host = document.getElementById("modal-grid")
     host.innerHTML = ""
-    visibleTemplates().forEach((template) => host.appendChild(templateCard(template, true)))
+    visibleTemplates().forEach((template, index) => host.appendChild(templateCard(template, true, index)))
     paintTemplateCanvases(host)
     document.getElementById("create-btn").disabled = !state.modalTemplate
   }
@@ -489,6 +510,7 @@
     const ratio = M.RATIOS[item.ratio]
     document.getElementById("dims").textContent = ratio.w + "×" + ratio.h
     renderChips()
+    syncPosition()
     const mediaOn = state.selection === "media"
     document.getElementById("media-float").hidden = !mediaOn
   }
@@ -498,7 +520,7 @@
     const host = document.getElementById("chips")
     if (!slide) return
     host.innerHTML = ""
-    slide.headline.split(/\s+/).filter(Boolean).forEach((word) => {
+    slide.headline.replace(/\*/g, "").split(/\s+/).filter(Boolean).forEach((word) => {
       const button = document.createElement("button")
       button.type = "button"
       button.className = "chip" + (slide.highlight && word.toLowerCase() === slide.highlight.toLowerCase() ? " on" : "")
@@ -568,6 +590,8 @@
     frame.style.top = region.y * sy + "px"
     frame.style.width = region.w * sx + "px"
     frame.style.height = region.h * sy + "px"
+    const label = document.getElementById("sel-label")
+    if (label) label.textContent = region.label || region.id
   }
 
   let thumbTimer = 0
@@ -644,7 +668,10 @@
       const key = path.slice(6)
       style[key] = key === "font" ? value : el.type === "range" ? Number(value) : value
       if (key === "color") style.customColor = true
-    } else if (path.indexOf("media.") === 0) slide.media[path.slice(6)] = Number(value)
+    } else if (path.indexOf("media.") === 0) {
+      const target = state.mediaSide === "b" ? slide.mediaB || (slide.mediaB = M.defaultMedia()) : slide.media
+      target[path.slice(6)] = Number(value)
+    }
     else if (path.indexOf("colors.") === 0) {
       const key = path.slice(7)
       if (key === "overlayOpacity") slide.colors.overlayOpacity = Number(value)
@@ -707,8 +734,195 @@
       await paintMain()
     } finally {
       button.disabled = false
-      button.textContent = "PRODUZIR →"
+      button.innerHTML = 'Produzir <span class="go" aria-hidden="true">↗</span>'
     }
+  }
+
+  function layoutNode(slide, id) {
+    slide.layout = slide.layout || {}
+    slide.layout[id] = slide.layout[id] || {}
+    return slide.layout[id]
+  }
+
+  function syncPosition() {
+    const slide = currentSlide()
+    if (!slide || !document.getElementById("pos-element")) return
+    slide.layout = slide.layout || {}
+    slide.chrome = slide.chrome || {}
+    const known = ["headline", "body", "card", "eyebrow", "author", "bar", "split"]
+    if (known.indexOf(state.selection) >= 0) setControl("pos-element", state.selection)
+    const id = document.getElementById("pos-element").value || "headline"
+    const node = slide.layout[id] || {}
+    const split = slide.layout.split || {}
+    const style = id === "body" ? slide.bodyStyle : slide.headlineStyle
+    setControl("pos-x", node.dx || 0)
+    setControl("pos-y", node.dy || 0)
+    setControl("pos-w", node.w || 88)
+    setControl("pos-pad", node.pad == null ? 36 : node.pad)
+    setControl("pos-radius", node.radius == null ? 28 : node.radius)
+    setControl("pos-size", style ? style.size : 48)
+    setControl("pos-fade", slide.layout.gradient == null ? 1 : slide.layout.gradient)
+    setControl("pos-split-h", split.height == null ? 60 : split.height)
+    setControl("pos-split-x", split.cut == null ? 50 : split.cut)
+    setControl("pos-visible", node.visible !== false)
+    setControl("pos-verified", slide.chrome.verified !== false)
+    setControl("pos-divider", slide.chrome.divider !== false)
+    setControl("pos-pill", slide.chrome.pillVisible !== false)
+    setControl("chrome-left", slide.chrome.topLeft || "")
+    setControl("chrome-center", slide.chrome.topCenter || "")
+    setControl("chrome-right", slide.chrome.topRight || "")
+    setControl("chrome-eyebrow", slide.chrome.eyebrow || "")
+    setControl("chrome-pill", slide.chrome.pill || "")
+    setControl("chrome-category", slide.chrome.category || "")
+    setControl("chrome-card-color", slide.chrome.cardColor || "#F5F3EE")
+    setControl("chrome-base-color", slide.chrome.baseColor || "#000000")
+    const outs = {
+      "out-pos-x": Math.round(node.dx || 0),
+      "out-pos-y": Math.round(node.dy || 0),
+      "out-pos-w": Math.round(node.w || 88),
+      "out-pos-pad": Math.round(node.pad == null ? 36 : node.pad),
+      "out-pos-radius": Math.round(node.radius == null ? 28 : node.radius),
+      "out-pos-size": Math.round(style ? style.size : 48),
+      "out-pos-fade": Number(slide.layout.gradient == null ? 1 : slide.layout.gradient).toFixed(2),
+      "out-pos-split-h": Math.round(split.height == null ? 60 : split.height),
+      "out-pos-split-x": Math.round(split.cut == null ? 50 : split.cut),
+    }
+    Object.keys(outs).forEach((key) => {
+      const nodeOut = document.getElementById(key)
+      if (nodeOut) nodeOut.textContent = outs[key]
+    })
+  }
+
+  function applyPosition(el) {
+    const slide = currentSlide()
+    if (!slide) return
+    const id = document.getElementById("pos-element").value || "headline"
+    const node = layoutNode(slide, id)
+    if (el.id === "pos-x") node.dx = Number(el.value)
+    if (el.id === "pos-y") node.dy = Number(el.value)
+    if (el.id === "pos-w") node.w = Number(el.value)
+    if (el.id === "pos-pad") node.pad = Number(el.value)
+    if (el.id === "pos-radius") node.radius = Number(el.value)
+    if (el.id === "pos-size") {
+      const style = id === "body" ? slide.bodyStyle : slide.headlineStyle
+      if (style) style.size = Number(el.value)
+    }
+    if (el.id === "pos-fade") slide.layout.gradient = Number(el.value)
+    if (el.id === "pos-split-h") layoutNode(slide, "split").height = Number(el.value)
+    if (el.id === "pos-split-x") layoutNode(slide, "split").cut = Number(el.value)
+    if (el.id === "pos-visible") node.visible = el.checked
+    if (el.id === "pos-verified") slide.chrome.verified = el.checked
+    if (el.id === "pos-divider") slide.chrome.divider = el.checked
+    if (el.id === "pos-pill") slide.chrome.pillVisible = el.checked
+    const chromeMap = {
+      "chrome-left": "topLeft",
+      "chrome-center": "topCenter",
+      "chrome-right": "topRight",
+      "chrome-eyebrow": "eyebrow",
+      "chrome-pill": "pill",
+      "chrome-category": "category",
+      "chrome-card-color": "cardColor",
+      "chrome-base-color": "baseColor",
+    }
+    if (chromeMap[el.id]) slide.chrome[chromeMap[el.id]] = el.value
+    const out = document.getElementById("out-" + el.id)
+    if (out) out.textContent = el.type === "range" && el.step && Number(el.step) < 1 ? Number(el.value).toFixed(2) : el.value
+    scheduleSave()
+    paintMain()
+  }
+
+  function showGuides(vertical, horizontal) {
+    const gx = document.getElementById("guide-x")
+    const gy = document.getElementById("guide-y")
+    if (!gx || !gy) return
+    gx.hidden = !vertical
+    gy.hidden = !horizontal
+    gx.style.left = "50%"
+    gy.style.top = "50%"
+  }
+
+  function bindStage() {
+    const canvas = document.getElementById("stage-canvas")
+    canvas.addEventListener("pointerdown", (event) => {
+      if (!project()) return
+      const point = canvasPoint(event)
+      const found = hit(point)
+      state.selection = found ? found.id : null
+      state.mediaSide = found && found.id === "photo-right" ? "b" : "a"
+      if (found && (found.id === "headline" || found.id === "body")) selectText(found.id)
+      else {
+        document.getElementById("media-float").hidden = !(found && (found.id === "media" || found.id === "photo-left" || found.id === "photo-right"))
+        document.getElementById("acc-pos").classList.add("open")
+        syncPosition()
+        placeFrame()
+      }
+      if (!found) return
+      const id = found.id === "photo-left" || found.id === "photo-right" ? "split" : found.id
+      const node = layoutNode(currentSlide(), id)
+      const media = found.id === "photo-right" ? (currentSlide().mediaB || M.defaultMedia()) : currentSlide().media
+      state.drag = {
+        pointer: event.pointerId,
+        id: found.id,
+        x: point.x,
+        y: point.y,
+        dx: node.dx || 0,
+        dy: node.dy || 0,
+        mx: media.x || 0,
+        my: media.y || 0,
+        box: found,
+        moved: false,
+      }
+      canvas.setPointerCapture(event.pointerId)
+    })
+    canvas.addEventListener("pointermove", (event) => {
+      const drag = state.drag
+      if (!drag || drag.pointer !== event.pointerId) return
+      const point = canvasPoint(event)
+      const dx = point.x - drag.x
+      const dy = point.y - drag.y
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return
+      drag.moved = true
+      const slide = currentSlide()
+      const ratio = M.RATIOS[project().ratio]
+      if (drag.id === "split") {
+        layoutNode(slide, "split").cut = Math.max(20, Math.min(80, (point.x / ratio.w) * 100))
+        showGuides(false, false)
+      } else if (drag.id === "photo-left" || drag.id === "photo-right") {
+        const media = drag.id === "photo-right" ? (slide.mediaB = slide.mediaB || M.defaultMedia()) : slide.media
+        media.x = drag.mx + dx / ratio.w
+        media.y = drag.my + dy / ratio.h
+        showGuides(false, false)
+      } else {
+        let nx = drag.box.x + dx
+        let ny = drag.box.y + dy
+        const cx = nx + drag.box.w / 2
+        const cy = ny + drag.box.h / 2
+        let snapX = false
+        let snapY = false
+        if (Math.abs(cx - ratio.w / 2) < 18) {
+          nx += ratio.w / 2 - cx
+          snapX = true
+        }
+        if (Math.abs(cy - ratio.h / 2) < 18) {
+          ny += ratio.h / 2 - cy
+          snapY = true
+        }
+        const node = layoutNode(slide, drag.id)
+        node.dx = drag.dx + (nx - drag.box.x)
+        node.dy = drag.dy + (ny - drag.box.y)
+        showGuides(snapX, snapY)
+      }
+      paintMain()
+    })
+    function endDrag(event) {
+      if (!state.drag || (event && state.drag.pointer !== event.pointerId)) return
+      if (state.drag.moved) scheduleSave()
+      state.drag = null
+      showGuides(false, false)
+      syncPosition()
+    }
+    canvas.addEventListener("pointerup", endDrag)
+    canvas.addEventListener("pointercancel", endDrag)
   }
 
   function canvasPoint(event) {
@@ -797,13 +1011,17 @@
     document.body.appendChild(canvas)
     const ctx = canvas.getContext("2d")
     const loaded = []
-    for (const slide of item.slides) loaded.push(await M.loadImage(slide.media && slide.media.src))
+    const loadedB = []
+    for (const slide of item.slides) {
+      loaded.push(await M.loadImage(slide.media && slide.media.src))
+      loadedB.push(await M.loadImage(slide.mediaB && slide.mediaB.src))
+    }
     const buffers = []
     for (let i = 0; i < item.slides.length; i++) {
       const buffer = document.createElement("canvas")
       buffer.width = ratio.w
       buffer.height = ratio.h
-      M.paint(buffer.getContext("2d"), item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], isLast: i === item.slides.length - 1, ken: 0 })
+      M.paint(buffer.getContext("2d"), item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], imgB: loadedB[i], isLast: i === item.slides.length - 1, ken: 0 })
       buffers.push(buffer)
       setJob((i + 1) / item.slides.length * 0.2, "Preparando quadros")
     }
@@ -839,7 +1057,7 @@
     for (let i = 0; i < item.slides.length; i++) {
       for (let f = 0; f < hold; f++) {
         if (kind === "kenburns") {
-          M.paint(ctx, item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], isLast: i === item.slides.length - 1, ken: f / hold })
+          M.paint(ctx, item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], imgB: loadedB[i], isLast: i === item.slides.length - 1, ken: f / hold })
         } else ctx.drawImage(buffers[i], 0, 0)
         frame += 1
         if (frame % 6 === 0) setJob(0.2 + 0.75 * (frame / total), "Renderizando vídeo")
@@ -991,7 +1209,10 @@
     }
     const action = el.dataset.action
     const item = project()
-    if (action === "sort") {
+    if (action === "shell") {
+      const next = document.documentElement.dataset.shell === "light" ? "dark" : "light"
+      applyShell(next)
+    } else if (action === "sort") {
       state.sort = el.dataset.sort
       renderLists()
     } else if (action === "open-modal") openModal()
@@ -1058,10 +1279,51 @@
       syncForm()
       paintMain()
     } else if (action === "pick-chip") {
-      currentSlide().highlight = el.dataset.word
+      const word = el.dataset.word
+      const current = currentSlide()
+      const safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      if (!new RegExp("\\*" + safe + "\\*", "i").test(current.headline)) {
+        current.headline = current.headline.replace(new RegExp(safe, "i"), function (match) { return "*" + match + "*" })
+      }
+      current.highlight = word
       scheduleSave()
       syncForm()
       paintMain()
+    } else if (action === "mark-selection") {
+      const area = document.getElementById("text-headline")
+      const start = area.selectionStart
+      const end = area.selectionEnd
+      if (start === end) {
+        toast("Selecione um trecho da headline")
+        return
+      }
+      const value = area.value
+      area.value = value.slice(0, start) + "*" + value.slice(start, end) + "*" + value.slice(end)
+      currentSlide().headline = area.value
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "center-x") {
+      const id = document.getElementById("pos-element").value
+      const region = state.regions.find((entry) => entry.id === id)
+      const ratio = M.RATIOS[item.ratio]
+      if (region) {
+        const node = layoutNode(currentSlide(), id)
+        node.dx = (node.dx || 0) + (ratio.w / 2 - (region.x + region.w / 2))
+        scheduleSave()
+        syncPosition()
+        paintMain()
+      }
+    } else if (action === "reset-layout") {
+      const template = M.templateById(item.templateId)
+      currentSlide().layout = JSON.parse(JSON.stringify(template.layout || { gradient: 1 }))
+      scheduleSave()
+      syncPosition()
+      paintMain()
+      toast("Posições resetadas")
+    } else if (action === "upload-left" || action === "upload-right") {
+      state.splitSide = action === "upload-right" ? "right" : "left"
+      document.getElementById("split-file").click()
     } else if (action === "pick-photo") {
       currentSlide().media.src = el.dataset.src
       state.selection = "media"
@@ -1184,7 +1446,7 @@
       button.textContent = "Salvo"
       button.classList.add("is-saved")
       setTimeout(() => {
-        button.textContent = "SALVAR"
+        button.textContent = "Salvar"
         button.classList.remove("is-saved")
       }, 1400)
     } else if (action === "export-toggle") {
@@ -1239,6 +1501,9 @@
       const body = slide.bodyStyle.customColor ? slide.bodyStyle.color : ""
       slide.headlineStyle = M.textStyle(pack.headline)
       slide.bodyStyle = M.textStyle(pack.body)
+      slide.layout = JSON.parse(JSON.stringify(template.layout || { gradient: 1 }))
+      if (!slide.chrome) slide.chrome = {}
+      if (!slide.mediaB) slide.mediaB = M.defaultMedia()
       if (head) {
         slide.headlineStyle.color = head
         slide.headlineStyle.customColor = true
@@ -1259,7 +1524,21 @@
     await Promise.race([Promise.all(loads), sleep(2200)])
   }
 
+  function applyShell(mode) {
+    const next = mode === "light" ? "light" : "dark"
+    document.documentElement.dataset.shell = next
+    try { localStorage.setItem("ultra.maquina.shell", next) } catch (error) {}
+    const button = document.getElementById("shell-toggle")
+    if (button) {
+      button.textContent = next === "dark" ? "Claro" : "Escuro"
+      button.setAttribute("aria-pressed", next === "light" ? "true" : "false")
+    }
+  }
+
   function boot() {
+    let shell = "dark"
+    try { shell = localStorage.getItem("ultra.maquina.shell") || "dark" } catch (error) {}
+    applyShell(shell)
     load()
     document.getElementById("llm-provider").value = state.keys.provider
     document.getElementById("llm-model").value = state.keys.model || ""
@@ -1292,6 +1571,20 @@
         }
         reader.readAsDataURL(el.files[0])
       }
+      if (el.id === "split-file" && el.files[0]) {
+        const side = state.splitSide === "right" ? "mediaB" : "media"
+        const reader = new FileReader()
+        reader.onload = () => {
+          const slide = currentSlide()
+          if (!slide[side]) slide[side] = M.defaultMedia()
+          slide[side].src = reader.result
+          state.mediaSide = side === "mediaB" ? "b" : "a"
+          scheduleSave()
+          paintMain()
+        }
+        reader.readAsDataURL(el.files[0])
+        el.value = ""
+      }
       if (el.id === "import-file" && el.files[0]) {
         importJson(el.files[0])
         el.value = ""
@@ -1306,15 +1599,18 @@
       state.modalQuery = event.target.value
       renderModalGrid()
     })
-    document.getElementById("stage-canvas").addEventListener("click", (event) => {
-      const found = hit(canvasPoint(event))
-      state.selection = found ? found.id : null
-      if (found && (found.id === "headline" || found.id === "body")) selectText(found.id)
-      else {
-        document.getElementById("media-float").hidden = state.selection !== "media"
-        if (state.selection === "media") document.getElementById("acc-media").classList.add("open")
-        placeFrame()
-      }
+    bindStage()
+    ;["pos-x", "pos-y", "pos-w", "pos-pad", "pos-radius", "pos-size", "pos-fade", "pos-split-h", "pos-split-x", "pos-visible", "pos-verified", "pos-divider", "pos-pill", "chrome-left", "chrome-center", "chrome-right", "chrome-eyebrow", "chrome-pill", "chrome-category", "chrome-card-color", "chrome-base-color"].forEach((id) => {
+      const el = document.getElementById(id)
+      if (!el) return
+      el.addEventListener("input", () => applyPosition(el))
+      el.addEventListener("change", () => applyPosition(el))
+    })
+    document.getElementById("pos-element").addEventListener("change", (event) => {
+      state.selection = event.target.value
+      document.getElementById("acc-pos").classList.add("open")
+      syncPosition()
+      placeFrame()
     })
     document.getElementById("stage-canvas").addEventListener("dblclick", () => beginInline())
     document.getElementById("inline-edit").addEventListener("blur", () => {
