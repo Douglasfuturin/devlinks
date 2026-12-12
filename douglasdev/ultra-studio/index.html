@@ -67,7 +67,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="preload" as="image" href="assets/dittu-cover.webp" />
@@ -102,7 +102,7 @@
         --card: #fffcf8;
         --radius: 22px;
         --shadow: 0 18px 44px rgba(15, 13, 12, 0.08);
-        --display: "Inter Tight", "Avenir Next", "Segoe UI", sans-serif;
+        --display: "Plus Jakarta Sans", "Inter Tight", "Segoe UI", sans-serif;
         --sans: Inter, "Segoe UI", sans-serif;
         --gutter: 16px;
         --nav: 68px;
@@ -163,6 +163,7 @@
       .wrap {
         width: min(1120px, calc(100% - var(--gutter) * 2));
         margin-inline: auto;
+        min-width: 0;
       }
 
       .nav {
@@ -425,6 +426,8 @@
         display: flex;
         gap: 12px;
         margin-top: 22px;
+        max-width: 100%;
+        min-width: 0;
         overflow-x: auto;
         overscroll-behavior-x: contain;
         scroll-snap-type: x mandatory;
@@ -817,79 +820,161 @@
         }
       }
 
-      /* Identidade preta e laranja, no ritmo da página de oferta. */
       body {
-        background-color: #0f0d0c;
-        color: #f7f2eb;
-        color-scheme: dark;
+        background-color: #fbf8f3;
+        color: #0f0f10;
+        color-scheme: light;
         background-image:
-          radial-gradient(ellipse 90% 42% at 50% 0%, rgba(232, 66, 26, 0.28), transparent 58%),
-          linear-gradient(to right, rgba(255, 106, 61, 0.045) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(255, 106, 61, 0.045) 1px, transparent 1px);
+          linear-gradient(to right, #ece6dc 1px, transparent 1px),
+          linear-gradient(to bottom, #ece6dc 1px, transparent 1px);
+        background-size: 48px 48px;
+      }
+      h1, h2, .display {
+        font-family: var(--display);
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        color: #0f0f10;
       }
       .nav {
-        background: rgba(15, 13, 12, 0.94);
-        color: #f7f2eb;
-        border-bottom: 1px solid rgba(232, 66, 26, 0.35);
-      }
-      h1, h2, h3, .lede, .section-lede, .job p, .faq-body, .card li, .checks li, .use-line, .modes p, .kit p {
-        color: #f7f2eb;
-      }
-      .muted, .shot-meta span, .trust, .swipe-hint, .panel-note { color: #c9bfb6; }
-      .eyebrow, .band-dark .eyebrow, .job-index, .idx, .style-rail span, .offer-kicker, .steps .num {
-        color: #ff6a3d;
-      }
-      .badge, .pill, .style-tag {
-        background: rgba(232, 66, 26, 0.16);
-        color: #ffb199;
-      }
-      .card, .job, .kit article, .modes article, .offer-card {
-        background: #171210;
-        color: #f7f2eb;
-        border: 1px solid rgba(232, 66, 26, 0.42);
-        box-shadow: 0 0 0 1px rgba(232, 66, 26, 0.08), 0 22px 50px rgba(0, 0, 0, 0.38);
+        background: rgba(251, 248, 243, 0.94);
+        color: #0f0f10;
+        border-bottom: 1px solid #eae4da;
       }
       .btn-coral, .btn-light { background: #e8421a; color: #fff; }
       .btn-coral:hover, .btn-light:hover { background: #ff6a3d; }
-      .btn-ghost { color: #f7f2eb; border-color: rgba(255, 106, 61, 0.55); }
-      .btn-ghost:hover { background: rgba(232, 66, 26, 0.12); }
-      .band-peach { background: #141110; }
-      .band-dark { background: #0c0a09; }
-      .tab { color: #f7f2eb; border-color: rgba(255, 106, 61, 0.45); }
+      .pill-solid {
+        display: inline-block;
+        background: #e8421a;
+        color: #fff;
+        border-radius: 10px;
+        padding: 0.02em 0.28em 0.06em;
+        line-height: 1.15;
+      }
+      .light { background: transparent; }
+      .ink {
+        background: #0b0b0c;
+        color: #f7f2eb;
+        background-image: none;
+      }
+      .ink h2, .ink h3, .ink p { color: #f7f2eb; }
+      .ink .eyebrow, .ink .style-rail span { color: #ff6a3d; }
+      .band-dark { background: #0b0b0c; color: #f7f2eb; }
+      .mod { display: grid; gap: 22px; margin-top: 36px; }
+      .mod-side h3 { font-size: 1.7rem; max-width: 8ch; margin-top: 12px; }
+      .mod-kicker { margin-top: 8px; color: #e8421a; font-family: var(--display); font-weight: 800; letter-spacing: 0.14em; font-size: 0.78rem; }
+      .num-badge {
+        display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px;
+        background: #111; color: #fff; font-family: var(--display); font-weight: 800;
+      }
+      .mod-grid, .choice-grid { display: grid; gap: 14px; }
+      .wcard {
+        background: #fff; border: 1px solid #eae4da; border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 15, 16, 0.05); overflow: hidden;
+      }
+      .wcard img.shot-top, .wcard .shot-top { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; background: #111; }
+      .wcard .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px; background: #141210; }
+      .wcard .trio img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px; }
+      .wcard .body { padding: 16px 18px 18px; }
+      .wcard h3 { font-size: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .wcard p { margin-top: 8px; color: #3a3533; }
+      .pill-solid.sm { font-size: 0.68rem; letter-spacing: 0.06em; border-radius: 999px; padding: 0.28em 0.55em; }
+      .forget-kicker { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-weight: 800; letter-spacing: 0.14em; font-size: 0.78rem; }
+      .forget-kicker i { width: 8px; height: 8px; border-radius: 50%; background: #e8421a; display: inline-block; }
+      .struck { display: flex; flex-wrap: wrap; gap: 14px 18px; list-style: none; margin-top: 28px; justify-content: center; }
+      .struck li { width: 84px; text-align: center; font-size: 0.75rem; font-weight: 600; }
+      .struck .ico {
+        position: relative; display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px;
+        border-radius: 16px; background: #fff; border: 1px solid #eae4da; font-family: var(--display); font-weight: 800;
+        overflow: hidden;
+      }
+      .struck .ico::after {
+        content: ""; position: absolute; width: 74px; height: 3px; background: #e8421a; border-radius: 2px; transform: rotate(-32deg);
+      }
+      .black-banner {
+        margin-top: 28px; background: #0d0d0f; color: #fff; border-radius: 24px; padding: 28px;
+        display: grid; gap: 18px; align-items: center;
+        overflow: hidden;
+      }
+      .black-banner h2 { color: #fff; }
+      .black-banner .orange { color: #ff6a3d; }
+      .mini-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .mini-pills span { border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 8px 12px; font-size: 0.85rem; }
+      .banner-art { display: flex; gap: 10px; align-items: flex-end; }
+      .banner-art img { width: 28%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; box-shadow: 0 16px 30px rgba(0,0,0,.35); }
+      .banner-art img:nth-child(2) { transform: translateY(-16px) rotate(-4deg); width: 34%; }
+      .round-btn {
+        width: 56px; height: 56px; border-radius: 50%; background: #e8421a; color: #fff;
+        display: grid; place-items: center; text-decoration: none; font-size: 1.3rem; justify-self: end;
+      }
+      .rail-controls { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+      .rail-track { flex: 1; height: 3px; background: rgba(255,255,255,.16); border-radius: 99px; overflow: hidden; }
+      .rail-track span { display: block; height: 100%; width: 20%; background: #e8421a; }
+      .rail-controls button {
+        width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25);
+        background: transparent; color: #fff; cursor: pointer;
+      }
+      .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 28px; position: relative; }
+      .flow::before {
+        content: ""; position: absolute; left: 8%; right: 8%; top: 18px; border-top: 2px dashed #e8421a;
+      }
+      .flow-step { position: relative; }
+      .flow-n {
+        width: 36px; height: 36px; border-radius: 50%; background: #e8421a; color: #fff;
+        display: grid; place-items: center; font-family: var(--display); font-weight: 800; margin-bottom: 12px; position: relative; z-index: 1;
+      }
+      .flow-step h3 { font-size: 1rem; margin-bottom: 8px; }
+      .mini {
+        background: #121110; color: #f7f2eb; border-radius: 16px; padding: 12px; min-height: 180px;
+      }
+      .mini small { display: block; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb199; font-size: 0.68rem; margin-bottom: 8px; }
+      .swatches { display: flex; gap: 6px; }
+      .swatches i { width: 28px; height: 28px; border-radius: 8px; display: block; }
+      .mini ol { margin-top: 8px; display: grid; gap: 6px; font-size: 0.85rem; }
+      .mini .fake-btn { display: inline-flex; margin-top: 10px; background: #e8421a; color: #fff; border-radius: 999px; padding: 8px 12px; text-decoration: none; font-weight: 700; font-size: 0.85rem; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .choice { padding: 22px; }
+      .choice b.big { font-family: var(--display); font-weight: 800; font-size: 3rem; color: #e8421a; line-height: 1; }
+      .choice h3 { margin-top: 8px; }
+      .checks-white { display: grid; gap: 10px; padding: 18px 20px; margin-top: 14px; }
+      .checks-white li { display: flex; gap: 10px; align-items: flex-start; }
+      .orange-slab {
+        background: #e8421a; color: #fff; border-radius: 24px; padding: 28px;
+        display: grid; gap: 22px;
+      }
+      .orange-slab h2 { color: #fff; }
+      .orange-slab li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.35); }
+      .orange-slab li:first-child { border-top: 0; }
+      .orange-ico { width: 36px; height: 36px; border-radius: 12px; background: #fff; color: #e8421a; display: grid; place-items: center; flex: none; font-weight: 800; }
+      .offer-card { background: #121110; color: #f7f2eb; border-radius: 22px; }
+      .offer-kicker { color: #ff6a3d; }
+      .site-footer { background: #fbf8f3; color: #0f0f10; }
+      .style-tag { background: rgba(232, 66, 26, 0.16); color: #e8421a; }
+      .ink .job { background: #121110; border-color: rgba(255,255,255,.08); }
+      .ink .job p, .ink .job h3 { color: #f7f2eb; }
+      .tab { color: #f7f2eb; border-color: rgba(255,255,255,.25); }
       .tab[aria-selected="true"] { background: #e8421a; color: #fff; border-color: #e8421a; }
-      .chips a { background: #1b1816; color: #f7f2eb; border-color: rgba(232, 66, 26, 0.35); }
-      .chips a:hover { background: rgba(232, 66, 26, 0.2); }
-      .faq { border-top-color: rgba(255, 106, 61, 0.28); }
-      .faq-item { border-bottom-color: rgba(255, 106, 61, 0.28); }
-      .faq-item summary { color: #f7f2eb; }
-      .faq-item summary::after { border-color: #ff6a3d; }
-      .steps li { background: #141110; border-color: rgba(232, 66, 26, 0.35); }
-      .seal { background: #e8421a; color: #fff; }
-      .site-footer { background: #090807; }
-      .check, .tick { background: #e8421a; }
-      .dot { background: #ff6a3d; }
-      .zoom-hint, .cover-btn span { background: #e8421a; color: #fff; }
-      .kit-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-      .kit-shots img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
-      .kit-shots figcaption {
-        margin-top: 6px;
-        font-family: var(--display);
-        font-size: 0.68rem;
-        font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #ff6a3d;
+      @media (min-width: 860px) {
+        .mod { grid-template-columns: 220px minmax(0, 1fr); align-items: start; }
+        .mod-grid { grid-template-columns: 1fr 1fr; }
+        .choice-grid { grid-template-columns: 1fr 1fr; }
+        .checks-white { grid-template-columns: 1fr 1fr; }
+        .black-banner { grid-template-columns: 1.1fr 0.9fr; }
+        .orange-slab { grid-template-columns: 1.1fr 0.9fr; align-items: center; }
+      }
+      @media (max-width: 800px) {
+        .flow { grid-template-columns: 1fr 1fr; }
+        .flow::before { display: none; }
       }
 
-      .hrh-root{position:relative;width:100%;height:100svh;min-height:620px;overflow:hidden;background:#0f0d0c;color:#f7f2eb;container-type:size;isolation:isolate;--hrh-g:clamp(14px,2.2cqw,28px);--color-background:#0f0d0c;--color-foreground:#f7f2eb}
+      .hrh-root{position:relative;width:100%;height:100svh;min-height:620px;overflow:hidden;background:#fbf8f3;color:#111111;container-type:size;isolation:isolate;--hrh-g:clamp(14px,2.2cqw,28px);--color-background:#fbf8f3;--color-foreground:#111111}
       .hrh-root *{box-sizing:border-box}
       .hrh-scene{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:pan-y;cursor:default}
       .hrh-scene[data-live]{cursor:grab}.hrh-scene[data-drag]{cursor:grabbing}
-      .hrh-sky{position:absolute;inset:-2%;opacity:0;background:
+      .hrh-sky{position:absolute;inset:0;opacity:0;background:
         radial-gradient(ellipse 68% 52% at 50% 40%, rgba(255,106,61,.62), transparent 58%),
         radial-gradient(ellipse 36% 28% at 62% 18%, rgba(255,201,74,.42), transparent 62%),
         radial-gradient(ellipse 120% 90% at 50% 115%, #3a160e 0%, #0f0d0c 64%)}
-      .hrh-cover{position:absolute;inset:0;background:#0f0d0c}
+      .hrh-cover{position:absolute;inset:0;background:#fbf8f3}
       .hrh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       .hrh-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
       .hrh-ui a,.hrh-ui button{pointer-events:auto}
@@ -897,7 +982,7 @@
       .hrh-mark span{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .12em}
       .hrh-mark span i{display:inline-block;font-style:normal;will-change:transform}
       .hrh-count{position:absolute;right:var(--hrh-g);bottom:var(--hrh-g);text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1}
-      .hrh-count small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin-bottom:8px;color:#ffb199}
+      .hrh-count small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin-bottom:8px;color:#6b625c}
       .hrh-digits{display:inline-flex;align-items:flex-end;font-size:clamp(40px,6.2cqw,92px);letter-spacing:-.04em}
       .hrh-col{display:inline-block;height:1em;overflow:hidden;position:relative}
       .hrh-col b{display:block;font-weight:500;will-change:transform}
@@ -910,7 +995,7 @@
       .hrh-nav a:focus-visible,.hrh-nav button:focus-visible{outline:2px solid #ff6a3d;outline-offset:3px;border-radius:2px;opacity:1}
       .hrh-links{display:flex;gap:clamp(10px,2cqw,22px);margin-right:auto;margin-left:calc(var(--hrh-markw,120px) + 18px)}
       .hrh-bar{position:absolute;left:0;right:0;bottom:0;height:var(--hrh-bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--hrh-g)}
-      .hrh-head{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(16px,1.85cqw,26px);line-height:1.18;letter-spacing:-.03em;min-width:0}
+      .hrh-head{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(16px,1.85cqw,26px);line-height:1.18;letter-spacing:-.04em;min-width:0;color:#111111}
       .hrh-line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
       .hrh-line>span{display:block;will-change:transform}
       .hrh-u{background-image:linear-gradient(#ff6a3d,#ff6a3d);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;padding-bottom:1px}
@@ -919,7 +1004,7 @@
       .hrh-stat{text-align:right}
       .hrh-stat b{display:block;font-weight:600;font-family:var(--display);font-size:clamp(18px,2.1cqw,30px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;color:#ff6a3d}
       .hrh-stat small{display:block;margin-top:6px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-      .hrh-hint{position:absolute;left:50%;bottom:calc(var(--hrh-bar, 120px) + 10px);transform:translateX(-50%);margin:0;font-size:12px;letter-spacing:.04em;color:#ffd4c2;opacity:0;white-space:nowrap;pointer-events:none}
+      .hrh-hint{position:absolute;left:50%;bottom:calc(var(--hrh-bar, 120px) + 10px);transform:translateX(-50%);margin:0;font-size:12px;letter-spacing:.04em;color:#3a3533;opacity:0;white-space:nowrap;pointer-events:none}
       .hrh-fallback{display:none;position:absolute;inset:18% 8% auto;z-index:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
       .hrh-root[data-fallback] .hrh-fallback{display:grid}
       .hrh-fallback img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
@@ -1001,53 +1086,121 @@
     </header>
 
     <main id="conteudo">
-      <section class="hero" aria-labelledby="hero-title">
+      <section class="band light hero" id="kit" aria-labelledby="kit-title">
         <div class="wrap">
-          <p class="badge">ULTRA STUDIO · DOUGLAS DEV</p>
-          <h1 id="hero-title">Carrosséis realistas de agência, com a sua identidade, em minutos.</h1>
-          <div class="stage">
-            <div class="stage-grid">
-              <a class="shot" href="assets/dittu-cover-full.webp" data-full="assets/dittu-cover-full.webp" data-shot="dittu" data-caption="Dittu Team · capa 1080x1350 · Dark Glow esmeralda" aria-label="Ampliar a capa do Dittu Team em 1080x1350">
-                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa do carrossel Dittu Team sobre peptídeos, em dark glow esmeralda." fetchpriority="high" />
-                <span class="shot-meta"><strong>Dittu Team</strong><span>Nutrição · 7 slides</span></span>
-              </a>
-              <a class="shot" href="assets/vertice-cover-full.webp" data-full="assets/vertice-cover-full.webp" data-shot="vertice" data-caption="Estúdio Vértice · capa 1080x1350 · Editorial claro e terracota" aria-label="Ampliar a capa do Estúdio Vértice em 1080x1350">
-                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa do carrossel Estúdio Vértice sobre iluminação, editorial claro com terracota." />
-                <span class="shot-meta"><strong>Estúdio Vértice</strong><span>Arquitetura · 7 slides</span></span>
-              </a>
-              <a class="shot" href="assets/mila-cover-full.webp" data-full="assets/mila-cover-full.webp" data-shot="mila" data-caption="Studio Mila · capa 1080x1350 · Colagem Editorial Pop" aria-label="Ampliar a capa do Studio Mila em 1080x1350">
-                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa do carrossel Studio Mila, rotina leve, colagem editorial pop." />
-                <span class="shot-meta"><strong>Studio Mila</strong><span>Lifestyle · 6 slides</span></span>
-              </a>
+          <h2 id="kit-title" class="display">Tudo o que vem dentro do <span class="pill-solid">Ultra Studio.</span></h2>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">01</span>
+              <h3>Motor de criação</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <img class="shot-top" src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Seis slides do carrossel Studio Mila." loading="lazy" />
+                <div class="body">
+                  <h3>Carrosséis com Claude <span class="pill-solid sm">PRINCIPAL</span></h3>
+                  <p>As 4 skills pedem o tema, montam o storyboard e exportam os slides. A grade acima saiu desse motor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, dark glow." loading="lazy" />
+                  <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro." loading="lazy" />
+                  <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem pop." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>4 presets e 10 composições</h3>
+                  <p>Dark Glow, Editorial Claro e Colagem Editorial Pop, mais editorial-serif, condensado-impacto e fundo-chapado-recorte. A colagem pop traz 10 composições.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Carrossel Estúdio Vértice com o painel do brand-kit." loading="lazy" />
+                <div class="body">
+                  <h3>Brand kit 100% da sua marca</h3>
+                  <p>Paleta, tipografia mista e direção fotográfica mudam o resultado inteiro. O último quadro do Estúdio Vértice é o brand-kit dessa peça.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team revisada para publicação." loading="lazy" />
+                <div class="body">
+                  <h3>QA visual automático</h3>
+                  <p>A skill qa-visual revisa o slide antes de exportar o PNG 1080x1350.</p>
+                </div>
+              </article>
             </div>
-            <p class="swipe-hint">Arraste para o lado. Toque para ampliar.</p>
           </div>
-          <p class="lede">No Claude Code e no Codex. Um <code>brand-kit.json</code> 100% seu aplica paleta, tipografia, foto e textura. A cena nasce por IA ou das fotos que você já tem.</p>
-          <div class="cta-row">
-            <a class="btn btn-coral" id="hero-cta" href="#oferta">Ver a condição de lançamento</a>
-            <a class="btn btn-ghost" href="#vitrine">Ver os carrosséis</a>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">02</span>
+              <h3>Estrutura e fluxo</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva, cena gerada." loading="lazy" />
+                  <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas." loading="lazy" />
+                  <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa Instituto Kineo Fisio." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>Modo duplo de fotos</h3>
+                  <p>Gere a cena com Gemini, fal.ai ou OpenAI no <code>.env</code>, ou solte suas fotos em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio em 1080x1350." loading="lazy" />
+                <div class="body">
+                  <h3>Motor offline 1080x1350 e fontes OFL</h3>
+                  <p>Playwright monta o slide na máquina, com Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat embutidas. Instalador em 1 clique no Mac (<code>.command</code>) e no Windows (<code>.bat</code>).</p>
+                </div>
+              </article>
+            </div>
           </div>
-          <p class="trust">Acesso vitalício · Garantia de <span data-guarantee-days>7</span> dias</p>
-          <ul class="chips" aria-label="Profissões">
-            <li><a href="#nicho-blogueiras">Blogueiras</a></li>
-            <li><a href="#nicho-nutricionistas">Nutricionistas</a></li>
-            <li><a href="#nicho-medicos">Médicos</a></li>
-            <li><a href="#nicho-dentistas">Dentistas</a></li>
-            <li><a href="#nicho-imobiliarias">Imobiliárias e corretores</a></li>
-            <li><a href="#nicho-personais">Personal trainers</a></li>
-            <li><a href="#nicho-fisioterapeutas">Fisioterapeutas</a></li>
-            <li><a href="#nicho-manicures">Manicures</a></li>
-            <li><a href="#nicho-esteticistas">Esteticistas</a></li>
-            <li><a href="#nicho-cabeleireiras">Cabeleireiras</a></li>
-          </ul>
         </div>
       </section>
 
-      <section class="band band-dark" id="vitrine" aria-labelledby="vitrine-title">
+      <section class="band light" id="esquece" aria-labelledby="esquece-title">
         <div class="wrap">
-          <p class="eyebrow"><span>01 /</span> Vitrine real</p>
-          <h2 id="vitrine-title">Três identidades. Um mesmo motor.</h2>
-          <p class="section-lede muted">Nutrição, arquitetura e lifestyle, gerados pelo Ultra Studio. Capa e carrossel completo, no tamanho de publicação 1080x1350. Toque para inspecionar.</p>
+          <p class="forget-kicker"><i></i> ESQUECE TUDO ISSO</p>
+          <h2 id="esquece-title" class="display">Você não precisa mais pagar caro por <span style="color:#e8421a">designer ou agência.</span></h2>
+          <ul class="struck" aria-label="Ferramentas que o fluxo substitui">
+            <li><span class="ico">Ps</span>Photoshop</li>
+            <li><span class="ico">Fg</span>Figma</li>
+            <li><span class="ico">Cn</span>Canva</li>
+            <li><span class="ico">Tm</span>Templates</li>
+            <li><span class="ico">Ds</span>Designer</li>
+            <li><span class="ico">Ag</span>Agência</li>
+          </ul>
+          <h2 class="display" style="margin-top:28px">Agora tudo é feito com <span style="color:#e8421a">poucos comandos.</span></h2>
+          <p class="muted">* no Claude</p>
+          <div class="black-banner">
+            <div>
+              <h2>Conheça as <span class="orange">ferramentas</span> que vão fazer o trabalho pesado por você.</h2>
+              <div class="mini-pills">
+                <span>4 skills prontas</span>
+                <span>10+ nichos reais</span>
+                <span>Motor 1080x1350</span>
+              </div>
+              <a class="btn btn-coral" id="hero-cta" href="#oferta" style="margin-top:16px">Ver a condição de lançamento</a>
+            </div>
+            <div>
+              <div class="banner-art" aria-hidden="true">
+                <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/mila-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+              </div>
+              <a class="round-btn" href="#oferta" aria-label="Ir para a oferta">↓</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band ink" id="vitrine" aria-labelledby="vitrine-title">
+        <div class="wrap">
+          <p class="eyebrow">01 / VITRINE REAL · ULTRA STUDIO</p>
+          <h2 id="vitrine-title" class="display">Veja tudo o que o <span style="color:#ff6a3d">Ultra Studio</span> cria por você.</h2>
+          <p class="section-lede">Nutrição, arquitetura e lifestyle, gerados de verdade. Capa e carrossel completo em 1080x1350. Toque para inspecionar.</p>
           <div class="tablist" role="tablist" aria-label="Carrosséis gerados">
             <a class="tab" id="tab-dittu" href="#painel-dittu" role="tab" aria-selected="true" aria-controls="painel-dittu" data-tab="dittu">Dark Glow Científico</a>
             <a class="tab" id="tab-vertice" href="#painel-vertice" role="tab" aria-selected="false" aria-controls="painel-vertice" data-tab="vertice">Editorial Claro</a>
@@ -1098,10 +1251,10 @@
         </div>
       </section>
 
-      <section class="band" id="nichos" aria-labelledby="nichos-title">
+      <section class="band ink" id="nichos" aria-labelledby="nichos-title">
         <div class="wrap">
-          <p class="eyebrow"><span>02 /</span> Vitrine por profissão</p>
-          <h2 id="nichos-title">Feito para o seu nicho</h2>
+          <p class="eyebrow">10 PROFISSÕES · CAPAS REAIS</p>
+          <h2 id="nichos-title" class="display">Feito para o seu nicho</h2>
           <p class="section-lede">Cada profissão entra com a própria identidade no <code>brand-kit.json</code>: paleta, tipografia, direção de foto, grading e textura. As capas abaixo são peças reais desse fluxo. Toque para ver em 1080x1350.</p>
           <div class="style-rail" aria-label="Amplitude de estilos">
             <button type="button" data-open-shot="blogueiras" data-gallery="nichos"><img src="assets/mila-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Editorial Pop</span></button>
@@ -1114,6 +1267,11 @@
             <button type="button" data-open-shot="manicures" data-gallery="nichos"><img src="assets/manicures-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Pop</span></button>
             <button type="button" data-open-shot="estetica" data-gallery="nichos"><img src="assets/estetica-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Botânico Glass</span></button>
             <button type="button" data-open-shot="cabelo" data-gallery="nichos"><img src="assets/cabelo-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Revista Fashion</span></button>
+          </div>
+          <div class="rail-controls">
+            <div class="rail-track" aria-hidden="true"><span id="rail-bar"></span></div>
+            <button type="button" id="rail-prev" aria-label="Ver estilos anteriores">←</button>
+            <button type="button" id="rail-next" aria-label="Ver próximos estilos">→</button>
           </div>
           <ul class="jobs">
             <li class="job" id="nicho-blogueiras">
@@ -1262,127 +1420,88 @@
         </div>
       </section>
 
-      <section class="band band-peach" id="contraste" aria-labelledby="contraste-title">
+      <section class="band light" id="passos" aria-labelledby="passos-title">
         <div class="wrap">
-          <p class="eyebrow"><span>03 /</span> O contraste</p>
-          <h2 id="contraste-title">Direção de arte no mesmo lugar em que você escreve.</h2>
-          <div class="split">
-            <article class="card">
-              <h3>O que costuma atrasar</h3>
-              <ul>
-                <li><span class="dot" aria-hidden="true"></span><span>Pack de template: a cor muda e o feed continua com cara de pack.</span></li>
-                <li><span class="dot" aria-hidden="true"></span><span>Retainer de designer: briefing, fila e revisão atravessam a semana.</span></li>
-                <li><span class="dot" aria-hidden="true"></span><span>Prompt solto: um slide acerta e o próximo já destoa da marca.</span></li>
-              </ul>
-            </article>
-            <article class="card">
-              <h3>O que o Ultra Studio faz</h3>
-              <ul>
-                <li><span class="tick" aria-hidden="true"></span><span>Pipeline de direção de arte dentro do Claude Code ou do Codex.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span><code>brand-kit.json</code> aplica paleta, tipo, foto e textura em todos os slides.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>QA visual devolve 1080x1350 pronto para publicar.</span></li>
-              </ul>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="band" id="kit" aria-labelledby="kit-title">
-        <div class="wrap">
-          <p class="eyebrow"><span>04 /</span> O kit</p>
-          <h2 id="kit-title">O que vem dentro do Ultra Studio</h2>
-          <div class="kit">
-            <article>
-              <p class="idx">01 /</p>
-              <h3>4 skills profissionais</h3>
-              <p><code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code> e <code>qa-visual</code>. Prontas para Claude Code, Codex e Cursor.</p>
-            </article>
-            <article>
-              <p class="idx">02 /</p>
-              <h3>Identidade 100% do cliente</h3>
-              <p>O <code>brand-kit.json</code> guarda paleta, tipografia mista, direção fotográfica, color grading e textura. O motor aplica isso em todo slide.</p>
-            </article>
-            <article>
-              <p class="idx">03 /</p>
-              <h3>4 presets e 10 composições</h3>
-              <p><code>editorial-serif</code>, <code>condensado-impacto</code>, <code>fundo-chapado-recorte</code> e <code>colagem-editorial-pop</code>. A Colagem Editorial Pop traz 10 composições.</p>
-              <div class="kit-shots">
-                <figure><img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, preset dark glow." loading="lazy" /><figcaption>Dark Glow</figcaption></figure>
-                <figure><img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, preset editorial claro." loading="lazy" /><figcaption>Editorial Claro</figcaption></figure>
-                <figure><img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, preset colagem editorial pop." loading="lazy" /><figcaption>Colagem Editorial Pop</figcaption></figure>
+          <p class="eyebrow">02 / FLUXO · ACESSO VITALÍCIO</p>
+          <h2 id="passos-title" class="display">Do zero ao carrossel pronto em <span class="pill-solid">4 passos simples.</span></h2>
+          <div class="flow">
+            <div class="flow-step">
+              <div class="flow-n">1</div>
+              <h3>Brand kit</h3>
+              <div class="mini">
+                <small>01 Brand kit</small>
+                <div class="swatches" aria-hidden="true"><i style="background:#0f0d0c"></i><i style="background:#e8421a"></i><i style="background:#ffc94a"></i><i style="background:#fbf8f3"></i></div>
+                <p>Cores, tipografia e modo de foto no brand-kit.json.</p>
               </div>
-            </article>
-            <article>
-              <p class="idx">04 /</p>
-              <h3>Dois modos de foto</h3>
-              <p>Automático, com chave de Gemini, fal.ai ou OpenAI no <code>.env</code>. Ou <code>fotos-proprias</code>: arquivos em <code>fotos-usuario/</code>, com recorte de profundidade e tratamento de cor.</p>
-            </article>
-            <article>
-              <p class="idx">05 /</p>
-              <h3>Motor offline 1080x1350</h3>
-              <p>Playwright monta o slide na máquina, com fontes OFL embutidas em base64: Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat.</p>
-            </article>
-            <article>
-              <p class="idx">06 /</p>
-              <h3>Referências e instalador</h3>
-              <p>Banco de referências visuais, instalador em 1 clique (Mac <code>.command</code> e Windows <code>.bat</code>) e guia passo a passo.</p>
-            </article>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">2</div>
+              <h3>Direção de arte</h3>
+              <div class="mini">
+                <small>02 Direção</small>
+                <ol><li>01 Gancho da capa</li><li>02 Desenvolvimento</li><li>03 Chamada final</li></ol>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">3</div>
+              <h3>Escolha o estilo</h3>
+              <div class="mini">
+                <small>03 Estilo</small>
+                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="" loading="lazy" style="width:72px;height:90px;object-fit:cover;border-radius:10px" />
+                <p>Dark Glow, Editorial Claro ou Colagem Pop.</p>
+              </div>
+            </div>
+            <div class="flow-step">
+              <div class="flow-n">4</div>
+              <h3>Slides prontos</h3>
+              <div class="mini">
+                <small>04 PNG 1080x1350</small>
+                <p>O QA visual revisa e o motor exporta.</p>
+                <a class="fake-btn" href="#oferta">Baixar slides</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section class="band band-dark" id="passos" aria-labelledby="passos-title">
+      <section class="band light" id="modos" aria-labelledby="modos-title">
         <div class="wrap">
-          <p class="eyebrow"><span>05 /</span> Como funciona</p>
-          <h2 id="passos-title">Três passos, do kit ao slide.</h2>
-          <ol class="steps">
-            <li>
-              <p class="num">01</p>
-              <h3>Configure o brand-kit.json</h3>
-              <p>Cores, estilo e modo de foto. O guia mostra cada campo.</p>
-            </li>
-            <li>
-              <p class="num">02</p>
-              <h3>Peça o tema e aprove</h3>
-              <p>Você pede o assunto ao Claude Code ou ao Codex e aprova o storyboard.</p>
-            </li>
-            <li>
-              <p class="num">03</p>
-              <h3>Receba os slides</h3>
-              <p>Arquivos 1080x1350 revisados pelo QA visual, prontos para publicar.</p>
-            </li>
-          </ol>
+          <h2 id="modos-title" class="display">Dois jeitos de criar. <span class="pill-solid">Você escolhe.</span></h2>
+          <div class="choice-grid">
+            <article class="wcard choice">
+              <b class="big">1</b>
+              <h3>Gerar fotos automaticamente com IA</h3>
+              <p>Chave de Gemini, fal.ai ou OpenAI no .env. O motor cria a cena e aplica o grading da marca.</p>
+            </article>
+            <article class="wcard choice">
+              <b class="big">2</b>
+              <h3>Usar suas próprias fotos em fotos-usuario/</h3>
+              <p>Arquivos do celular ou do estúdio. O modo fotos-proprias recorta a profundidade e trata a cor.</p>
+            </article>
+          </div>
+          <ul class="wcard checks-white">
+            <li><span class="tick" aria-hidden="true"></span><span>Sem Figma, Canva ou Photoshop</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>PNG 1080x1350 pronto para postar</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>Roda offline no Mac e no Windows</span></li>
+            <li><span class="tick" aria-hidden="true"></span><span>Identidade visual 100% da sua marca</span></li>
+          </ul>
         </div>
       </section>
 
-      <section class="band" id="para-quem" aria-labelledby="para-title">
+      <section class="band light" aria-labelledby="antes-title">
         <div class="wrap">
-          <p class="eyebrow"><span>06 /</span> Para quem é</p>
-          <h2 id="para-title">Para quem publica carrossel de verdade.</h2>
-          <div class="split">
-            <article class="card">
-              <h3>É para você se</h3>
-              <ul>
-                <li><span class="tick" aria-hidden="true"></span><span>Cria conteúdo do próprio perfil e publica carrossel com frequência.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>É social media e segura a consistência visual de vários clientes.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>Tem agência e quer direção de arte sem abrir vaga de design.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>É infoprodutor e precisa de peça no tom da própria marca.</span></li>
-              </ul>
-            </article>
-            <article class="card no">
-              <h3>Não é para você se</h3>
-              <ul>
-                <li><span class="tick" aria-hidden="true"></span><span>Procura um curso de design do zero.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>Quer um editor de arrastar bloco no navegador.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>Não usa Claude Code nem Codex.</span></li>
-                <li><span class="tick" aria-hidden="true"></span><span>Espera alcance ou faturamento garantido.</span></li>
-              </ul>
-            </article>
+          <div class="orange-slab">
+            <h2 id="antes-title" class="display">Antes, você dependia de designer ou perdia horas no Canva. Agora, gera carrosséis com cara de agência em minutos.</h2>
+            <ul>
+              <li><span class="orange-ico">1</span><span>O brand-kit.json aplica paleta, tipo e textura em todos os slides.</span></li>
+              <li><span class="orange-ico">2</span><span>As 4 skills rodam no Claude Code, no Codex e no Cursor.</span></li>
+              <li><span class="orange-ico">3</span><span>O QA visual devolve o PNG 1080x1350 pronto para publicar.</span></li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <section class="band band-dark" id="oferta" aria-labelledby="oferta-title">
+      <section class="band light" id="oferta" aria-labelledby="oferta-title">
         <div class="wrap">
           <div class="offer-head">
             <p class="eyebrow"><span>07 /</span> A oferta</p>
@@ -1731,6 +1850,23 @@
         watcher.observe(hero)
         watcher.observe(oferta)
       }
+
+      const rail = document.querySelector(".style-rail")
+      const railBar = document.getElementById("rail-bar")
+      const syncRail = () => {
+        if (!rail || !railBar) return
+        const max = rail.scrollWidth - rail.clientWidth
+        const ratio = max <= 0 ? 1 : rail.scrollLeft / max
+        railBar.style.width = Math.max(18, ratio * 100) + "%"
+      }
+      if (rail) rail.addEventListener("scroll", syncRail, { passive: true })
+      document.getElementById("rail-next")?.addEventListener("click", () => {
+        rail.scrollBy({ left: 240, behavior: "smooth" })
+      })
+      document.getElementById("rail-prev")?.addEventListener("click", () => {
+        rail.scrollBy({ left: -240, behavior: "smooth" })
+      })
+      syncRail()
 
       renderOffer()
     </script>
