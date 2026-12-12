@@ -421,10 +421,47 @@
       }
       .panel-note { margin-top: 12px; color: rgba(246, 241, 234, 0.78); }
 
+      .style-rail {
+        display: flex;
+        gap: 12px;
+        margin-top: 22px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 2px;
+        padding-bottom: 4px;
+      }
+      .style-rail button {
+        flex: 0 0 148px;
+        scroll-snap-align: start;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: zoom-in;
+      }
+      .style-rail img {
+        width: 148px;
+        height: 185px;
+        object-fit: cover;
+        border-radius: 16px;
+        max-width: none;
+        box-shadow: var(--shadow);
+      }
+      .style-rail span {
+        display: block;
+        margin-top: 8px;
+        font-family: var(--display);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
       .jobs {
         display: grid;
-        gap: 12px;
-        margin-top: 28px;
+        gap: 16px;
+        margin-top: 22px;
         list-style: none;
         align-items: start;
       }
@@ -433,10 +470,44 @@
         border: 1px solid var(--line);
         border-radius: var(--radius);
         box-shadow: var(--shadow);
-        padding: 18px 18px 16px;
+        padding: 0;
+        display: grid;
+        overflow: hidden;
+        scroll-margin-top: calc(var(--nav) + 16px);
+      }
+      .job-shot {
+        display: grid;
+        color: inherit;
+        text-decoration: none;
+        cursor: zoom-in;
+      }
+      .job-shot img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .job-shot .zoom-hint { display: none; }
+      .style-tag {
+        justify-self: start;
+        margin: 14px 16px 0;
+        min-height: 28px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--coral-deep);
+        font-family: var(--display);
+        font-size: 0.72rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .job-copy {
         display: grid;
         gap: 8px;
-        scroll-margin-top: calc(var(--nav) + 16px);
+        padding: 8px 16px 18px;
       }
       .job-index {
         font-family: var(--display);
@@ -459,29 +530,7 @@
         font-size: 0.8rem;
         font-weight: 600;
       }
-      .example {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-top: 4px;
-        text-decoration: none;
-        color: inherit;
-      }
-      .example img {
-        width: 56px;
-        height: 70px;
-        object-fit: cover;
-        border-radius: 12px;
-        max-width: none;
-      }
-      .example small {
-        display: block;
-        color: var(--coral-deep);
-        font-weight: 650;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        font-size: 0.68rem;
-      }
+      .job-shot .zoom-hint { right: 12px; bottom: 12px; }
 
       .modes {
         display: grid;
@@ -884,70 +933,149 @@
         <div class="wrap">
           <p class="eyebrow"><span>02 /</span> Vitrine por profissão</p>
           <h2 id="nichos-title">Feito para o seu nicho</h2>
-          <p class="section-lede">Cada profissão entra com a própria identidade no <code>brand-kit.json</code>: paleta, tipografia, direção de foto, grading e textura. O motor adapta o carrossel a essa identidade. As três peças reais desta página saíram desse mesmo fluxo.</p>
+          <p class="section-lede">Cada profissão entra com a própria identidade no <code>brand-kit.json</code>: paleta, tipografia, direção de foto, grading e textura. As capas abaixo são peças reais desse fluxo. Toque para ver em 1080x1350.</p>
+          <div class="style-rail" aria-label="Amplitude de estilos">
+            <button type="button" data-open-shot="blogueiras" data-gallery="nichos"><img src="assets/mila-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Editorial Pop</span></button>
+            <button type="button" data-open-shot="nutricionistas" data-gallery="nichos"><img src="assets/dittu-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Dark Glow</span></button>
+            <button type="button" data-open-shot="medicos" data-gallery="nichos"><img src="assets/medicos-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Editorial Clínico</span></button>
+            <button type="button" data-open-shot="dentistas" data-gallery="nichos"><img src="assets/dentistas-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Clean Luxury</span></button>
+            <button type="button" data-open-shot="imobiliarias" data-gallery="nichos"><img src="assets/imobiliaria-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Luxo Escuro</span></button>
+            <button type="button" data-open-shot="personais" data-gallery="nichos"><img src="assets/personal-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Dark Sport</span></button>
+            <button type="button" data-open-shot="fisio" data-gallery="nichos"><img src="assets/fisio-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Orgânico</span></button>
+            <button type="button" data-open-shot="manicures" data-gallery="nichos"><img src="assets/manicures-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Colagem Pop</span></button>
+            <button type="button" data-open-shot="estetica" data-gallery="nichos"><img src="assets/estetica-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Botânico Glass</span></button>
+            <button type="button" data-open-shot="cabelo" data-gallery="nichos"><img src="assets/cabelo-cover.webp" width="900" height="1125" alt="" loading="lazy" /><span>Revista Fashion</span></button>
+          </div>
           <ul class="jobs">
             <li class="job" id="nicho-blogueiras">
-              <p class="job-index">01 /</p>
-              <h3>Blogueiras</h3>
-              <p>Colagem Editorial Pop para lifestyle e criadoras de conteúdo, com fotos próprias ou geradas.</p>
-              <a class="example" href="#vitrine" data-open-tab="mila"><img src="assets/mila-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Studio Mila</span></a>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/mila-cover-full.webp" data-full="assets/mila-cover-full.webp" data-gallery="nichos" data-shot="blogueiras" data-caption="Studio Mila · Lifestyle · Colagem Editorial Pop · 1080x1350" aria-label="Ampliar a capa Studio Mila em 1080x1350">
+                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, rotina leve, colagem editorial pop." loading="lazy" />
+                <span class="style-tag">Colagem Editorial Pop</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">01 /</p>
+                <h3>Blogueiras</h3>
+                <p>Studio Mila. Lifestyle e criadoras de conteúdo, com foto do celular ou cena gerada.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-nutricionistas">
-              <p class="job-index">02 /</p>
-              <h3>Nutricionistas</h3>
-              <p>Carrosséis científicos e educativos, com cara de autoridade. O exemplo Dittu Team mostra o tom.</p>
-              <a class="example" href="#vitrine" data-open-tab="dittu"><img src="assets/dittu-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Dittu Team</span></a>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/dittu-cover-full.webp" data-full="assets/dittu-cover-full.webp" data-gallery="nichos" data-shot="nutricionistas" data-caption="Dittu Team · Nutrição · Dark Glow esmeralda · 1080x1350" aria-label="Ampliar a capa Dittu Team em 1080x1350">
+                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team sobre peptídeos, dark glow esmeralda." loading="lazy" />
+                <span class="style-tag">Dark Glow</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">02 /</p>
+                <h3>Nutricionistas</h3>
+                <p>Dittu Team. Carrossel científico, com autoridade e leitura clara.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-medicos">
-              <p class="job-index">03 /</p>
-              <h3>Médicos</h3>
-              <p>Conteúdo informativo, sobriedade editorial e posicionamento premium.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/medicos-cover-full.webp" data-full="assets/medicos-cover-full.webp" data-gallery="nichos" data-shot="medicos" data-caption="Dr. Henrique Alves · Cardiologia · Editorial clínico · 1080x1350" aria-label="Ampliar a capa de cardiologia em 1080x1350">
+                <img src="assets/medicos-cover.webp" width="900" height="1125" alt="Capa de check-up cardiológico do Dr. Henrique Alves, editorial clínico claro." loading="lazy" />
+                <span class="style-tag">Editorial Clínico</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">03 /</p>
+                <h3>Médicos</h3>
+                <p>Dr. Henrique Alves, cardiologia. Conteúdo informativo com sobriedade editorial.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-dentistas">
-              <p class="job-index">04 /</p>
-              <h3>Dentistas</h3>
-              <p>Antes e depois conceitual, bastidores, estética dental e educação de pacientes.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/dentistas-cover-full.webp" data-full="assets/dentistas-cover-full.webp" data-gallery="nichos" data-shot="dentistas" data-caption="Clínica Lumière Odonto · Clean luxury · 1080x1350" aria-label="Ampliar a capa da Clínica Lumière Odonto em 1080x1350">
+                <img src="assets/dentistas-cover.webp" width="900" height="1125" alt="Capa da Clínica Lumière Odonto sobre lentes de contato dental, branco e ouro champagne." loading="lazy" />
+                <span class="style-tag">Clean Luxury</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">04 /</p>
+                <h3>Dentistas</h3>
+                <p>Clínica Lumière Odonto. Estética dental e educação de pacientes, branco e ouro champagne.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-imobiliarias">
-              <p class="job-index">05 /</p>
-              <h3>Imobiliárias e corretores</h3>
-              <p>Vitrines de imóveis, guias de compra e investimento, estética arquitetônica. O Estúdio Vértice mostra o caminho.</p>
-              <a class="example" href="#vitrine" data-open-tab="vertice"><img src="assets/vertice-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Estúdio Vértice</span></a>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/imobiliaria-cover-full.webp" data-full="assets/imobiliaria-cover-full.webp" data-gallery="nichos" data-shot="imobiliarias" data-caption="Vanguard Imóveis · Luxo escuro e bronze · 1080x1350" aria-label="Ampliar a capa Vanguard Imóveis em 1080x1350">
+                <img src="assets/imobiliaria-cover.webp" width="900" height="1125" alt="Capa Vanguard Imóveis, apartamento de alto padrão ao entardecer, luxo escuro e bronze." loading="lazy" />
+                <span class="style-tag">Luxo Escuro</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">05 /</p>
+                <h3>Imobiliárias e corretores</h3>
+                <p>Vanguard Imóveis. Vitrine de alto padrão e guia de compra, escuro e bronze.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-personais">
-              <p class="job-index">06 /</p>
-              <h3>Personal trainers</h3>
-              <p>Treinos, mitos, resultados e chamadas para consultoria, na cor da sua assessoria.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/personal-cover-full.webp" data-full="assets/personal-cover-full.webp" data-gallery="nichos" data-shot="personais" data-caption="Treinador Lucas Braga · Dark sport · 1080x1350" aria-label="Ampliar a capa do Treinador Lucas Braga em 1080x1350">
+                <img src="assets/personal-cover.webp" width="900" height="1125" alt="Capa de treino de perna do Treinador Lucas Braga, preto e verde-lima." loading="lazy" />
+                <span class="style-tag">Dark Sport</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">06 /</p>
+                <h3>Personal trainers</h3>
+                <p>Treinador Lucas Braga. Treino, mito e chamada para consultoria, preto e verde-lima.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-fisioterapeutas">
-              <p class="job-index">07 /</p>
-              <h3>Fisioterapeutas</h3>
-              <p>Postura, reabilitação, alívio de dores e autoridade clínica, em carrossel legível.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/fisio-cover-full.webp" data-full="assets/fisio-cover-full.webp" data-gallery="nichos" data-shot="fisio" data-caption="Instituto Kineo Fisio · Orgânico, areia e verde sálvia · 1080x1350" aria-label="Ampliar a capa do Instituto Kineo Fisio em 1080x1350">
+                <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa do Instituto Kineo Fisio sobre dor lombar, editorial orgânico areia e verde sálvia." loading="lazy" />
+                <span class="style-tag">Orgânico</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">07 /</p>
+                <h3>Fisioterapeutas</h3>
+                <p>Instituto Kineo Fisio. Postura, reabilitação e alívio de dores, areia e verde sálvia.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-manicures">
-              <p class="job-index">08 /</p>
-              <h3>Manicures</h3>
-              <p>Portfólio de unhas, agenda aberta e tendências. Colagem pop com a foto do celular.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/manicures-cover-full.webp" data-full="assets/manicures-cover-full.webp" data-gallery="nichos" data-shot="manicures" data-caption="Atelier Bella Unhas · Colagem pop bordô e rosa · 1080x1350" aria-label="Ampliar a capa Atelier Bella Unhas em 1080x1350">
+                <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas, alongamento em gel, colagem pop bordô e rosa." loading="lazy" />
+                <span class="style-tag">Colagem Pop</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">08 /</p>
+                <h3>Manicures</h3>
+                <p>Atelier Bella Unhas. Portfólio, agenda e tendência, bordô e rosa.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-esteticistas">
-              <p class="job-index">09 /</p>
-              <h3>Esteticistas</h3>
-              <p>Procedimentos, skincare e rotinas, com visual sofisticado de clínica.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/estetica-cover-full.webp" data-full="assets/estetica-cover-full.webp" data-gallery="nichos" data-shot="estetica" data-caption="Pele Viva Estética · Botânico glass · 1080x1350" aria-label="Ampliar a capa Pele Viva Estética em 1080x1350">
+                <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva Estética sobre a ordem da rotina facial, visual botânico e glass." loading="lazy" />
+                <span class="style-tag">Botânico Glass</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">09 /</p>
+                <h3>Esteticistas</h3>
+                <p>Pele Viva Estética. Procedimento, skincare e rotina, com visual de clínica.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
             <li class="job" id="nicho-cabeleireiras">
-              <p class="job-index">10 /</p>
-              <h3>Cabeleireiras</h3>
-              <p>Transformações, cuidados capilares, tendências e vitrine de salão.</p>
-              <p class="pill">IA ou fotos-usuario/</p>
+              <a class="job-shot" href="assets/cabelo-cover-full.webp" data-full="assets/cabelo-cover-full.webp" data-gallery="nichos" data-shot="cabelo" data-caption="Maison Hair Studio · Revista fashion, grafite e champagne · 1080x1350" aria-label="Ampliar a capa Maison Hair Studio em 1080x1350">
+                <img src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio, morena iluminada, revista fashion grafite e champagne." loading="lazy" />
+                <span class="style-tag">Revista Fashion</span>
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+              <div class="job-copy">
+                <p class="job-index">10 /</p>
+                <h3>Cabeleireiras</h3>
+                <p>Maison Hair Studio. Transformação, cuidado capilar e vitrine de salão, grafite e champagne.</p>
+                <p class="pill">IA ou fotos-usuario/</p>
+              </div>
             </li>
           </ul>
           <div class="modes">
@@ -1162,7 +1290,7 @@
             <details class="faq-item">
               <summary>Serve para a minha profissão?</summary>
               <div class="faq-body">
-                <p>A identidade sai do <code>brand-kit.json</code>. A página mostra nutrição, arquitetura e lifestyle porque são três peças reais. O mesmo fluxo cobre blogueiras, nutricionistas, médicos, dentistas, imobiliárias e corretores, personal trainers, fisioterapeutas, manicures, esteticistas e cabeleireiras. Você traz a paleta e as fotos, geradas ou da pasta <code>fotos-usuario/</code>.</p>
+                <p>A identidade sai do <code>brand-kit.json</code>. A vitrine mostra peças reais de lifestyle, nutrição, arquitetura, clínica, odontologia, imóveis, treino, fisio e beleza. O mesmo fluxo cobre a sua profissão: você traz a paleta e as fotos, geradas ou da pasta <code>fotos-usuario/</code>.</p>
               </div>
             </details>
             <details class="faq-item">
@@ -1349,30 +1477,45 @@
       const dialog = document.getElementById("lightbox")
       const lbImg = document.getElementById("lb-img")
       const lbCap = document.getElementById("lb-cap")
+      let lbSet = shots
       let lbIndex = 0
 
-      function openLb(index) {
-        if (!shots.length) return
-        lbIndex = (index + shots.length) % shots.length
-        const shot = shots[lbIndex]
+      function galleryName(node) {
+        return (node && node.dataset.gallery) || "pecas"
+      }
+
+      function setFor(shot) {
+        const name = galleryName(shot)
+        return shots.filter((item) => galleryName(item) === name)
+      }
+
+      function openLb(index, set) {
+        if (set) lbSet = set
+        if (!lbSet.length) return
+        lbIndex = (index + lbSet.length) % lbSet.length
+        const shot = lbSet[lbIndex]
         lbImg.src = shot.dataset.full
         lbImg.alt = shot.dataset.caption || shot.querySelector("img")?.alt || ""
         lbCap.textContent = shot.dataset.caption || ""
         if (!dialog.open) dialog.showModal()
       }
 
-      shots.forEach((shot, index) => {
+      shots.forEach((shot) => {
         shot.addEventListener("click", (event) => {
           event.preventDefault()
-          openLb(index)
+          const set = setFor(shot)
+          openLb(set.indexOf(shot), set)
         })
       })
 
       document.querySelectorAll("[data-open-shot]").forEach((node) => {
-        node.addEventListener("click", () => {
-          const name = node.dataset.openShot
-          const index = shots.findIndex((shot) => shot.dataset.shot === name)
-          if (index >= 0) openLb(index)
+        node.addEventListener("click", (event) => {
+          event.preventDefault()
+          const preferred = node.dataset.gallery
+          const pool = preferred ? shots.filter((shot) => galleryName(shot) === preferred) : shots
+          const index = pool.findIndex((shot) => shot.dataset.shot === node.dataset.openShot)
+          if (index < 0) return
+          openLb(index, preferred ? pool : setFor(pool[index]))
         })
       })
 
