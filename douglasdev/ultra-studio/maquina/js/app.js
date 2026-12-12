@@ -1,0 +1,1345 @@
+/* Interface da Máquina: projetos locais, editor e exportação. */
+;(function (root) {
+  const M = root.Maquina
+  const KEY = "ultra.maquina.v1"
+  const KEYS = "ultra.maquina.keys"
+  const LIGHT = new Set(["editorial-claro", "colagem-pop", "chapado", "clinico", "clean-luxury", "botanico", "threads"])
+
+  const state = {
+    route: "home",
+    data: { seeded: false, projects: [] },
+    projectId: null,
+    slideIndex: 0,
+    sort: "recent",
+    query: "",
+    modalCat: "TODOS OS TEMAS",
+    modalQuery: "",
+    modalTemplate: null,
+    textTarget: "headline",
+    selection: null,
+    zoom: "fit",
+    regions: [],
+    paintToken: 0,
+    keys: { provider: "openai", key: "", model: "", useLLM: false },
+    previewProject: null,
+    previewIndex: 0,
+    previewPlaying: false,
+    previewStop: true,
+  }
+
+  function uid() {
+    return "p" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4)
+  }
+
+  function toast(message) {
+    const el = document.getElementById("toast")
+    el.textContent = message
+    el.hidden = false
+    clearTimeout(toast.timer)
+    toast.timer = setTimeout(() => { el.hidden = true }, 2800)
+  }
+
+  function showJob(label) {
+    document.getElementById("job").hidden = false
+    document.getElementById("job-label").textContent = label
+    setJob(0.04)
+  }
+
+  function setJob(ratio, label) {
+    document.getElementById("job-bar").style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + "%"
+    if (label) document.getElementById("job-label").textContent = label
+  }
+
+  function hideJob() {
+    document.getElementById("job").hidden = true
+  }
+
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = name
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 8000)
+  }
+
+  function slug(name) {
+    return String(name || "carrossel")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "carrossel"
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms))
+  }
+
+  function project() {
+    return state.data.projects.find((item) => item.id === state.projectId) || null
+  }
+
+  function currentSlide() {
+    const item = project()
+    if (!item || !item.slides.length) return null
+    if (state.slideIndex >= item.slides.length) state.slideIndex = item.slides.length - 1
+    return item.slides[state.slideIndex]
+  }
+
+  function activeStyle() {
+    const slide = currentSlide()
+    if (!slide) return null
+    return state.textTarget === "body" ? slide.bodyStyle : slide.headlineStyle
+  }
+
+  function themeFor(template) {
+    return LIGHT.has(template.id) ? "light" : "dark"
+  }
+
+  function makeSlide(template, copy, index) {
+    const pack = template.styles[copy.role] || template.styles.cover
+    return {
+      id: uid(),
+      role: copy.role || "point",
+      kicker: copy.kicker || String(index + 1).padStart(2, "0"),
+      headline: copy.headline || "",
+      highlight: copy.highlight || "",
+      body: copy.body || "",
+      headlineStyle: M.textStyle(pack.headline),
+      bodyStyle: M.textStyle(pack.body),
+      media: M.defaultMedia(),
+      colors: { bg: "", overlay: "", overlayOpacity: null, texture: "", touched: false },
+    }
+  }
+
+  function makeProject(template, name) {
+    const now = Date.now()
+    return {
+      id: uid(),
+      name: name || template.name,
+      createdAt: now,
+      updatedAt: now,
+      templateId: template.id,
+      ratio: "4:5",
+      format: "static",
+      theme: themeFor(template),
+      brand: {
+        handle: template.sampleBrand.handle,
+        name: template.sampleBrand.name,
+        tag: template.sampleBrand.tag,
+        showSwipe: !template.noSwipe,
+        bg: "",
+        text: "",
+        accent: "",
+        lock: false,
+      },
+      prompt: template.prompt,
+      nonce: 0,
+      video: { duration: 2.8, transition: "slide", fps: 30, audio: "", audioName: "" },
+      slides: template.sample.map((copy, index) => makeSlide(template, copy, index)),
+    }
+  }
+
+  function demoProject(template) {
+    const item = makeProject(template, template.name)
+    item.id = "demo"
+    return item
+  }
+
+  function applyGenerated(item, result) {
+    const template = M.templateById(item.templateId)
+    item.slides = result.slides.map((copy, index) => makeSlide(template, copy, index))
+    item.updatedAt = Date.now()
+    state.slideIndex = 0
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY)
+      if (raw) state.data = JSON.parse(raw)
+    } catch (error) {
+      state.data = { seeded: false, projects: [] }
+    }
+    if (!state.data || !Array.isArray(state.data.projects)) state.data = { seeded: false, projects: [] }
+    if (!state.data.seeded && state.data.projects.length === 0) {
+      const luz = makeProject(M.templateById("editorial-claro"), "Luz que vende o espaço")
+      applyGenerated(luz, M.produceLocal(luz.prompt, 0))
+      const pele = makeProject(M.templateById("botanico"), "Ordem da rotina")
+      applyGenerated(pele, M.produceLocal(pele.prompt, 0))
+      luz.updatedAt = Date.now() - 86400000
+      pele.updatedAt = Date.now() - 3600000
+      state.data = { seeded: true, projects: [pele, luz] }
+      save()
+    }
+    try {
+      const keys = JSON.parse(localStorage.getItem(KEYS) || "null")
+      if (keys && typeof keys === "object") state.keys = Object.assign(state.keys, keys)
+    } catch (error) {}
+  }
+
+  function save() {
+    const payload = JSON.parse(JSON.stringify(state.data))
+    try {
+      localStorage.setItem(KEY, JSON.stringify(payload))
+      return true
+    } catch (error) {
+      payload.projects.forEach((item) => {
+        if (item.video) {
+          item.video.audio = ""
+          item.video.audioName = ""
+        }
+        item.slides.forEach((slide) => {
+          if (slide.media && String(slide.media.src).startsWith("data:") && slide.media.src.length > 250000) {
+            slide.media.src = ""
+          }
+        })
+      })
+      try {
+        localStorage.setItem(KEY, JSON.stringify(payload))
+        state.data = payload
+        toast("Salvo sem arquivos pesados. O navegador ficou sem espaço.")
+        return true
+      } catch (again) {
+        toast("Não coube no navegador. Exporte o JSON.")
+        return false
+      }
+    }
+  }
+
+  let saveTimer = 0
+  function scheduleSave() {
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(save, 350)
+  }
+
+  function visibleProjects() {
+    const q = state.query.trim().toLowerCase()
+    const list = state.data.projects.filter((item) => !q || item.name.toLowerCase().includes(q))
+    if (state.sort === "az") list.sort((a, b) => a.name.localeCompare(b.name, "pt"))
+    else list.sort((a, b) => b.updatedAt - a.updatedAt)
+    return list
+  }
+
+  function visibleTemplates() {
+    const q = state.modalQuery.trim().toLowerCase()
+    return M.TEMPLATES.filter((template) => {
+      const catOk = state.modalCat === "TODOS OS TEMAS" || template.category === state.modalCat
+      const blob = (template.name + " " + template.category + " " + template.keywords + " " + template.code).toLowerCase()
+      return catOk && (!q || blob.includes(q))
+    })
+  }
+
+  function setNav() {
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      link.classList.toggle("on", link.dataset.nav === state.route)
+    })
+    document.getElementById("view-home").hidden = state.route !== "home"
+    document.getElementById("view-templates").hidden = state.route !== "templates"
+    document.getElementById("view-projetos").hidden = state.route !== "projetos"
+    document.getElementById("view-editor").hidden = state.route !== "editor"
+  }
+
+  function projectCard(item) {
+    const card = document.createElement("article")
+    card.className = "pcard"
+    card.innerHTML =
+      '<div class="mosaic">' +
+      [0, 1, 2, 3].map((index) => '<canvas data-slide="' + index + '"></canvas>').join("") +
+      "</div>" +
+      '<button type="button" class="pcard-open" data-action="open-project" data-id="' + item.id + '">' + escapeHtml(item.name) + "</button>" +
+      '<div class="pcard-meta"><span>' + item.slides.length + " slides</span><span class=\"spacer\"></span>" +
+      '<button type="button" class="icon-btn" data-action="dup-project" data-id="' + item.id + '" aria-label="Duplicar">⧉</button>' +
+      '<button type="button" class="icon-btn" data-action="del-project" data-id="' + item.id + '" aria-label="Excluir">×</button></div>'
+    return card
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]))
+  }
+
+  function templateCard(template, selectable) {
+    const card = document.createElement("article")
+    card.className = "tcard" + (selectable && state.modalTemplate === template.id ? " is-selected" : "")
+    card.innerHTML =
+      '<button type="button" class="tcard-hit" data-action="pick-template" data-id="' + template.id + '">' +
+      '<canvas data-template="' + template.id + '"></canvas><span class="tcheck" aria-hidden="true">✓</span></button>' +
+      '<div class="tcard-hover">' +
+      '<button type="button" data-action="use-template" data-id="' + template.id + '">Usar</button>' +
+      '<button type="button" data-action="preview-template" data-id="' + template.id + '">Pré-visualizar</button></div>' +
+      '<div class="tcard-meta"><strong>#' + template.code + " " + escapeHtml(template.name) + "</strong>" +
+      '<span class="badge">ESTÁTICO + VÍDEO</span></div>'
+    return card
+  }
+
+  async function paintTemplateCanvases(root) {
+    const nodes = [...root.querySelectorAll("canvas[data-template]")]
+    for (const canvas of nodes) {
+      const template = M.templateById(canvas.dataset.template)
+      const demo = demoProject(template)
+      await M.paintCanvas(canvas, demo, demo.slides[0], { scale: 0.3, isLast: false })
+    }
+  }
+
+  async function paintProjectCanvases(root) {
+    const cards = [...root.querySelectorAll(".pcard")]
+    const list = visibleProjects()
+    for (let i = 0; i < cards.length; i++) {
+      const item = list[i]
+      const canvases = [...cards[i].querySelectorAll("canvas")]
+      for (let s = 0; s < canvases.length; s++) {
+        const slide = item.slides[s] || item.slides[item.slides.length - 1]
+        await M.paintCanvas(canvases[s], item, slide, { scale: 0.16, isLast: s === item.slides.length - 1 })
+      }
+    }
+  }
+
+  function renderLists() {
+    const homes = document.getElementById("home-projects")
+    const pages = document.getElementById("page-projects")
+    homes.innerHTML = ""
+    pages.innerHTML = ""
+    const list = visibleProjects()
+    if (!list.length) {
+      homes.innerHTML = '<p class="help">Nenhum projeto ainda.</p>'
+      pages.innerHTML = homes.innerHTML
+    } else {
+      list.forEach((item) => {
+        homes.appendChild(projectCard(item))
+        pages.appendChild(projectCard(item))
+      })
+    }
+    const mount = (id) => {
+      const host = document.getElementById(id)
+      host.innerHTML = ""
+      M.TEMPLATES.forEach((template) => host.appendChild(templateCard(template, false)))
+      return host
+    }
+    const homeTemplates = mount("home-templates")
+    const pageTemplates = mount("page-templates")
+    paintProjectCanvases(homes)
+    paintProjectCanvases(pages)
+    paintTemplateCanvases(homeTemplates)
+    paintTemplateCanvases(pageTemplates)
+    document.querySelectorAll('[data-action="sort"]').forEach((button) => {
+      button.classList.toggle("on", button.dataset.sort === state.sort)
+    })
+  }
+
+  function renderModalGrid() {
+    const host = document.getElementById("modal-grid")
+    host.innerHTML = ""
+    visibleTemplates().forEach((template) => host.appendChild(templateCard(template, true)))
+    paintTemplateCanvases(host)
+    document.getElementById("create-btn").disabled = !state.modalTemplate
+  }
+
+  function renderCats() {
+    const host = document.getElementById("cats")
+    host.innerHTML = ""
+    M.CATEGORIES.forEach((cat) => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "cat" + (cat === state.modalCat ? " on" : "")
+      button.dataset.action = "cat"
+      button.dataset.cat = cat
+      button.textContent = cat
+      host.appendChild(button)
+    })
+  }
+
+  function openModal() {
+    state.modalTemplate = null
+    document.getElementById("modal").hidden = false
+    document.getElementById("create-btn").disabled = true
+    renderCats()
+    renderModalGrid()
+  }
+
+  function closeModal() {
+    document.getElementById("modal").hidden = true
+  }
+
+  function createFrom(templateId, name) {
+    const template = M.templateById(templateId)
+    const item = makeProject(template, (name || "").trim() || template.name)
+    state.data.projects.unshift(item)
+    state.data.seeded = true
+    save()
+    closeModal()
+    openEditor(item.id)
+  }
+
+  function openEditor(id) {
+    state.projectId = id
+    state.slideIndex = 0
+    state.selection = null
+    state.textTarget = "headline"
+    const next = "#editor/" + id
+    if (location.hash === next) enterEditor()
+    else location.hash = next
+  }
+
+  function fillSelects() {
+    if (fillSelects.ready) return
+    const font = document.getElementById("text-font")
+    M.FONTS.forEach((item) => {
+      const option = document.createElement("option")
+      option.value = item.id
+      option.textContent = item.label
+      font.appendChild(option)
+    })
+    const select = document.getElementById("editor-template")
+    M.TEMPLATES.forEach((item) => {
+      const option = document.createElement("option")
+      option.value = item.id
+      option.textContent = "#" + item.code + "  " + item.name
+      select.appendChild(option)
+    })
+    const gallery = document.getElementById("gallery")
+    M.GALLERY.forEach((item) => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "gallery-item"
+      button.dataset.action = "pick-photo"
+      button.dataset.src = item.src
+      button.innerHTML = '<img src="' + item.src + '" alt="' + escapeHtml(item.alt) + '">'
+      gallery.appendChild(button)
+    })
+    fillSelects.ready = true
+  }
+
+  function setControl(id, value) {
+    const el = document.getElementById(id)
+    if (!el || document.activeElement === el) return
+    if (el.type === "checkbox") el.checked = Boolean(value)
+    else el.value = value == null ? "" : value
+  }
+
+  function setBind(path, value) {
+    document.querySelectorAll('[data-bind="' + path + '"]').forEach((el) => {
+      if (document.activeElement === el) return
+      if (el.type === "checkbox") el.checked = Boolean(value)
+      else if (value != null && value !== "") el.value = value
+    })
+  }
+
+  function syncForm() {
+    const item = project()
+    const slide = currentSlide()
+    if (!item || !slide) return
+    const template = M.templateById(item.templateId)
+    const pal = M.resolvePalette(item, slide, template)
+    const style = activeStyle()
+    setControl("ratio", item.ratio)
+    setControl("format", item.format)
+    setControl("editor-template", item.templateId)
+    setControl("prompt", item.prompt)
+    setControl("brand-handle", item.brand.handle)
+    setControl("brand-name", item.brand.name)
+    setControl("brand-tag", item.brand.tag)
+    setControl("brand-swipe", item.brand.showSwipe)
+    setControl("brand-bg", item.brand.bg || pal.bg)
+    setControl("brand-text", item.brand.text || pal.text)
+    setControl("brand-accent", item.brand.accent || pal.accent)
+    setControl("text-headline", slide.headline)
+    setControl("text-body", slide.body)
+    setControl("text-font", style.font)
+    setControl("text-size", style.size)
+    setControl("text-lh", style.lineHeight)
+    setControl("text-track", style.tracking)
+    setControl("text-color", (style.customColor && style.color) || pal.text)
+    setBind("media.blur", slide.media.blur)
+    setBind("media.saturation", slide.media.saturation)
+    setBind("media.brightness", slide.media.brightness)
+    setBind("media.contrast", slide.media.contrast)
+    setBind("media.scale", slide.media.scale)
+    setBind("media.x", slide.media.x)
+    setBind("media.y", slide.media.y)
+    setBind("media.opacity", slide.media.opacity)
+    setBind("media.padTop", slide.media.padTop)
+    setBind("media.padBottom", slide.media.padBottom)
+    setBind("media.radius", slide.media.radius)
+    setControl("color-bg", slide.colors.bg || pal.bg)
+    setControl("color-overlay", slide.colors.overlay || "")
+    setControl("color-op", slide.colors.overlayOpacity == null ? template.overlayOpacity || 0 : slide.colors.overlayOpacity)
+    setControl("color-texture", slide.colors.texture || "")
+    setControl("video-duration", item.video.duration)
+    setControl("video-transition", item.video.transition)
+    document.getElementById("out-size").textContent = Math.round(style.size)
+    document.getElementById("out-lh").textContent = Number(style.lineHeight).toFixed(2)
+    document.getElementById("out-track").textContent = Number(style.tracking).toFixed(1)
+    document.getElementById("out-blur").textContent = Number(slide.media.blur).toFixed(1)
+    document.getElementById("out-dur").textContent = Number(item.video.duration).toFixed(1) + "s"
+    document.getElementById("audio-name").textContent = item.video.audioName || "Sem trilha"
+    document.getElementById("style-bold").classList.toggle("on", style.bold)
+    document.getElementById("style-italic").classList.toggle("on", style.italic)
+    document.getElementById("style-upper").classList.toggle("on", style.upper)
+    document.querySelectorAll("[data-action='align']").forEach((button) => {
+      button.classList.toggle("on", button.dataset.align === style.align)
+    })
+    document.querySelectorAll("#text-target button").forEach((button) => {
+      button.classList.toggle("on", button.dataset.target === state.textTarget)
+    })
+    document.querySelectorAll("[data-action='theme']").forEach((button) => {
+      button.classList.toggle("on", button.dataset.theme === item.theme)
+    })
+    const ratio = M.RATIOS[item.ratio]
+    document.getElementById("dims").textContent = ratio.w + "×" + ratio.h
+    renderChips()
+    const mediaOn = state.selection === "media"
+    document.getElementById("media-float").hidden = !mediaOn
+  }
+
+  function renderChips() {
+    const slide = currentSlide()
+    const host = document.getElementById("chips")
+    if (!slide) return
+    host.innerHTML = ""
+    slide.headline.split(/\s+/).filter(Boolean).forEach((word) => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "chip" + (slide.highlight && word.toLowerCase() === slide.highlight.toLowerCase() ? " on" : "")
+      button.dataset.action = "pick-chip"
+      button.dataset.word = word
+      button.textContent = word
+      host.appendChild(button)
+    })
+  }
+
+  function ensureThumbs(force) {
+    const host = document.getElementById("thumbs")
+    const item = project()
+    if (!item) return
+    if (force || host.children.length !== item.slides.length) {
+      host.innerHTML = ""
+      item.slides.forEach((slide, index) => {
+        const node = document.createElement("div")
+        node.className = "thumb"
+        node.innerHTML =
+          '<button type="button" class="thumb-open" data-action="select-slide" data-index="' + index + '">' +
+          '<canvas></canvas><span>' + String(index + 1).padStart(2, "0") + "</span></button>" +
+          '<div class="thumb-ops">' +
+          '<button type="button" data-action="slide-up" data-index="' + index + '" aria-label="Mover para cima">↑</button>' +
+          '<button type="button" data-action="slide-down" data-index="' + index + '" aria-label="Mover para baixo">↓</button>' +
+          '<button type="button" data-action="slide-dup" data-index="' + index + '" aria-label="Duplicar">⧉</button>' +
+          '<button type="button" data-action="slide-del" data-index="' + index + '" aria-label="Excluir">×</button></div>'
+        host.appendChild(node)
+      })
+    }
+    ;[...host.children].forEach((node, index) => node.classList.toggle("on", index === state.slideIndex))
+  }
+
+  function applyZoom() {
+    const item = project()
+    if (!item) return
+    const ratio = M.RATIOS[item.ratio]
+    const stage = document.getElementById("stage")
+    const frame = document.getElementById("stage-frame")
+    const canvas = document.getElementById("stage-canvas")
+    const pad = 28
+    const fit = Math.max(0.08, Math.min((stage.clientWidth - pad) / ratio.w, (stage.clientHeight - pad) / ratio.h))
+    const scale = state.zoom === "fit" ? fit : state.zoom
+    canvas.style.width = Math.round(ratio.w * scale) + "px"
+    canvas.style.height = Math.round(ratio.h * scale) + "px"
+    frame.style.width = canvas.style.width
+    frame.style.height = canvas.style.height
+    document.getElementById("zoom-label").textContent = state.zoom === "fit" ? "Ajustar" : Math.round(scale * 100) + "%"
+    placeFrame()
+  }
+
+  function placeFrame() {
+    const frame = document.getElementById("sel-frame")
+    const item = project()
+    const region = state.regions.find((entry) => entry.id === state.selection)
+    const canvas = document.getElementById("stage-canvas")
+    if (!frame || !item || !region) {
+      if (frame) frame.hidden = true
+      return
+    }
+    const ratio = M.RATIOS[item.ratio]
+    const rect = canvas.getBoundingClientRect()
+    const sx = rect.width / ratio.w
+    const sy = rect.height / ratio.h
+    frame.hidden = false
+    frame.style.left = region.x * sx + "px"
+    frame.style.top = region.y * sy + "px"
+    frame.style.width = region.w * sx + "px"
+    frame.style.height = region.h * sy + "px"
+  }
+
+  let thumbTimer = 0
+  async function paintMain() {
+    const item = project()
+    const slide = currentSlide()
+    if (!item || !slide || state.route !== "editor") return
+    const token = ++state.paintToken
+    const result = await M.paintCanvas(document.getElementById("stage-canvas"), item, slide, {
+      scale: 1,
+      isLast: state.slideIndex === item.slides.length - 1,
+    })
+    if (token !== state.paintToken) return
+    state.regions = result.regions
+    applyZoom()
+    clearTimeout(thumbTimer)
+    thumbTimer = setTimeout(paintThumbs, 40)
+  }
+
+  async function paintThumbs() {
+    const item = project()
+    if (!item) return
+    ensureThumbs(false)
+    const canvases = [...document.querySelectorAll("#thumbs canvas")]
+    for (let i = 0; i < item.slides.length; i++) {
+      if (!canvases[i]) break
+      await M.paintCanvas(canvases[i], item, item.slides[i], { scale: 0.12, isLast: i === item.slides.length - 1 })
+    }
+  }
+
+  function enterEditor() {
+    fillSelects()
+    const item = project()
+    document.getElementById("editor-empty").hidden = Boolean(item)
+    document.getElementById("editor-app").hidden = !item
+    if (!item) return
+    syncForm()
+    ensureThumbs(true)
+    paintMain()
+  }
+
+  function readRoute() {
+    const hash = location.hash.replace(/^#\/?/, "")
+    const [name, id] = hash.split("/")
+    if (name === "templates") state.route = "templates"
+    else if (name === "projetos") state.route = "projetos"
+    else if (name === "editor") state.route = "editor"
+    else state.route = "home"
+    if (id) state.projectId = id
+    setNav()
+    if (state.route === "editor") enterEditor()
+    else renderLists()
+  }
+
+  function onField(event) {
+    const el = event.target
+    if (!(el instanceof HTMLElement) || !el.dataset.bind) return
+    const item = project()
+    const slide = currentSlide()
+    if (!item || !slide) return
+    const path = el.dataset.bind
+    let value = el.type === "checkbox" ? el.checked : el.value
+    if (el.type === "range") value = Number(el.value)
+    if (path === "prompt") item.prompt = value
+    else if (path === "ratio") item.ratio = value
+    else if (path === "format") item.format = value
+    else if (path.indexOf("brand.") === 0) item.brand[path.slice(6)] = value
+    else if (path === "slide.headline") {
+      slide.headline = value
+      renderChips()
+    } else if (path === "slide.body") slide.body = value
+    else if (path.indexOf("style.") === 0) {
+      const style = activeStyle()
+      const key = path.slice(6)
+      style[key] = key === "font" ? value : el.type === "range" ? Number(value) : value
+      if (key === "color") style.customColor = true
+    } else if (path.indexOf("media.") === 0) slide.media[path.slice(6)] = Number(value)
+    else if (path.indexOf("colors.") === 0) {
+      const key = path.slice(7)
+      if (key === "overlayOpacity") slide.colors.overlayOpacity = Number(value)
+      else slide.colors[key] = value
+      if (key === "bg") {
+        slide.colors.touched = true
+        slide.colors.bg = value
+      }
+    } else if (path.indexOf("video.") === 0) {
+      const key = path.slice(6)
+      item.video[key] = el.type === "range" ? Number(value) : value
+    }
+    item.updatedAt = Date.now()
+    if (path === "style.size") document.getElementById("out-size").textContent = Math.round(Number(value))
+    if (path === "style.lineHeight") document.getElementById("out-lh").textContent = Number(value).toFixed(2)
+    if (path === "style.tracking") document.getElementById("out-track").textContent = Number(value).toFixed(1)
+    if (path === "media.blur") document.getElementById("out-blur").textContent = Number(value).toFixed(1)
+    if (path === "video.duration") document.getElementById("out-dur").textContent = Number(value).toFixed(1) + "s"
+    if (path.indexOf("media.") === 0 || path.indexOf("style.") === 0) {
+      document.querySelectorAll('[data-bind="' + path + '"]').forEach((peer) => {
+        if (peer !== el) peer.value = el.value
+      })
+    }
+    scheduleSave()
+    paintMain()
+  }
+
+  function selectText(target) {
+    state.textTarget = target
+    state.selection = target
+    document.getElementById("acc-text").classList.add("open")
+    syncForm()
+    placeFrame()
+  }
+
+  async function produce() {
+    const item = project()
+    if (!item) return
+    const button = document.getElementById("produce-btn")
+    button.disabled = true
+    button.textContent = "Produzindo…"
+    try {
+      let result = null
+      if (state.keys.useLLM && state.keys.key) {
+        try {
+          result = await M.produceLLM(item.prompt, state.keys)
+          toast("8 slides gerados com " + (result.source === "openai" ? "OpenAI" : "Anthropic"))
+        } catch (error) {
+          toast("IA indisponível neste navegador. Usei o motor local.")
+        }
+      }
+      if (!result) {
+        result = M.produceLocal(item.prompt, item.nonce || 0)
+        toast("8 slides prontos")
+      }
+      applyGenerated(item, result)
+      save()
+      ensureThumbs(true)
+      syncForm()
+      await paintMain()
+    } finally {
+      button.disabled = false
+      button.textContent = "PRODUZIR →"
+    }
+  }
+
+  function canvasPoint(event) {
+    const canvas = document.getElementById("stage-canvas")
+    const rect = canvas.getBoundingClientRect()
+    const ratio = M.RATIOS[project().ratio]
+    return {
+      x: ((event.clientX - rect.left) / rect.width) * ratio.w,
+      y: ((event.clientY - rect.top) / rect.height) * ratio.h,
+    }
+  }
+
+  function hit(point) {
+    const regions = state.regions.slice().reverse()
+    return regions.find((region) => point.x >= region.x && point.x <= region.x + region.w && point.y >= region.y && point.y <= region.y + region.h) || null
+  }
+
+  function beginInline() {
+    const region = state.regions.find((entry) => entry.id === state.selection)
+    const slide = currentSlide()
+    if (!region || !slide || (state.selection !== "headline" && state.selection !== "body")) return
+    const box = document.getElementById("inline-edit")
+    const canvas = document.getElementById("stage-canvas")
+    const ratio = M.RATIOS[project().ratio]
+    const sx = canvas.getBoundingClientRect().width / ratio.w
+    const sy = canvas.getBoundingClientRect().height / ratio.h
+    box.hidden = false
+    box.style.left = region.x * sx + "px"
+    box.style.top = region.y * sy + "px"
+    box.style.width = region.w * sx + "px"
+    box.style.height = Math.max(48, region.h * sy) + "px"
+    box.value = state.selection === "body" ? slide.body : slide.headline
+    box.focus()
+  }
+
+  async function blobOf(slide, index, total) {
+    const canvas = document.createElement("canvas")
+    await M.paintCanvas(canvas, project(), slide, { scale: 1, isLast: index === total - 1 })
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+    if (!blob || !blob.size) throw new Error("PNG vazio")
+    return blob
+  }
+
+  async function exportPng() {
+    const item = project()
+    const blob = await blobOf(currentSlide(), state.slideIndex, item.slides.length)
+    download(blob, "slide-" + String(state.slideIndex + 1).padStart(2, "0") + ".png")
+    toast("PNG do slide " + (state.slideIndex + 1))
+    return blob
+  }
+
+  async function exportZip() {
+    const item = project()
+    showJob("Empacotando imagens")
+    const files = []
+    for (let i = 0; i < item.slides.length; i++) {
+      setJob(i / item.slides.length)
+      const blob = await blobOf(item.slides[i], i, item.slides.length)
+      files.push({ name: "slide-" + String(i + 1).padStart(2, "0") + ".png", data: new Uint8Array(await blob.arrayBuffer()) })
+      await sleep(10)
+    }
+    const zipped = M.zip(files)
+    const blob = new Blob([zipped], { type: "application/zip" })
+    download(blob, slug(item.name) + ".zip")
+    hideJob()
+    toast("ZIP com " + files.length + " slides")
+    return blob
+  }
+
+  function frameWait() {
+    return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  }
+
+  async function exportVideo() {
+    const item = project()
+    if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+      toast("Este navegador não grava vídeo no canvas.")
+      return null
+    }
+    showJob("Renderizando vídeo")
+    const ratio = M.RATIOS[item.ratio]
+    const canvas = document.createElement("canvas")
+    canvas.width = ratio.w
+    canvas.height = ratio.h
+    canvas.style.cssText = "position:fixed;left:-9000px;top:0"
+    document.body.appendChild(canvas)
+    const ctx = canvas.getContext("2d")
+    const loaded = []
+    for (const slide of item.slides) loaded.push(await M.loadImage(slide.media && slide.media.src))
+    const buffers = []
+    for (let i = 0; i < item.slides.length; i++) {
+      const buffer = document.createElement("canvas")
+      buffer.width = ratio.w
+      buffer.height = ratio.h
+      M.paint(buffer.getContext("2d"), item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], isLast: i === item.slides.length - 1, ken: 0 })
+      buffers.push(buffer)
+      setJob((i + 1) / item.slides.length * 0.2, "Preparando quadros")
+    }
+    const fps = 30
+    const hold = Math.max(8, Math.round(Number(item.video.duration || 2.5) * fps))
+    const kind = item.video.transition || "slide"
+    const trans = kind === "cut" ? 0 : 12
+    const total = item.slides.length * hold + Math.max(0, item.slides.length - 1) * trans
+    let mime = "video/webm"
+    if (window.MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) mime = "video/webm;codecs=vp9"
+    else if (window.MediaRecorder.isTypeSupported("video/webm;codecs=vp8")) mime = "video/webm;codecs=vp8"
+    else if (window.MediaRecorder.isTypeSupported("video/mp4")) mime = "video/mp4"
+    const stream = canvas.captureStream(fps)
+    let audio = null
+    if (item.video.audio) {
+      audio = new Audio(item.video.audio)
+      try {
+        await audio.play()
+        const captured = audio.captureStream ? audio.captureStream() : null
+        if (captured) captured.getAudioTracks().forEach((track) => stream.addTrack(track))
+      } catch (error) {
+        audio = null
+      }
+    }
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5500000 })
+    const chunks = []
+    rec.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data) }
+    const stopped = new Promise((resolve) => { rec.onstop = resolve })
+    ctx.drawImage(buffers[0], 0, 0)
+    rec.start(200)
+    await frameWait()
+    let frame = 0
+    for (let i = 0; i < item.slides.length; i++) {
+      for (let f = 0; f < hold; f++) {
+        if (kind === "kenburns") {
+          M.paint(ctx, item, item.slides[i], ratio.w, ratio.h, { img: loaded[i], isLast: i === item.slides.length - 1, ken: f / hold })
+        } else ctx.drawImage(buffers[i], 0, 0)
+        frame += 1
+        if (frame % 6 === 0) setJob(0.2 + 0.75 * (frame / total), "Renderizando vídeo")
+        await frameWait()
+      }
+      if (i < item.slides.length - 1 && trans) {
+        for (let f = 1; f <= trans; f++) {
+          const p = f / trans
+          ctx.setTransform(1, 0, 0, 1, 0, 0)
+          ctx.clearRect(0, 0, ratio.w, ratio.h)
+          if (kind === "slide") {
+            ctx.drawImage(buffers[i], -p * ratio.w, 0)
+            ctx.drawImage(buffers[i + 1], (1 - p) * ratio.w, 0)
+          } else {
+            ctx.globalAlpha = 1 - p
+            ctx.drawImage(buffers[i], 0, 0)
+            ctx.globalAlpha = p
+            ctx.drawImage(buffers[i + 1], 0, 0)
+            ctx.globalAlpha = 1
+          }
+          frame += 1
+          await frameWait()
+        }
+      }
+    }
+    await sleep(180)
+    rec.stop()
+    await stopped
+    stream.getTracks().forEach((track) => track.stop())
+    if (audio) audio.pause()
+    canvas.remove()
+    const type = mime.indexOf("mp4") >= 0 ? "video/mp4" : "video/webm"
+    const blob = new Blob(chunks, { type })
+    if (!blob.size) throw new Error("Vídeo vazio")
+    download(blob, slug(item.name) + (type === "video/mp4" ? ".mp4" : ".webm"))
+    hideJob()
+    toast("Vídeo pronto")
+    return blob
+  }
+
+  function exportJson() {
+    const copy = JSON.parse(JSON.stringify(project()))
+    const blob = new Blob([JSON.stringify(copy, null, 2)], { type: "application/json" })
+    download(blob, slug(copy.name) + ".json")
+    toast("Projeto exportado")
+  }
+
+  function importJson(file) {
+    const reader = new FileReader()
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result))
+        if (!data || !Array.isArray(data.slides) || !data.templateId) throw new Error("Arquivo sem slides")
+        data.id = uid()
+        data.updatedAt = Date.now()
+        data.createdAt = data.createdAt || Date.now()
+        if (!data.brand) data.brand = { handle: "@marca", name: "Marca", tag: "", showSwipe: true, lock: false }
+        if (!data.video) data.video = { duration: 2.8, transition: "slide", fps: 30, audio: "", audioName: "" }
+        state.data.projects.unshift(data)
+        save()
+        openEditor(data.id)
+        toast("Projeto importado")
+      } catch (error) {
+        toast("JSON inválido")
+      }
+    }
+    reader.readAsText(file)
+  }
+
+  async function runPreview() {
+    const item = state.previewProject
+    if (!item) return
+    state.previewStop = false
+    const canvas = document.getElementById("preview-canvas")
+    const play = document.getElementById("preview-play")
+    while (!state.previewStop) {
+      const index = state.previewIndex % item.slides.length
+      await M.paintCanvas(canvas, item, item.slides[index], { scale: 0.45, isLast: index === item.slides.length - 1 })
+      document.getElementById("preview-title").textContent = item.name + "  ·  " + (index + 1) + "/" + item.slides.length
+      const started = performance.now()
+      const hold = ((item.video && item.video.duration) || 2.4) * 1000
+      while (!state.previewStop && performance.now() - started < hold) {
+        if (!state.previewPlaying) {
+          play.textContent = "Play"
+          await sleep(80)
+          continue
+        }
+        play.textContent = "Pausar"
+        await sleep(40)
+      }
+      if (state.previewStop || !state.previewPlaying) continue
+      const next = (index + 1) % item.slides.length
+      await animatePreview(item, index, next)
+      state.previewIndex = next
+    }
+  }
+
+  async function animatePreview(item, from, to) {
+    const canvas = document.getElementById("preview-canvas")
+    const a = document.createElement("canvas")
+    const b = document.createElement("canvas")
+    await M.paintCanvas(a, item, item.slides[from], { scale: 0.45, isLast: from === item.slides.length - 1 })
+    await M.paintCanvas(b, item, item.slides[to], { scale: 0.45, isLast: to === item.slides.length - 1 })
+    canvas.width = a.width
+    canvas.height = a.height
+    const ctx = canvas.getContext("2d")
+    const kind = (item.video && item.video.transition) || "fade"
+    const frames = kind === "cut" ? 1 : 12
+    for (let f = 0; f <= frames; f++) {
+      if (state.previewStop) return
+      const p = f / frames
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      if (kind === "slide") {
+        ctx.drawImage(a, -p * canvas.width, 0)
+        ctx.drawImage(b, (1 - p) * canvas.width, 0)
+      } else if (kind === "cut") ctx.drawImage(b, 0, 0)
+      else {
+        ctx.globalAlpha = 1 - p
+        ctx.drawImage(a, 0, 0)
+        ctx.globalAlpha = p
+        ctx.drawImage(b, 0, 0)
+        ctx.globalAlpha = 1
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+    }
+  }
+
+  function openPreview(item) {
+    state.previewProject = item
+    state.previewIndex = 0
+    state.previewPlaying = true
+    state.previewStop = true
+    document.getElementById("preview").hidden = false
+    document.getElementById("preview-play").textContent = "Pausar"
+    runPreview()
+  }
+
+  function closePreview() {
+    state.previewStop = true
+    state.previewPlaying = false
+    document.getElementById("preview").hidden = true
+  }
+
+  function onClick(event) {
+    const el = event.target.closest("[data-action]")
+    if (!el) {
+      if (!event.target.closest(".export-wrap")) document.getElementById("export-menu").hidden = true
+      return
+    }
+    const action = el.dataset.action
+    const item = project()
+    if (action === "sort") {
+      state.sort = el.dataset.sort
+      renderLists()
+    } else if (action === "open-modal") openModal()
+    else if (action === "close-modal") closeModal()
+    else if (action === "cat") {
+      state.modalCat = el.dataset.cat
+      renderCats()
+      renderModalGrid()
+    } else if (action === "pick-template") {
+      state.modalTemplate = el.dataset.id
+      renderModalGrid()
+    } else if (action === "use-template") {
+      event.stopPropagation()
+      createFrom(el.dataset.id, "")
+    } else if (action === "preview-template") {
+      event.stopPropagation()
+      openPreview(demoProject(M.templateById(el.dataset.id)))
+    } else if (action === "create") {
+      if (!state.modalTemplate) return
+      createFrom(state.modalTemplate, document.getElementById("modal-name").value)
+    } else if (action === "open-project") openEditor(el.dataset.id)
+    else if (action === "dup-project") {
+      const source = state.data.projects.find((entry) => entry.id === el.dataset.id)
+      const copy = JSON.parse(JSON.stringify(source))
+      copy.id = uid()
+      copy.name = source.name + " cópia"
+      copy.createdAt = Date.now()
+      copy.updatedAt = Date.now()
+      state.data.projects.unshift(copy)
+      save()
+      renderLists()
+      toast("Projeto duplicado")
+    } else if (action === "del-project") {
+      if (!confirm("Excluir este projeto?")) return
+      state.data.projects = state.data.projects.filter((entry) => entry.id !== el.dataset.id)
+      if (state.projectId === el.dataset.id) state.projectId = null
+      save()
+      renderLists()
+    } else if (action === "acc") document.getElementById(el.dataset.acc).classList.toggle("open")
+    else if (action === "produce") produce()
+    else if (action === "reheadline") {
+      item.nonce = (item.nonce || 0) + 1
+      const next = M.reheadline(item.prompt, item.nonce)
+      const cover = item.slides[0]
+      if (cover) {
+        cover.headline = next.headline
+        cover.highlight = next.highlight
+        if (next.body) cover.body = next.body
+      }
+      state.slideIndex = 0
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "text-target") selectText(el.dataset.target)
+    else if (action === "style-toggle") {
+      const style = activeStyle()
+      style[el.dataset.key] = !style[el.dataset.key]
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "align") {
+      activeStyle().align = el.dataset.align
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "pick-chip") {
+      currentSlide().highlight = el.dataset.word
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "pick-photo") {
+      currentSlide().media.src = el.dataset.src
+      state.selection = "media"
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "remove-photo") {
+      currentSlide().media.src = ""
+      scheduleSave()
+      paintMain()
+    } else if (action === "swap-photo") {
+      document.getElementById("acc-media").classList.add("open")
+      document.getElementById("photo-file").click()
+    } else if (action === "pick-audio") {
+      document.getElementById("audio-file").click()
+    } else if (action === "apply-media") {
+      const media = JSON.parse(JSON.stringify(currentSlide().media))
+      item.slides.forEach((slide) => { slide.media = JSON.parse(JSON.stringify(media)) })
+      scheduleSave()
+      paintMain()
+      toast("Mídia aplicada em todos os slides")
+    } else if (action === "apply-brand") {
+      item.brand.bg = document.getElementById("brand-bg").value
+      item.brand.text = document.getElementById("brand-text").value
+      item.brand.accent = document.getElementById("brand-accent").value
+      item.brand.lock = true
+      item.slides.forEach((slide) => {
+        slide.colors.bg = item.brand.bg
+        slide.colors.touched = true
+        slide.headlineStyle.color = item.brand.text
+        slide.headlineStyle.customColor = true
+        slide.bodyStyle.color = item.brand.text
+        slide.bodyStyle.customColor = true
+      })
+      scheduleSave()
+      syncForm()
+      paintMain()
+      toast("Paleta aplicada em todos os slides")
+    } else if (action === "theme") {
+      item.theme = el.dataset.theme
+      const template = M.templateById(item.templateId)
+      const pal = template.palettes[item.theme] || template.palettes.dark
+      if (item.brand.lock) {
+        item.brand.bg = pal.bg
+        item.brand.text = pal.text
+        item.slides.forEach((slide) => {
+          slide.colors.bg = pal.bg
+          if (slide.headlineStyle.customColor) slide.headlineStyle.color = pal.text
+          if (slide.bodyStyle.customColor) slide.bodyStyle.color = pal.text
+        })
+      }
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "zoom") {
+      const ratio = M.RATIOS[item.ratio]
+      const stage = document.getElementById("stage")
+      const fit = Math.min((stage.clientWidth - 28) / ratio.w, (stage.clientHeight - 28) / ratio.h)
+      const current = state.zoom === "fit" ? fit : state.zoom
+      state.zoom = Math.max(0.12, Math.min(1.4, current + Number(el.dataset.dir) * 0.08))
+      applyZoom()
+    } else if (action === "zoom-100") {
+      state.zoom = 1
+      applyZoom()
+    } else if (action === "zoom-fit") {
+      state.zoom = "fit"
+      applyZoom()
+    } else if (action === "select-slide") {
+      state.slideIndex = Number(el.dataset.index)
+      state.selection = null
+      ensureThumbs(false)
+      syncForm()
+      paintMain()
+    } else if (action === "add-slide") {
+      const template = M.templateById(item.templateId)
+      const copy = { role: "point", kicker: String(item.slides.length + 1).padStart(2, "0"), headline: "Novo ponto do carrossel", highlight: "ponto", body: "Desenvolva este quadro com um exemplo concreto." }
+      item.slides.push(makeSlide(template, copy, item.slides.length))
+      state.slideIndex = item.slides.length - 1
+      scheduleSave()
+      ensureThumbs(true)
+      syncForm()
+      paintMain()
+    } else if (action === "slide-up" || action === "slide-down") {
+      const index = Number(el.dataset.index)
+      const next = index + (action === "slide-up" ? -1 : 1)
+      if (next < 0 || next >= item.slides.length) return
+      const [moved] = item.slides.splice(index, 1)
+      item.slides.splice(next, 0, moved)
+      state.slideIndex = next
+      scheduleSave()
+      ensureThumbs(true)
+      syncForm()
+      paintMain()
+    } else if (action === "slide-dup") {
+      const index = Number(el.dataset.index)
+      const copy = JSON.parse(JSON.stringify(item.slides[index]))
+      copy.id = uid()
+      item.slides.splice(index + 1, 0, copy)
+      state.slideIndex = index + 1
+      scheduleSave()
+      ensureThumbs(true)
+      syncForm()
+      paintMain()
+    } else if (action === "slide-del") {
+      if (item.slides.length < 2) {
+        toast("O carrossel precisa de pelo menos um slide")
+        return
+      }
+      item.slides.splice(Number(el.dataset.index), 1)
+      state.slideIndex = Math.max(0, Math.min(state.slideIndex, item.slides.length - 1))
+      scheduleSave()
+      ensureThumbs(true)
+      syncForm()
+      paintMain()
+    } else if (action === "preview") openPreview(item)
+    else if (action === "save") {
+      const ok = save()
+      const button = document.getElementById("save-btn")
+      if (!ok) return
+      button.textContent = "Salvo"
+      button.classList.add("is-saved")
+      setTimeout(() => {
+        button.textContent = "SALVAR"
+        button.classList.remove("is-saved")
+      }, 1400)
+    } else if (action === "export-toggle") {
+      const menu = document.getElementById("export-menu")
+      menu.hidden = !menu.hidden
+      el.setAttribute("aria-expanded", menu.hidden ? "false" : "true")
+    } else if (action === "export-png") {
+      document.getElementById("export-menu").hidden = true
+      exportPng().catch(() => toast("Falha ao gerar o PNG"))
+    } else if (action === "export-zip") {
+      document.getElementById("export-menu").hidden = true
+      exportZip().catch(() => { hideJob(); toast("Falha ao gerar o ZIP") })
+    } else if (action === "export-video") {
+      document.getElementById("export-menu").hidden = true
+      exportVideo().catch(() => { hideJob(); toast("Falha ao gerar o vídeo") })
+    } else if (action === "export-json") {
+      document.getElementById("export-menu").hidden = true
+      exportJson()
+    } else if (action === "import-json") document.getElementById("import-file").click()
+    else if (action === "close-preview") closePreview()
+    else if (action === "preview-toggle") state.previewPlaying = !state.previewPlaying
+    else if (action === "preview-prev") {
+      state.previewPlaying = false
+      const total = state.previewProject.slides.length
+      state.previewIndex = (state.previewIndex - 1 + total) % total
+    } else if (action === "preview-next") {
+      state.previewPlaying = false
+      state.previewIndex = (state.previewIndex + 1) % state.previewProject.slides.length
+    } else if (action === "save-key") {
+      state.keys.provider = document.getElementById("llm-provider").value
+      state.keys.model = document.getElementById("llm-model").value.trim()
+      state.keys.key = document.getElementById("llm-key").value.trim()
+      state.keys.useLLM = document.getElementById("llm-use").checked
+      localStorage.setItem(KEYS, JSON.stringify(state.keys))
+      toast("Chave salva só neste navegador")
+    } else if (action === "clear-key") {
+      state.keys = { provider: "openai", key: "", model: "", useLLM: false }
+      localStorage.removeItem(KEYS)
+      document.getElementById("llm-key").value = ""
+      document.getElementById("llm-use").checked = false
+      toast("Chave apagada")
+    }
+  }
+
+  function switchTemplate(id) {
+    const item = project()
+    const template = M.templateById(id)
+    item.templateId = id
+    item.slides.forEach((slide) => {
+      const pack = template.styles[slide.role] || template.styles.cover
+      const head = slide.headlineStyle.customColor ? slide.headlineStyle.color : ""
+      const body = slide.bodyStyle.customColor ? slide.bodyStyle.color : ""
+      slide.headlineStyle = M.textStyle(pack.headline)
+      slide.bodyStyle = M.textStyle(pack.body)
+      if (head) {
+        slide.headlineStyle.color = head
+        slide.headlineStyle.customColor = true
+      }
+      if (body) {
+        slide.bodyStyle.color = body
+        slide.bodyStyle.customColor = true
+      }
+    })
+    if (template.noSwipe) item.brand.showSwipe = false
+    scheduleSave()
+    syncForm()
+    paintMain()
+  }
+
+  async function warmFonts() {
+    const loads = M.FONTS.map((font) => document.fonts.load('700 64px "' + font.id + '"').catch(() => null))
+    await Promise.race([Promise.all(loads), sleep(2200)])
+  }
+
+  function boot() {
+    load()
+    document.getElementById("llm-provider").value = state.keys.provider
+    document.getElementById("llm-model").value = state.keys.model || ""
+    document.getElementById("llm-key").value = state.keys.key || ""
+    document.getElementById("llm-use").checked = Boolean(state.keys.useLLM)
+    document.body.addEventListener("click", onClick)
+    document.body.addEventListener("input", onField)
+    document.body.addEventListener("change", (event) => {
+      const el = event.target
+      if (el.id === "editor-template") switchTemplate(el.value)
+      if (el.id === "photo-file" && el.files[0]) {
+        const reader = new FileReader()
+        reader.onload = () => {
+          currentSlide().media.src = reader.result
+          state.selection = "media"
+          scheduleSave()
+          syncForm()
+          paintMain()
+        }
+        reader.readAsDataURL(el.files[0])
+        el.value = ""
+      }
+      if (el.id === "audio-file" && el.files[0]) {
+        const reader = new FileReader()
+        reader.onload = () => {
+          project().video.audio = reader.result
+          project().video.audioName = el.files[0].name
+          document.getElementById("audio-name").textContent = el.files[0].name
+          scheduleSave()
+        }
+        reader.readAsDataURL(el.files[0])
+      }
+      if (el.id === "import-file" && el.files[0]) {
+        importJson(el.files[0])
+        el.value = ""
+      }
+      if (el.dataset && el.dataset.bind) onField(event)
+    })
+    document.getElementById("project-search").addEventListener("input", (event) => {
+      state.query = event.target.value
+      renderLists()
+    })
+    document.getElementById("modal-search").addEventListener("input", (event) => {
+      state.modalQuery = event.target.value
+      renderModalGrid()
+    })
+    document.getElementById("stage-canvas").addEventListener("click", (event) => {
+      const found = hit(canvasPoint(event))
+      state.selection = found ? found.id : null
+      if (found && (found.id === "headline" || found.id === "body")) selectText(found.id)
+      else {
+        document.getElementById("media-float").hidden = state.selection !== "media"
+        if (state.selection === "media") document.getElementById("acc-media").classList.add("open")
+        placeFrame()
+      }
+    })
+    document.getElementById("stage-canvas").addEventListener("dblclick", () => beginInline())
+    document.getElementById("inline-edit").addEventListener("blur", () => {
+      const box = document.getElementById("inline-edit")
+      const slide = currentSlide()
+      if (slide && state.selection === "headline") slide.headline = box.value
+      if (slide && state.selection === "body") slide.body = box.value
+      box.hidden = true
+      scheduleSave()
+      syncForm()
+      paintMain()
+    })
+    document.getElementById("text-headline").addEventListener("focus", () => selectText("headline"))
+    document.getElementById("text-body").addEventListener("focus", () => selectText("body"))
+    window.addEventListener("hashchange", readRoute)
+    window.addEventListener("resize", () => { if (state.route === "editor") applyZoom() })
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal()
+        closePreview()
+        document.getElementById("export-menu").hidden = true
+      }
+    })
+    warmFonts().then(readRoute)
+  }
+
+  document.addEventListener("DOMContentLoaded", boot)
+})(window)

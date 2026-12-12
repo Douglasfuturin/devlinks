@@ -33,7 +33,7 @@ node build.js
 
 O comando regrava `index.html`, `douglasdev/index.html`, `espanhol/index.html`, `sitemap.xml` e `robots.txt`. Não edite esses HTML na mão.
 
-A exceção é `douglasdev/ultra-studio/index.html`. Essa página de venda é estática: o build não gera o arquivo e não apaga a pasta. Preço e checkout ficam no `OFFER_CONFIG`, no topo desse HTML.
+A exceção é `douglasdev/ultra-studio/`. A página de venda e a Máquina de Carrosséis (`maquina/`) são estáticas: o build não gera esses arquivos e não apaga a pasta. Preço e checkout ficam no `OFFER_CONFIG`, no topo do HTML da página de venda.
 
 ## Criar um perfil
 
@@ -98,7 +98,7 @@ node build.js
 python3 -m http.server 4173
 ```
 
-Abra `http://localhost:4173/`, `http://localhost:4173/espanhol/`, `http://localhost:4173/douglasdev/`, `http://localhost:4173/douglasdev/ultra-studio/` e `http://localhost:4173/perfis/`.
+Abra `http://localhost:4173/`, `http://localhost:4173/espanhol/`, `http://localhost:4173/douglasdev/`, `http://localhost:4173/douglasdev/ultra-studio/`, `http://localhost:4173/douglasdev/ultra-studio/maquina/` e `http://localhost:4173/perfis/`.
 
 ## GitHub Pages
 
