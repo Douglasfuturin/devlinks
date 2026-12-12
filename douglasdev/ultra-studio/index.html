@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<!-- Página estática do Ultra Studio. O node build.js não gera este arquivo e não apaga esta pasta. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <script>
+      /* ============================================================
+         OFFER_CONFIG
+         Cole o preço e a URL de checkout (Hotmart, Lastlink ou Kiwify).
+         Salve este arquivo. Os campos vazios são de propósito:
+         a página mostra "Condição de Lançamento" e o botão abre o
+         Instagram de supportContact. Não invente valor. Não há timer.
+         priceCash e priceInstallments entram como texto pronto,
+         do jeito que devem aparecer para quem visita.
+         ============================================================ */
+      const OFFER_CONFIG = {
+        checkoutUrl: "",
+        priceCash: "",
+        priceInstallments: "",
+        guaranteeDays: 7,
+        supportContact: "@o.douglas.dev",
+      }
+      window.OFFER_CONFIG = OFFER_CONFIG
+      document.documentElement.classList.add("js")
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ultra Studio · Carrosséis de agência no Claude Code e no Codex</title>
+    <meta
+      name="description"
+      content="Kit de skills e presets para criar carrosséis realistas no Claude Code e no Codex, com a identidade visual do cliente. Por Douglas Dev (@o.douglas.dev)."
+    />
+    <meta name="author" content="Douglas Dev" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#FFF8EF" />
+    <link rel="canonical" href="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/" />
+    <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Ultra Studio" />
+    <meta property="og:title" content="Ultra Studio · Carrosséis de agência no Claude Code e no Codex" />
+    <meta
+      property="og:description"
+      content="Três identidades reais, um mesmo motor. Skills e presets para carrosséis 1080x1350 com o brand-kit do cliente."
+    />
+    <meta property="og:url" content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/" />
+    <meta
+      property="og:image"
+      content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/assets/vertice-mosaic-full.webp"
+    />
+    <meta property="og:image:type" content="image/webp" />
+    <meta property="og:image:width" content="2160" />
+    <meta property="og:image:height" content="1350" />
+    <meta
+      property="og:image:alt"
+      content="Sete slides do carrossel Estúdio Vértice sobre iluminação, gerados pelo Ultra Studio."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ultra Studio · Carrosséis de agência no Claude Code e no Codex" />
+    <meta
+      name="twitter:description"
+      content="Três identidades reais, um mesmo motor. Skills e presets para carrosséis 1080x1350 com o brand-kit do cliente."
+    />
+    <meta
+      name="twitter:image"
+      content="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/assets/vertice-mosaic-full.webp"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="assets/dittu-cover.webp" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "inLanguage": "pt-BR",
+        "name": "Ultra Studio",
+        "description": "Kit de skills e presets para criar carrosséis realistas no Claude Code e no Codex, com a identidade visual do cliente.",
+        "url": "https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/",
+        "publisher": {
+          "@type": "Person",
+          "name": "Douglas Dev",
+          "alternateName": "@o.douglas.dev",
+          "url": "https://instagram.com/o.douglas.dev"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        --cream: #fff8ef;
+        --ink: #0f0d0c;
+        --obsidian: #181615;
+        --coral: #e8421a;
+        --coral-deep: #c73512;
+        --coral-hot: #ff6a3d;
+        --peach: #ffe6da;
+        --gold: #ffc94a;
+        --muted: #6b625c;
+        --line: rgba(15, 13, 12, 0.1);
+        --card: #fffcf8;
+        --radius: 22px;
+        --shadow: 0 18px 44px rgba(15, 13, 12, 0.08);
+        --display: "Inter Tight", "Avenir Next", "Segoe UI", sans-serif;
+        --sans: Inter, "Segoe UI", sans-serif;
+        --gutter: 16px;
+        --nav: 68px;
+      }
+
+      *,
+      *::before,
+      *::after { box-sizing: border-box; }
+
+      [hidden] { display: none !important; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background-color: var(--cream);
+        background-image:
+          linear-gradient(to right, rgba(15, 13, 12, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(15, 13, 12, 0.035) 1px, transparent 1px);
+        background-size: 56px 56px;
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 17px;
+        line-height: 1.55;
+        color-scheme: light;
+      }
+
+      img { max-width: 100%; height: auto; display: block; }
+      button, input, textarea { font: inherit; color: inherit; }
+      a { color: inherit; }
+      h1, h2, h3, p { margin: 0; }
+      ul, ol { margin: 0; padding: 0; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.86em;
+        overflow-wrap: break-word;
+      }
+
+      .skip {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        z-index: 50;
+        padding: 8px 12px;
+        background: var(--ink);
+        color: var(--cream);
+        border-radius: 8px;
+        text-decoration: none;
+        transform: translateY(-160%);
+      }
+      .skip:focus { transform: none; }
+
+      :focus-visible {
+        outline: 3px solid var(--coral);
+        outline-offset: 3px;
+      }
+
+      .wrap {
+        width: min(1120px, calc(100% - var(--gutter) * 2));
+        margin-inline: auto;
+      }
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: var(--nav);
+        padding: 10px var(--gutter);
+        background: #fff8ef;
+        border-bottom: 1px solid rgba(15, 13, 12, 0.06);
+      }
+
+      .brand, .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        min-width: 0;
+      }
+      .brand { font-family: var(--display); font-weight: 650; letter-spacing: -0.03em; }
+      .brand-mark {
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
+        background: linear-gradient(140deg, var(--coral-hot), var(--coral) 55%, var(--gold));
+        flex: none;
+      }
+      .nav-links a:not(.btn) {
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid transparent;
+        text-decoration: none;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 0.95rem;
+        letter-spacing: -0.02em;
+        cursor: pointer;
+      }
+      .btn-coral { background: var(--coral-deep); color: #fff; }
+      .btn-coral:hover { background: var(--coral); }
+      .btn-ghost { background: transparent; border-color: rgba(15, 13, 12, 0.22); color: var(--ink); }
+      .btn-ghost:hover { background: rgba(15, 13, 12, 0.04); }
+      .btn-light { background: var(--cream); color: var(--ink); }
+      .btn-light:hover { background: #fff; }
+
+      .hero { padding: 20px 0 56px; }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        min-height: 32px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--coral-deep);
+        font-family: var(--display);
+        font-size: 0.75rem;
+        font-weight: 650;
+        letter-spacing: 0.12em;
+      }
+      h1 {
+        max-width: 16ch;
+        margin-top: 16px;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2.15rem, 4.8vw, 3.85rem);
+        line-height: 0.98;
+        letter-spacing: -0.045em;
+      }
+      .stage { margin-top: 20px; }
+      .lede {
+        max-width: 46rem;
+        margin-top: 22px;
+        font-size: 1.08rem;
+        color: var(--ink);
+      }
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .trust {
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      .swipe-hint {
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+
+      .stage-grid {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 8px var(--gutter) 12px;
+        scroll-padding-inline: var(--gutter);
+      }
+      .shot {
+        flex: 0 0 78%;
+        scroll-snap-align: center;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+        text-decoration: none;
+        color: inherit;
+      }
+      .shot img, .zoom img, .cover-btn img, .film button img {
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .shot-meta { display: grid; gap: 2px; }
+      .shot-meta strong,
+      .shot-meta span { display: block; }
+      .shot-meta strong, .job h3, .card h3, .steps h3 {
+        font-family: var(--display);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .shot-meta span, .muted { color: var(--muted); }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 22px;
+        list-style: none;
+      }
+      .chips a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 252, 248, 0.8);
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .chips a:hover { background: var(--peach); border-color: transparent; }
+
+      .band, .hero, .job { scroll-margin-top: calc(var(--nav) + 16px); }
+      .band { padding: 72px 0; }
+      .band-dark {
+        background: var(--ink);
+        color: #f6f1ea;
+        background-image: none;
+      }
+      .band-dark .muted { color: rgba(246, 241, 234, 0.72); }
+      .band-peach { background: var(--peach); background-image: none; }
+
+      .eyebrow {
+        font-family: var(--display);
+        font-weight: 650;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--coral-deep);
+      }
+      .band-dark .eyebrow { color: var(--gold); }
+      .eyebrow span { margin-right: 0.35em; }
+
+      h2 {
+        max-width: 18ch;
+        margin-top: 10px;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+      }
+      .section-lede {
+        max-width: 40rem;
+        margin-top: 14px;
+        font-size: 1.05rem;
+      }
+
+      .tablist {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 26px;
+      }
+      .tab {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(246, 241, 234, 0.28);
+        background: transparent;
+        color: #f6f1ea;
+        text-decoration: none;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--cream);
+        color: var(--ink);
+        border-color: var(--cream);
+      }
+
+      .js .panel { display: none; }
+      .js .panel.is-on { display: block; }
+      .panel { margin-top: 18px; }
+      .panel + .panel { margin-top: 36px; }
+      .panel-grid { display: grid; gap: 14px; }
+      .panel-grid > * { min-width: 0; }
+      .cover-btn, .zoom, .film button {
+        position: relative;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+        text-align: left;
+        color: inherit;
+        text-decoration: none;
+        min-width: 0;
+      }
+      .cover-btn { width: min(280px, 78%); }
+      .zoom-hint, .cover-btn span {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        min-height: 32px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 248, 239, 0.94);
+        color: var(--ink);
+        font-family: var(--display);
+        font-size: 0.78rem;
+        font-weight: 650;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .panel-note { margin-top: 12px; color: rgba(246, 241, 234, 0.78); }
+
+      .jobs {
+        display: grid;
+        gap: 12px;
+        margin-top: 28px;
+        list-style: none;
+        align-items: start;
+      }
+      .job {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px 18px 16px;
+        display: grid;
+        gap: 8px;
+        scroll-margin-top: calc(var(--nav) + 16px);
+      }
+      .job-index {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        color: var(--coral-deep);
+        font-size: 0.78rem;
+      }
+      .job h3 { font-size: 1.35rem; }
+      .job p { color: var(--ink); }
+      .pill {
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 999px;
+        background: var(--peach);
+        color: var(--ink);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .example {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 4px;
+        text-decoration: none;
+        color: inherit;
+      }
+      .example img {
+        width: 56px;
+        height: 70px;
+        object-fit: cover;
+        border-radius: 12px;
+        max-width: none;
+      }
+      .example small {
+        display: block;
+        color: var(--coral-deep);
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 0.68rem;
+      }
+
+      .modes {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .modes article, .card, .offer-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .modes article { background: #fff; }
+      .modes h3, .card h3 { font-size: 1.35rem; margin-top: 6px; }
+
+      .split, .kit, .steps { display: grid; gap: 12px; margin-top: 28px; }
+      .card ul, .checks { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
+      .card li, .checks li { display: flex; gap: 10px; align-items: flex-start; }
+      .dot {
+        width: 8px;
+        height: 8px;
+        margin-top: 8px;
+        border-radius: 50%;
+        background: var(--coral-deep);
+        flex: none;
+      }
+      .tick, .check {
+        width: 18px;
+        height: 18px;
+        margin-top: 3px;
+        border-radius: 50%;
+        background: var(--coral);
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .tick::after, .check::after {
+        content: "";
+        width: 7px;
+        height: 4px;
+        border-left: 2px solid #fff;
+        border-bottom: 2px solid #fff;
+        transform: rotate(-45deg) translate(0, -1px);
+      }
+      .card.no .tick { background: var(--ink); }
+
+      .kit article {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .kit h3 { font-size: 1.28rem; margin: 8px 0; }
+      .idx {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        color: var(--coral-deep);
+        font-size: 0.78rem;
+      }
+
+      .steps { list-style: none; }
+      .steps li {
+        background: var(--obsidian);
+        border-radius: var(--radius);
+        padding: 20px;
+        border: 1px solid rgba(246, 241, 234, 0.08);
+      }
+      .steps .num {
+        font-family: var(--display);
+        font-size: 2rem;
+        font-weight: 600;
+        color: var(--gold);
+        letter-spacing: -0.04em;
+      }
+      .steps h3 { margin: 8px 0; font-size: 1.35rem; }
+      .steps p { color: rgba(246, 241, 234, 0.78); }
+
+      .offer-head h2 { max-width: 16ch; }
+      .film {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .film button img { width: 100%; }
+      .offer-grid { display: grid; gap: 16px; margin-top: 18px; }
+      .checks { margin-top: 18px; }
+      .band-dark .checks { color: #f6f1ea; }
+      .use-line { margin-top: 16px; color: rgba(246, 241, 234, 0.78); }
+      .offer-card {
+        background: var(--obsidian);
+        color: #f6f1ea;
+        border-color: rgba(246, 241, 234, 0.1);
+        box-shadow: none;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .offer-kicker {
+        font-family: var(--display);
+        font-weight: 650;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-size: 0.78rem;
+      }
+      .offer-price {
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: clamp(2.4rem, 5vw, 3.4rem);
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      .offer-installments { color: rgba(246, 241, 234, 0.8); }
+      .offer-note { color: rgba(246, 241, 234, 0.78); }
+      .offer-card .btn { width: 100%; margin-top: 6px; }
+      .seal {
+        margin-top: 6px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        background: var(--peach);
+        color: var(--ink);
+      }
+      .seal strong { font-family: var(--display); }
+
+      .faq { margin-top: 22px; border-top: 1px solid var(--line); }
+      .faq-item { border-bottom: 1px solid var(--line); }
+      .faq-item summary {
+        cursor: pointer;
+        list-style: none;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-family: var(--display);
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        font-size: 1.05rem;
+      }
+      .faq-item summary::-webkit-details-marker { display: none; }
+      .faq-item summary::after {
+        content: "";
+        width: 10px;
+        height: 10px;
+        border-right: 2px solid var(--coral-deep);
+        border-bottom: 2px solid var(--coral-deep);
+        transform: rotate(45deg);
+        flex: none;
+      }
+      .faq-item[open] summary::after { transform: rotate(225deg); }
+      .faq-body { padding: 0 0 18px; max-width: 44rem; color: var(--ink); }
+      .faq-body p + p { margin-top: 8px; }
+
+      .site-footer {
+        background: var(--ink);
+        color: #f6f1ea;
+        padding: 36px 0 calc(36px + env(safe-area-inset-bottom));
+      }
+      .footer-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px 32px;
+        justify-content: space-between;
+        align-items: end;
+      }
+      .wordmark {
+        font-family: var(--display);
+        font-weight: 650;
+        font-size: 1.4rem;
+        letter-spacing: -0.04em;
+      }
+      .footer-nav { display: flex; flex-wrap: wrap; gap: 14px 18px; }
+      .footer-nav a { color: #f6f1ea; font-weight: 550; }
+
+      .dock {
+        position: fixed;
+        z-index: 25;
+        left: 12px;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+      }
+      .dock .btn { width: 100%; min-height: 48px; }
+      .dock.is-hidden { visibility: hidden; }
+      body:has(dialog[open]) .dock { visibility: hidden; }
+
+      .lightbox {
+        border: 0;
+        padding: 0;
+        background: transparent;
+        width: auto;
+        max-width: min(1120px, calc(100% - 16px));
+        max-height: calc(100dvh - 16px);
+        overflow: visible;
+      }
+      .lightbox::backdrop { background: rgba(15, 13, 12, 0.9); }
+      .lb-stage {
+        margin: 0;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        grid-template-areas:
+          "close close close"
+          "prev img next"
+          "cap cap cap";
+        align-items: center;
+        gap: 8px;
+      }
+      .lb-stage img {
+        grid-area: img;
+        justify-self: center;
+        max-width: 100%;
+        max-height: calc(100dvh - 150px);
+        width: auto;
+        height: auto;
+        border-radius: 16px;
+        background: var(--obsidian);
+        box-shadow: none;
+      }
+      .lb-close, .lb-prev, .lb-next {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--cream);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+      }
+      .lb-close { grid-area: close; justify-self: end; }
+      .lb-prev { grid-area: prev; }
+      .lb-next { grid-area: next; }
+      .lb-meta { grid-area: cap; color: #f6f1ea; text-align: center; font-size: 0.92rem; }
+
+      @media (min-width: 720px) {
+        .jobs, .modes, .split { grid-template-columns: 1fr 1fr; }
+      }
+
+      @media (min-width: 760px) {
+        :root { --gutter: 24px; }
+        .nav-cta { display: inline-flex; }
+        .stage-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 18px;
+          overflow: visible;
+          margin-inline: 0;
+          padding: 18px 0 0;
+          align-items: start;
+        }
+        .shot { flex: none; }
+        .stage-grid .shot:nth-child(1),
+        .stage-grid .shot:nth-child(3) { margin-top: 8px; }
+        .swipe-hint { display: none; }
+        .panel-grid {
+          grid-template-columns: 280px minmax(0, 1fr);
+          align-items: start;
+        }
+        .cover-btn { width: 100%; }
+        .kit { grid-template-columns: 1fr 1fr; }
+        .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .offer-grid { grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); align-items: start; }
+        .dock { display: none; }
+      }
+
+      @media (max-width: 759px) {
+        .nav-cta { display: none; }
+        body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+        .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+      }
+
+      @media (min-width: 1040px) {
+        .kit { grid-template-columns: 1fr 1fr 1fr; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <header class="nav" id="topo">
+      <a class="brand" href="#topo">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Ultra Studio</span>
+      </a>
+      <div class="nav-links">
+        <a href="../">Douglas Dev</a>
+        <a class="btn btn-coral nav-cta" id="header-cta" href="#oferta">Condição de lançamento</a>
+      </div>
+    </header>
+
+    <main id="conteudo">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="wrap">
+          <p class="badge">ULTRA STUDIO · DOUGLAS DEV</p>
+          <h1 id="hero-title">Carrosséis realistas de agência, com a sua identidade, em minutos.</h1>
+          <div class="stage">
+            <div class="stage-grid">
+              <a class="shot" href="assets/dittu-cover-full.webp" data-full="assets/dittu-cover-full.webp" data-shot="dittu" data-caption="Dittu Team · capa 1080x1350 · Dark Glow esmeralda" aria-label="Ampliar a capa do Dittu Team em 1080x1350">
+                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa do carrossel Dittu Team sobre peptídeos, em dark glow esmeralda." fetchpriority="high" />
+                <span class="shot-meta"><strong>Dittu Team</strong><span>Nutrição · 7 slides</span></span>
+              </a>
+              <a class="shot" href="assets/vertice-cover-full.webp" data-full="assets/vertice-cover-full.webp" data-shot="vertice" data-caption="Estúdio Vértice · capa 1080x1350 · Editorial claro e terracota" aria-label="Ampliar a capa do Estúdio Vértice em 1080x1350">
+                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa do carrossel Estúdio Vértice sobre iluminação, editorial claro com terracota." />
+                <span class="shot-meta"><strong>Estúdio Vértice</strong><span>Arquitetura · 7 slides</span></span>
+              </a>
+              <a class="shot" href="assets/mila-cover-full.webp" data-full="assets/mila-cover-full.webp" data-shot="mila" data-caption="Studio Mila · capa 1080x1350 · Colagem Editorial Pop" aria-label="Ampliar a capa do Studio Mila em 1080x1350">
+                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa do carrossel Studio Mila, rotina leve, colagem editorial pop." />
+                <span class="shot-meta"><strong>Studio Mila</strong><span>Lifestyle · 6 slides</span></span>
+              </a>
+            </div>
+            <p class="swipe-hint">Arraste para o lado. Toque para ampliar.</p>
+          </div>
+          <p class="lede">No Claude Code e no Codex. Um <code>brand-kit.json</code> 100% seu aplica paleta, tipografia, foto e textura. A cena nasce por IA ou das fotos que você já tem.</p>
+          <div class="cta-row">
+            <a class="btn btn-coral" id="hero-cta" href="#oferta">Ver a condição de lançamento</a>
+            <a class="btn btn-ghost" href="#vitrine">Ver os carrosséis</a>
+          </div>
+          <p class="trust">Acesso vitalício · Garantia de <span data-guarantee-days>7</span> dias</p>
+          <ul class="chips" aria-label="Profissões">
+            <li><a href="#nicho-blogueiras">Blogueiras</a></li>
+            <li><a href="#nicho-nutricionistas">Nutricionistas</a></li>
+            <li><a href="#nicho-medicos">Médicos</a></li>
+            <li><a href="#nicho-dentistas">Dentistas</a></li>
+            <li><a href="#nicho-imobiliarias">Imobiliárias e corretores</a></li>
+            <li><a href="#nicho-personais">Personal trainers</a></li>
+            <li><a href="#nicho-fisioterapeutas">Fisioterapeutas</a></li>
+            <li><a href="#nicho-manicures">Manicures</a></li>
+            <li><a href="#nicho-esteticistas">Esteticistas</a></li>
+            <li><a href="#nicho-cabeleireiras">Cabeleireiras</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band band-dark" id="vitrine" aria-labelledby="vitrine-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>01 /</span> Vitrine real</p>
+          <h2 id="vitrine-title">Três identidades. Um mesmo motor.</h2>
+          <p class="section-lede muted">Nutrição, arquitetura e lifestyle, gerados pelo Ultra Studio. Capa e carrossel completo, no tamanho de publicação 1080x1350. Toque para inspecionar.</p>
+          <div class="tablist" role="tablist" aria-label="Carrosséis gerados">
+            <a class="tab" id="tab-dittu" href="#painel-dittu" role="tab" aria-selected="true" aria-controls="painel-dittu" data-tab="dittu">Dark Glow Científico</a>
+            <a class="tab" id="tab-vertice" href="#painel-vertice" role="tab" aria-selected="false" aria-controls="painel-vertice" data-tab="vertice">Editorial Claro</a>
+            <a class="tab" id="tab-mila" href="#painel-mila" role="tab" aria-selected="false" aria-controls="painel-mila" data-tab="mila">Colagem Editorial Pop</a>
+          </div>
+
+          <div class="panel is-on" id="painel-dittu" role="tabpanel" aria-labelledby="tab-dittu">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="dittu">
+                <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team em dark glow esmeralda." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/dittu-mosaic-full.webp" data-full="assets/dittu-mosaic-full.webp" data-shot="dittu-mosaic" data-caption="Dittu Team · 7 slides · Dark Glow científico" aria-label="Ampliar os 7 slides do carrossel Dittu Team">
+                <img src="assets/dittu-mosaic.webp" width="1400" height="872" alt="Sete slides do carrossel Dittu Team sobre peptídeos, do gancho à chamada final." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Dittu Team · Nutrição e ciência · dark glow e esmeralda.</p>
+          </div>
+
+          <div class="panel" id="painel-vertice" role="tabpanel" aria-labelledby="tab-vertice">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="vertice">
+                <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro com terracota." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/vertice-mosaic-full.webp" data-full="assets/vertice-mosaic-full.webp" data-shot="vertice-mosaic" data-caption="Estúdio Vértice · 7 slides e o painel do brand-kit" aria-label="Ampliar os 7 slides do carrossel Estúdio Vértice">
+                <img src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Sete slides do carrossel Estúdio Vértice sobre iluminação e o painel do brand-kit dessa identidade." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Estúdio Vértice · Arquitetura e interiores · editorial claro, quente, terracota. O último quadro é o brand-kit dessa peça.</p>
+          </div>
+
+          <div class="panel" id="painel-mila" role="tabpanel" aria-labelledby="tab-mila">
+            <div class="panel-grid">
+              <button type="button" class="cover-btn" data-open-shot="mila">
+                <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem editorial pop." loading="lazy" />
+                <span>Ampliar capa</span>
+              </button>
+              <a class="zoom" href="assets/mila-mosaic-full.webp" data-full="assets/mila-mosaic-full.webp" data-shot="mila-mosaic" data-caption="Studio Mila · 6 slides · Colagem Editorial Pop" aria-label="Ampliar os 6 slides do carrossel Studio Mila">
+                <img src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Seis slides do carrossel Studio Mila sobre rotina leve, em colagem editorial pop." loading="lazy" />
+                <span class="zoom-hint">Ampliar</span>
+              </a>
+            </div>
+            <p class="panel-note">Studio Mila · Lifestyle feminino · colagem editorial pop.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="nichos" aria-labelledby="nichos-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>02 /</span> Vitrine por profissão</p>
+          <h2 id="nichos-title">Feito para o seu nicho</h2>
+          <p class="section-lede">Cada profissão entra com a própria identidade no <code>brand-kit.json</code>: paleta, tipografia, direção de foto, grading e textura. O motor adapta o carrossel a essa identidade. As três peças reais desta página saíram desse mesmo fluxo.</p>
+          <ul class="jobs">
+            <li class="job" id="nicho-blogueiras">
+              <p class="job-index">01 /</p>
+              <h3>Blogueiras</h3>
+              <p>Colagem Editorial Pop para lifestyle e criadoras de conteúdo, com fotos próprias ou geradas.</p>
+              <a class="example" href="#vitrine" data-open-tab="mila"><img src="assets/mila-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Studio Mila</span></a>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-nutricionistas">
+              <p class="job-index">02 /</p>
+              <h3>Nutricionistas</h3>
+              <p>Carrosséis científicos e educativos, com cara de autoridade. O exemplo Dittu Team mostra o tom.</p>
+              <a class="example" href="#vitrine" data-open-tab="dittu"><img src="assets/dittu-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Dittu Team</span></a>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-medicos">
+              <p class="job-index">03 /</p>
+              <h3>Médicos</h3>
+              <p>Conteúdo informativo, sobriedade editorial e posicionamento premium.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-dentistas">
+              <p class="job-index">04 /</p>
+              <h3>Dentistas</h3>
+              <p>Antes e depois conceitual, bastidores, estética dental e educação de pacientes.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-imobiliarias">
+              <p class="job-index">05 /</p>
+              <h3>Imobiliárias e corretores</h3>
+              <p>Vitrines de imóveis, guias de compra e investimento, estética arquitetônica. O Estúdio Vértice mostra o caminho.</p>
+              <a class="example" href="#vitrine" data-open-tab="vertice"><img src="assets/vertice-cover.webp" alt="" width="72" height="90" /><span><small>Exemplo real</small>Estúdio Vértice</span></a>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-personais">
+              <p class="job-index">06 /</p>
+              <h3>Personal trainers</h3>
+              <p>Treinos, mitos, resultados e chamadas para consultoria, na cor da sua assessoria.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-fisioterapeutas">
+              <p class="job-index">07 /</p>
+              <h3>Fisioterapeutas</h3>
+              <p>Postura, reabilitação, alívio de dores e autoridade clínica, em carrossel legível.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-manicures">
+              <p class="job-index">08 /</p>
+              <h3>Manicures</h3>
+              <p>Portfólio de unhas, agenda aberta e tendências. Colagem pop com a foto do celular.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-esteticistas">
+              <p class="job-index">09 /</p>
+              <h3>Esteticistas</h3>
+              <p>Procedimentos, skincare e rotinas, com visual sofisticado de clínica.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+            <li class="job" id="nicho-cabeleireiras">
+              <p class="job-index">10 /</p>
+              <h3>Cabeleireiras</h3>
+              <p>Transformações, cuidados capilares, tendências e vitrine de salão.</p>
+              <p class="pill">IA ou fotos-usuario/</p>
+            </li>
+          </ul>
+          <div class="modes">
+            <article>
+              <p class="eyebrow">Modo A</p>
+              <h3>Gerar a cena</h3>
+              <p>Chave de Gemini, fal.ai ou OpenAI no <code>.env</code>. O motor cria a foto e aplica o grading da marca.</p>
+            </article>
+            <article>
+              <p class="eyebrow">Modo B</p>
+              <h3>Suas fotos</h3>
+              <p>Solte arquivos do celular ou do estúdio em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-peach" id="contraste" aria-labelledby="contraste-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>03 /</span> O contraste</p>
+          <h2 id="contraste-title">Direção de arte no mesmo lugar em que você escreve.</h2>
+          <div class="split">
+            <article class="card">
+              <h3>O que costuma atrasar</h3>
+              <ul>
+                <li><span class="dot" aria-hidden="true"></span><span>Pack de template: a cor muda e o feed continua com cara de pack.</span></li>
+                <li><span class="dot" aria-hidden="true"></span><span>Retainer de designer: briefing, fila e revisão atravessam a semana.</span></li>
+                <li><span class="dot" aria-hidden="true"></span><span>Prompt solto: um slide acerta e o próximo já destoa da marca.</span></li>
+              </ul>
+            </article>
+            <article class="card">
+              <h3>O que o Ultra Studio faz</h3>
+              <ul>
+                <li><span class="tick" aria-hidden="true"></span><span>Pipeline de direção de arte dentro do Claude Code ou do Codex.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span><code>brand-kit.json</code> aplica paleta, tipo, foto e textura em todos os slides.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>QA visual devolve 1080x1350 pronto para publicar.</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="kit" aria-labelledby="kit-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>04 /</span> O kit</p>
+          <h2 id="kit-title">O que vem dentro do Ultra Studio</h2>
+          <div class="kit">
+            <article>
+              <p class="idx">01 /</p>
+              <h3>4 skills profissionais</h3>
+              <p><code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code> e <code>qa-visual</code>. Prontas para Claude Code e Codex.</p>
+            </article>
+            <article>
+              <p class="idx">02 /</p>
+              <h3>Identidade 100% do cliente</h3>
+              <p>O <code>brand-kit.json</code> guarda paleta, tipografia mista, direção fotográfica, color grading e textura. O motor aplica isso em todo slide.</p>
+            </article>
+            <article>
+              <p class="idx">03 /</p>
+              <h3>4 presets e 10 composições</h3>
+              <p><code>editorial-serif</code>, <code>condensado-impacto</code>, <code>fundo-chapado-recorte</code> e <code>colagem-editorial-pop</code>. A Colagem Editorial Pop traz 10 composições.</p>
+            </article>
+            <article>
+              <p class="idx">04 /</p>
+              <h3>Dois modos de foto</h3>
+              <p>Automático, com chave de Gemini, fal.ai ou OpenAI no <code>.env</code>. Ou <code>fotos-proprias</code>: arquivos em <code>fotos-usuario/</code>, com recorte de profundidade e tratamento de cor.</p>
+            </article>
+            <article>
+              <p class="idx">05 /</p>
+              <h3>Motor offline 1080x1350</h3>
+              <p>Playwright monta o slide na máquina, com fontes OFL embutidas em base64: Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat.</p>
+            </article>
+            <article>
+              <p class="idx">06 /</p>
+              <h3>Referências e instalador</h3>
+              <p>Banco de referências visuais, instalador em 1 clique (Mac <code>.command</code> e Windows <code>.bat</code>) e guia passo a passo.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-dark" id="passos" aria-labelledby="passos-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>05 /</span> Como funciona</p>
+          <h2 id="passos-title">Três passos, do kit ao slide.</h2>
+          <ol class="steps">
+            <li>
+              <p class="num">01</p>
+              <h3>Configure o brand-kit.json</h3>
+              <p>Cores, estilo e modo de foto. O guia mostra cada campo.</p>
+            </li>
+            <li>
+              <p class="num">02</p>
+              <h3>Peça o tema e aprove</h3>
+              <p>Você pede o assunto ao Claude Code ou ao Codex e aprova o storyboard.</p>
+            </li>
+            <li>
+              <p class="num">03</p>
+              <h3>Receba os slides</h3>
+              <p>Arquivos 1080x1350 revisados pelo QA visual, prontos para publicar.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" id="para-quem" aria-labelledby="para-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>06 /</span> Para quem é</p>
+          <h2 id="para-title">Para quem publica carrossel de verdade.</h2>
+          <div class="split">
+            <article class="card">
+              <h3>É para você se</h3>
+              <ul>
+                <li><span class="tick" aria-hidden="true"></span><span>Cria conteúdo do próprio perfil e publica carrossel com frequência.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>É social media e segura a consistência visual de vários clientes.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>Tem agência e quer direção de arte sem abrir vaga de design.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>É infoprodutor e precisa de peça no tom da própria marca.</span></li>
+              </ul>
+            </article>
+            <article class="card no">
+              <h3>Não é para você se</h3>
+              <ul>
+                <li><span class="tick" aria-hidden="true"></span><span>Procura um curso de design do zero.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>Quer um editor de arrastar bloco no navegador.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>Não usa Claude Code nem Codex.</span></li>
+                <li><span class="tick" aria-hidden="true"></span><span>Espera alcance ou faturamento garantido.</span></li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="band band-dark" id="oferta" aria-labelledby="oferta-title">
+        <div class="wrap">
+          <div class="offer-head">
+            <p class="eyebrow"><span>07 /</span> A oferta</p>
+            <h2 id="oferta-title">O kit completo, com acesso vitalício.</h2>
+          </div>
+          <div class="film" aria-label="Capas para ampliar">
+            <button type="button" data-open-shot="dittu"><img src="assets/dittu-cover.webp" width="900" height="1125" alt="Abrir a capa Dittu Team" loading="lazy" /></button>
+            <button type="button" data-open-shot="vertice"><img src="assets/vertice-cover.webp" width="900" height="1125" alt="Abrir a capa Estúdio Vértice" loading="lazy" /></button>
+            <button type="button" data-open-shot="mila"><img src="assets/mila-cover.webp" width="900" height="1125" alt="Abrir a capa Studio Mila" loading="lazy" /></button>
+          </div>
+          <div class="offer-grid">
+            <div>
+              <ul class="checks">
+                <li><span class="check" aria-hidden="true"></span><span>4 skills: <code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code>, <code>qa-visual</code>.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span><code>brand-kit.json</code> com paleta, tipografia, direção de foto, grading e textura.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>4 presets de agência e 10 composições na Colagem Editorial Pop.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Modo automático (API no <code>.env</code>) e modo <code>fotos-proprias</code>.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Motor local 1080x1350, Playwright e fontes OFL embutidas.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Banco de referências visuais.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Instalador Mac (<code>.command</code>) e Windows (<code>.bat</code>), com guia.</span></li>
+                <li><span class="check" aria-hidden="true"></span><span>Acesso vitalício.</span></li>
+              </ul>
+              <p class="use-line">Uso comercial nos projetos dos seus clientes. Cada um com o próprio <code>brand-kit.json</code>.</p>
+            </div>
+            <aside class="offer-card" aria-labelledby="offer-kicker">
+              <p class="offer-kicker" id="offer-kicker">Condição de Lançamento</p>
+              <p class="offer-price" id="offer-price" hidden></p>
+              <p class="offer-installments" id="offer-installments" hidden></p>
+              <p class="offer-note" id="offer-note">O valor e o checkout desta condição saem direto com o Douglas. Enquanto isso, chame no Instagram.</p>
+              <a class="btn btn-light" id="offer-cta" href="https://ig.me/m/o.douglas.dev" target="_blank" rel="noopener noreferrer">Falar com @o.douglas.dev</a>
+              <p class="seal"><strong><span data-guarantee-days>7</span> dias</strong> para testar. Se o kit não servir ao seu fluxo, peça o reembolso nesse prazo.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="duvidas" aria-labelledby="faq-title">
+        <div class="wrap">
+          <p class="eyebrow"><span>08 /</span> Dúvidas</p>
+          <h2 id="faq-title">Respostas diretas.</h2>
+          <div class="faq">
+            <details class="faq-item" open>
+              <summary>Preciso pagar uma API de imagem?</summary>
+              <div class="faq-body">
+                <p>Dá para usar o kit sem API. No modo <code>fotos-proprias</code>, você coloca suas fotos na pasta <code>fotos-usuario/</code> e o motor faz o recorte de profundidade e o tratamento de cor. Prompts livres também funcionam sem chave.</p>
+                <p>O modo 100% automático pede uma chave no arquivo <code>.env</code>: Gemini, fal.ai ou OpenAI. Essa assinatura e esses créditos ficam por sua conta.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Funciona no Claude Code e no Codex, no Mac e no Windows?</summary>
+              <div class="faq-body">
+                <p>Sim. As quatro skills estão prontas para o Claude Code e para o Codex. O instalador é um arquivo <code>.command</code> no Mac e um <code>.bat</code> no Windows, com guia passo a passo.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Posso usar nos clientes da agência?</summary>
+              <div class="faq-body">
+                <p>Sim. O uso é comercial, nos projetos dos seus clientes. Cada cliente entra com o próprio <code>brand-kit.json</code>, então paleta, fonte e foto não se misturam.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>O acesso inclui atualização?</summary>
+              <div class="faq-body">
+                <p>O acesso ao material do kit é vitalício. Não há mensalidade nesta página. Novidade do Ultra Studio, quando houver, é avisada no <a data-ig-profile href="https://instagram.com/o.douglas.dev" target="_blank" rel="noopener noreferrer"><span data-handle>@o.douglas.dev</span></a>.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Os carrosséis desta página são de clientes?</summary>
+              <div class="faq-body">
+                <p>Foram gerados pelo Ultra Studio. Dittu Team, Estúdio Vértice e Studio Mila são identidades de demonstração, em três direções visuais diferentes. Não são print de cliente, não são depoimento e esta página não publica número de alcance.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Qual é a garantia?</summary>
+              <div class="faq-body">
+                <p>Você tem <span data-guarantee-days>7</span> dias para testar. Se o kit não encaixar no seu fluxo, peça o reembolso dentro desse prazo, pelo canal da compra.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Serve para a minha profissão?</summary>
+              <div class="faq-body">
+                <p>A identidade sai do <code>brand-kit.json</code>. A página mostra nutrição, arquitetura e lifestyle porque são três peças reais. O mesmo fluxo cobre blogueiras, nutricionistas, médicos, dentistas, imobiliárias e corretores, personal trainers, fisioterapeutas, manicures, esteticistas e cabeleireiras. Você traz a paleta e as fotos, geradas ou da pasta <code>fotos-usuario/</code>.</p>
+              </div>
+            </details>
+            <details class="faq-item">
+              <summary>Preciso saber programar?</summary>
+              <div class="faq-body">
+                <p>Não é um curso de código. Você preenche o <code>brand-kit.json</code> com o guia ao lado e conversa com o Claude Code ou o Codex em português. A assinatura dessas ferramentas fica por sua conta. O kit também não é um editor de arrastar bloco no navegador.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <p class="wordmark">Ultra Studio</p>
+          <p class="muted">por Douglas Dev</p>
+        </div>
+        <nav class="footer-nav" aria-label="Rodapé">
+          <a data-ig-profile data-handle href="https://instagram.com/o.douglas.dev" rel="me noopener noreferrer" target="_blank">@o.douglas.dev</a>
+          <a href="../">Link da bio</a>
+        </nav>
+      </div>
+    </footer>
+
+    <div class="dock" id="dock">
+      <a class="btn btn-coral" id="dock-cta" href="https://ig.me/m/o.douglas.dev" target="_blank" rel="noopener noreferrer">Chamar no Instagram</a>
+    </div>
+
+    <dialog class="lightbox" id="lightbox" aria-labelledby="lb-cap">
+      <figure class="lb-stage">
+        <button type="button" class="lb-close" id="lb-close" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="lb-prev" id="lb-prev" aria-label="Slide anterior">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14 6 L8 12 L14 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" class="lb-next" id="lb-next" aria-label="Próximo slide">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M10 6 L16 12 L10 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <img id="lb-img" alt="" />
+        <figcaption class="lb-meta" id="lb-cap"></figcaption>
+      </figure>
+    </dialog>
+
+    <script>
+      function handleOf(config) {
+        return String((config && config.supportContact) || "@o.douglas.dev").trim() || "@o.douglas.dev"
+      }
+
+      function bareHandle(config) {
+        return handleOf(config).replace(/^@/, "")
+      }
+
+      function isCheckout(url) {
+        try {
+          const parsed = new URL(url)
+          return parsed.protocol === "http:" || parsed.protocol === "https:"
+        } catch (error) {
+          return false
+        }
+      }
+
+      function renderOffer(override) {
+        const cfg = override || window.OFFER_CONFIG || {}
+        const days = Number(cfg.guaranteeDays) > 0 ? Number(cfg.guaranteeDays) : 7
+        document.querySelectorAll("[data-guarantee-days]").forEach((node) => {
+          node.textContent = String(days)
+        })
+
+        const handle = handleOf(cfg)
+        const bare = bareHandle(cfg)
+        const profile = "https://instagram.com/" + bare
+        const dm = "https://ig.me/m/" + bare
+        document.querySelectorAll("[data-ig-profile]").forEach((node) => {
+          node.href = profile
+        })
+        document.querySelectorAll("[data-handle]").forEach((node) => {
+          node.textContent = handle.startsWith("@") ? handle : "@" + bare
+        })
+
+        const checkout = String(cfg.checkoutUrl || "").trim()
+        const valid = isCheckout(checkout)
+        const price = String(cfg.priceCash || "").trim()
+        const installments = String(cfg.priceInstallments || "").trim()
+        const priceEl = document.getElementById("offer-price")
+        const instEl = document.getElementById("offer-installments")
+        const note = document.getElementById("offer-note")
+
+        priceEl.hidden = !price
+        priceEl.textContent = price
+        instEl.hidden = !installments
+        instEl.textContent = installments
+        note.hidden = Boolean(valid || price || installments)
+
+        const offerCta = document.getElementById("offer-cta")
+        const dockCta = document.getElementById("dock-cta")
+        const headerCta = document.getElementById("header-cta")
+        const heroCta = document.getElementById("hero-cta")
+
+        function point(node, href, label, external) {
+          if (!node) return
+          node.href = href
+          node.textContent = label
+          if (external) {
+            node.target = "_blank"
+            node.rel = "noopener noreferrer"
+          } else {
+            node.removeAttribute("target")
+            node.removeAttribute("rel")
+          }
+        }
+
+        if (valid) {
+          point(offerCta, checkout, "Quero o Ultra Studio", true)
+          point(dockCta, checkout, "Quero o Ultra Studio", true)
+          point(headerCta, checkout, "Quero o Ultra Studio", true)
+          point(heroCta, checkout, "Quero o Ultra Studio", true)
+        } else {
+          point(offerCta, dm, "Falar com " + (handle.startsWith("@") ? handle : "@" + bare), true)
+          point(dockCta, dm, "Chamar no Instagram", true)
+          point(headerCta, "#oferta", "Condição de lançamento", false)
+          point(heroCta, "#oferta", "Ver a condição de lançamento", false)
+        }
+      }
+
+      window.renderOffer = renderOffer
+
+      const tabs = Array.from(document.querySelectorAll("[data-tab]"))
+      const panels = Array.from(document.querySelectorAll("[role='tabpanel']"))
+
+      function activateTab(id, focus) {
+        tabs.forEach((tab) => {
+          const on = tab.dataset.tab === id
+          tab.setAttribute("aria-selected", on ? "true" : "false")
+          tab.tabIndex = on ? 0 : -1
+          if (on && focus) tab.focus()
+        })
+        panels.forEach((panel) => {
+          panel.classList.toggle("is-on", panel.id === "painel-" + id)
+        })
+      }
+
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", (event) => {
+          event.preventDefault()
+          activateTab(tab.dataset.tab, false)
+        })
+      })
+
+      const tablist = document.querySelector("[role='tablist']")
+      if (tablist) {
+        tablist.addEventListener("keydown", (event) => {
+          const index = tabs.indexOf(document.activeElement)
+          if (index < 0) return
+          let next = null
+          if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length]
+          if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length]
+          if (event.key === "Home") next = tabs[0]
+          if (event.key === "End") next = tabs[tabs.length - 1]
+          if (!next) return
+          event.preventDefault()
+          activateTab(next.dataset.tab, true)
+        })
+      }
+
+      const fromHash = location.hash.replace("#painel-", "")
+      if (["dittu", "vertice", "mila"].includes(fromHash)) activateTab(fromHash, false)
+      else activateTab("dittu", false)
+
+      document.querySelectorAll("[data-open-tab]").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          const id = link.dataset.openTab
+          if (!id) return
+          event.preventDefault()
+          activateTab(id, false)
+          const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          document.getElementById("vitrine").scrollIntoView({ behavior: reduce ? "auto" : "smooth" })
+        })
+      })
+
+      const shots = Array.from(document.querySelectorAll("a[data-full]"))
+      const dialog = document.getElementById("lightbox")
+      const lbImg = document.getElementById("lb-img")
+      const lbCap = document.getElementById("lb-cap")
+      let lbIndex = 0
+
+      function openLb(index) {
+        if (!shots.length) return
+        lbIndex = (index + shots.length) % shots.length
+        const shot = shots[lbIndex]
+        lbImg.src = shot.dataset.full
+        lbImg.alt = shot.dataset.caption || shot.querySelector("img")?.alt || ""
+        lbCap.textContent = shot.dataset.caption || ""
+        if (!dialog.open) dialog.showModal()
+      }
+
+      shots.forEach((shot, index) => {
+        shot.addEventListener("click", (event) => {
+          event.preventDefault()
+          openLb(index)
+        })
+      })
+
+      document.querySelectorAll("[data-open-shot]").forEach((node) => {
+        node.addEventListener("click", () => {
+          const name = node.dataset.openShot
+          const index = shots.findIndex((shot) => shot.dataset.shot === name)
+          if (index >= 0) openLb(index)
+        })
+      })
+
+      document.getElementById("lb-close").addEventListener("click", () => dialog.close())
+      document.getElementById("lb-prev").addEventListener("click", () => openLb(lbIndex - 1))
+      document.getElementById("lb-next").addEventListener("click", () => openLb(lbIndex + 1))
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close()
+      })
+      dialog.addEventListener("close", () => {
+        lbImg.removeAttribute("src")
+      })
+      dialog.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault()
+          openLb(lbIndex + 1)
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault()
+          openLb(lbIndex - 1)
+        }
+      })
+
+      const dock = document.getElementById("dock")
+      const oferta = document.getElementById("oferta")
+      const hero = document.querySelector(".hero")
+      if (dock && oferta && hero && "IntersectionObserver" in window) {
+        const seen = new Map()
+        const watcher = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting))
+            const hide = seen.get(hero) || seen.get(oferta)
+            dock.classList.toggle("is-hidden", Boolean(hide))
+          },
+          { threshold: 0.2 }
+        )
+        watcher.observe(hero)
+        watcher.observe(oferta)
+      }
+
+      renderOffer()
+    </script>
+  </body>
+</html>
