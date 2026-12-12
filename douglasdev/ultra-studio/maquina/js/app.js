@@ -167,6 +167,14 @@
   function applyGenerated(item, result) {
     const template = M.templateById(item.templateId)
     item.slides = result.slides.map((copy, index) => makeSlide(template, copy, index))
+    item.slides.forEach((slide) => {
+      if (!slide.chrome) return
+      if (result.eyebrow) slide.chrome.eyebrow = result.eyebrow
+      if (result.pill) {
+        slide.chrome.pill = result.pill
+        slide.chrome.category = result.pill
+      }
+    })
     item.updatedAt = Date.now()
     state.slideIndex = 0
   }
@@ -715,12 +723,15 @@
     button.textContent = "Produzindo…"
     try {
       let result = null
-      if (state.keys.useLLM && state.keys.key) {
+      const claude = claudeSettings()
+      if (claude.key) {
         try {
-          result = await M.produceLLM(item.prompt, state.keys)
-          toast("8 slides gerados com " + (result.source === "openai" ? "OpenAI" : "Anthropic"))
+          result = await M.produceLLM(M.buildClaudePrompt(item), claude)
+          toast("8 slides prontos com o Claude")
+          setClaudeStatus(true, "Claude conectado")
         } catch (error) {
-          toast("IA indisponível neste navegador. Usei o motor local.")
+          toast((error && error.message) || "Não consegui falar com o Claude. Usei o motor local.")
+          setClaudeStatus(false, "Claude sem resposta")
         }
       }
       if (!result) {
@@ -1475,20 +1486,16 @@
     } else if (action === "preview-next") {
       state.previewPlaying = false
       state.previewIndex = (state.previewIndex + 1) % state.previewProject.slides.length
-    } else if (action === "save-key") {
-      state.keys.provider = document.getElementById("llm-provider").value
-      state.keys.model = document.getElementById("llm-model").value.trim()
-      state.keys.key = document.getElementById("llm-key").value.trim()
-      state.keys.useLLM = document.getElementById("llm-use").checked
-      localStorage.setItem(KEYS, JSON.stringify(state.keys))
-      toast("Chave salva só neste navegador")
-    } else if (action === "clear-key") {
-      state.keys = { provider: "openai", key: "", model: "", useLLM: false }
+    } else if (action === "save-key") saveClaudeKey()
+    else if (action === "clear-key") {
+      state.keys = { provider: "anthropic", key: "", model: "claude-sonnet-4-20250514", modelCustom: "", connected: false }
       localStorage.removeItem(KEYS)
-      document.getElementById("llm-key").value = ""
-      document.getElementById("llm-use").checked = false
-      toast("Chave apagada")
-    }
+      syncClaudeForm()
+      toast("Chave apagada deste navegador")
+    } else if (action === "claude-tab") showClaudeTab(el.dataset.tab)
+    else if (action === "claude-test") testClaudeConnection()
+    else if (action === "claude-copy") copyClaudePrompt()
+    else if (action === "claude-mount") mountClaudeResponse()
   }
 
   function switchTemplate(id) {
@@ -1524,6 +1531,133 @@
     await Promise.race([Promise.all(loads), sleep(2200)])
   }
 
+  function claudeSettings() {
+    const select = document.getElementById("claude-model")
+    const custom = document.getElementById("claude-model-custom")
+    const chosen = select ? select.value : state.keys.model
+    const model = chosen === "custom" ? ((custom && custom.value.trim()) || state.keys.modelCustom || state.keys.model) : chosen
+    const keyInput = document.getElementById("llm-key")
+    return {
+      provider: "anthropic",
+      key: keyInput ? keyInput.value.trim() : state.keys.key || "",
+      model: model || "claude-sonnet-4-20250514",
+      modelCustom: custom ? custom.value.trim() : state.keys.modelCustom || "",
+    }
+  }
+
+  function setClaudeStatus(on, text) {
+    const el = document.getElementById("claude-status")
+    if (!el) return
+    el.textContent = text
+    el.classList.toggle("is-on", Boolean(on))
+    el.classList.toggle("is-wait", !on && text !== "Claude desconectado")
+  }
+
+  function syncClaudeForm() {
+    const known = ["claude-sonnet-4-20250514", "claude-3-7-sonnet-20250219", "claude-3-5-haiku-20241022"]
+    const model = state.keys.model || "claude-sonnet-4-20250514"
+    const select = document.getElementById("claude-model")
+    const custom = document.getElementById("claude-model-custom")
+    const wrap = document.getElementById("claude-custom-wrap")
+    if (select) {
+      if (known.indexOf(model) >= 0) select.value = model
+      else {
+        select.value = "custom"
+        if (custom) custom.value = state.keys.modelCustom || model
+      }
+    }
+    if (wrap && select) wrap.hidden = select.value !== "custom"
+    const key = document.getElementById("llm-key")
+    if (key && document.activeElement !== key) key.value = state.keys.key || ""
+    if (state.keys.connected && state.keys.key) setClaudeStatus(true, "Claude conectado")
+    else if (state.keys.key) setClaudeStatus(false, "Chave salva neste navegador")
+    else setClaudeStatus(false, "Claude desconectado")
+  }
+
+  function saveClaudeKey() {
+    const settings = claudeSettings()
+    state.keys = {
+      provider: "anthropic",
+      key: settings.key,
+      model: settings.model,
+      modelCustom: settings.modelCustom,
+      connected: Boolean(state.keys.connected && settings.key && settings.key === state.keys.key),
+    }
+    localStorage.setItem(KEYS, JSON.stringify(state.keys))
+    syncClaudeForm()
+    toast("Chave salva só neste navegador")
+  }
+
+  function showClaudeTab(tab) {
+    const api = document.getElementById("claude-api")
+    const chat = document.getElementById("claude-chat")
+    if (api) api.hidden = tab !== "api"
+    if (chat) chat.hidden = tab !== "chat"
+    document.getElementById("claude-tab-api").classList.toggle("on", tab === "api")
+    document.getElementById("claude-tab-chat").classList.toggle("on", tab === "chat")
+  }
+
+  async function testClaudeConnection() {
+    const settings = claudeSettings()
+    setClaudeStatus(false, "Testando a chave...")
+    try {
+      await M.testClaude(settings)
+      state.keys = Object.assign({}, settings, { provider: "anthropic", connected: true })
+      localStorage.setItem(KEYS, JSON.stringify(state.keys))
+      setClaudeStatus(true, "Claude conectado")
+      toast("Conexão com o Claude confirmada")
+    } catch (error) {
+      state.keys.connected = false
+      setClaudeStatus(false, "Claude sem resposta")
+      toast((error && error.message) || "Não consegui testar a chave.")
+    }
+  }
+
+  function copyClaudePrompt() {
+    const item = project()
+    if (!item) {
+      toast("Abra um carrossel antes de copiar o prompt")
+      return
+    }
+    const text = M.buildClaudePrompt(item)
+    const box = document.getElementById("claude-prompt")
+    box.hidden = false
+    box.value = text
+    box.focus()
+    box.select()
+    let copied = false
+    try { copied = document.execCommand("copy") } catch (error) {}
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        toast("Prompt copiado. Cole no Claude e traga só o JSON.")
+      }).catch(function () {
+        toast(copied ? "Prompt copiado." : "Selecionei o prompt. Copie com Ctrl+C ou Cmd+C.")
+      })
+    } else {
+      toast(copied ? "Prompt copiado." : "Selecionei o prompt. Copie com Ctrl+C ou Cmd+C.")
+    }
+  }
+
+  function mountClaudeResponse() {
+    const item = project()
+    if (!item) {
+      toast("Abra um carrossel antes de montar a resposta")
+      return
+    }
+    try {
+      const parsed = M.parseClaudeResponse(document.getElementById("claude-paste").value)
+      applyGenerated(item, parsed)
+      state.slideIndex = 0
+      save()
+      ensureThumbs(true)
+      syncForm()
+      paintMain()
+      toast("Carrossel montado com a resposta do Claude")
+    } catch (error) {
+      toast((error && error.message) || "Não reconheci o JSON do Claude.")
+    }
+  }
+
   function applyShell(mode) {
     const next = mode === "light" ? "light" : "dark"
     document.documentElement.dataset.shell = next
@@ -1540,10 +1674,16 @@
     try { shell = localStorage.getItem("ultra.maquina.shell") || "dark" } catch (error) {}
     applyShell(shell)
     load()
-    document.getElementById("llm-provider").value = state.keys.provider
-    document.getElementById("llm-model").value = state.keys.model || ""
-    document.getElementById("llm-key").value = state.keys.key || ""
-    document.getElementById("llm-use").checked = Boolean(state.keys.useLLM)
+    if (!state.keys.model) state.keys.model = "claude-sonnet-4-20250514"
+    state.keys.provider = "anthropic"
+    syncClaudeForm()
+    const modelSelect = document.getElementById("claude-model")
+    if (modelSelect) {
+      modelSelect.addEventListener("change", () => {
+        const wrap = document.getElementById("claude-custom-wrap")
+        if (wrap) wrap.hidden = modelSelect.value !== "custom"
+      })
+    }
     document.body.addEventListener("click", onClick)
     document.body.addEventListener("input", onField)
     document.body.addEventListener("change", (event) => {

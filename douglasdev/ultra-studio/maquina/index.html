@@ -26,6 +26,7 @@
         <a href="#projetos" data-nav="projetos">Projetos</a>
       </nav>
       <div class="top-right">
+        <a class="back-link" id="offline-download" href="./pacote/maquina-carrosseis-ultra-studio.html" download="maquina-carrosseis-ultra-studio.html">Baixar versão offline</a>
         <button type="button" class="shell-toggle" id="shell-toggle" data-action="shell" aria-pressed="false">Claro</button>
         <a class="back-link" href="../">Ultra Studio</a>
       </div>
@@ -147,27 +148,44 @@
                   <button type="button" class="btn btn-ghost" data-action="reheadline">Refazer Headline</button>
                 </div>
                 <button type="button" class="btn btn-go" id="produce-btn" data-action="produce" style="width:100%;margin-top:8px">Produzir <span class="go" aria-hidden="true">↗</span></button>
-                <details style="margin-top:10px">
-                  <summary>Conectar IA (opcional)</summary>
-                  <p class="help">A chave fica só neste navegador e não entra no JSON do projeto.</p>
-                  <label class="field"><span>Provedor</span>
-                    <select id="llm-provider">
-                      <option value="openai">OpenAI</option>
-                      <option value="anthropic">Anthropic</option>
-                    </select>
-                  </label>
-                  <label class="field"><span>Modelo</span>
-                    <input id="llm-model" type="text" placeholder="gpt-4o-mini" autocomplete="off" />
-                  </label>
-                  <label class="field"><span>Chave</span>
-                    <input id="llm-key" type="password" autocomplete="off" />
-                  </label>
-                  <label class="check"><input id="llm-use" type="checkbox" /> Usar IA conectada no PRODUZIR</label>
-                  <div class="row">
-                    <button type="button" class="btn btn-ghost" data-action="save-key">Salvar chave</button>
-                    <button type="button" class="btn btn-ghost" data-action="clear-key">Apagar</button>
+                <div class="claude" id="claude-panel">
+                  <p class="claude-status" id="claude-status">Claude desconectado</p>
+                  <div class="seg claude-tabs" role="tablist" aria-label="Conectar ao Claude">
+                    <button type="button" id="claude-tab-api" data-action="claude-tab" data-tab="api" class="on">Claude API</button>
+                    <button type="button" id="claude-tab-chat" data-action="claude-tab" data-tab="chat">Claude Chat / Code</button>
                   </div>
-                </details>
+                  <div id="claude-api">
+                    <p class="help">A chave fica só neste navegador. Ela sai da máquina apenas na chamada oficial da Anthropic.</p>
+                    <label class="field"><span>Chave da API</span>
+                      <input id="llm-key" type="password" autocomplete="off" placeholder="sk-ant-..." />
+                    </label>
+                    <label class="field"><span>Modelo</span>
+                      <select id="claude-model" aria-label="Modelo Claude">
+                        <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Recomendado)</option>
+                        <option value="claude-3-7-sonnet-20250219">Claude 3.7 Sonnet</option>
+                        <option value="claude-3-5-haiku-20241022">Claude 3.5 Haiku (Rápido)</option>
+                        <option value="custom">Modelo customizado</option>
+                      </select>
+                    </label>
+                    <label class="field" id="claude-custom-wrap" hidden><span>Nome do modelo</span>
+                      <input id="claude-model-custom" type="text" autocomplete="off" placeholder="claude-..." />
+                    </label>
+                    <div class="row">
+                      <button type="button" class="btn btn-ghost" data-action="save-key">Salvar chave</button>
+                      <button type="button" class="btn btn-ghost" data-action="clear-key">Limpar chave</button>
+                      <button type="button" class="btn btn-ghost" id="claude-test" data-action="claude-test">Testar conexão</button>
+                    </div>
+                  </div>
+                  <div id="claude-chat" hidden>
+                    <p class="help">Para quem usa o Claude no site ou o Claude Code, sem criar chave de API.</p>
+                    <button type="button" class="btn btn-ghost" data-action="claude-copy">1. Copiar prompt para o Claude</button>
+                    <textarea id="claude-prompt" class="field" readonly hidden></textarea>
+                    <label class="field"><span>2. Colar resposta do Claude</span>
+                      <textarea id="claude-paste" placeholder="Cole o JSON puro ou o bloco ```json"></textarea>
+                    </label>
+                    <button type="button" class="btn btn-go" data-action="claude-mount">Montar carrossel <span class="go" aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
               </div>
             </section>
             <section class="acc" id="acc-brand">

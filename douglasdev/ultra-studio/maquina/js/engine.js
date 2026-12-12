@@ -404,34 +404,113 @@
     const raw = fenced ? fenced[1] : String(text || "")
     const start = raw.indexOf("{")
     const end = raw.lastIndexOf("}")
-    if (start < 0 || end < start) throw new Error("A IA não devolveu JSON.")
-    return JSON.parse(raw.slice(start, end + 1))
+    if (start < 0 || end < start) throw new Error("Não achei um JSON na resposta. Cole o bloco que o Claude devolveu.")
+    try {
+      return JSON.parse(raw.slice(start, end + 1))
+    } catch (error) {
+      throw new Error("O JSON está incompleto. Peça ao Claude para responder de novo.")
+    }
+  }
+
+  function withStar(headline, highlight) {
+    const text = clean(headline) || "Quadro sem título"
+    const word = clean(highlight).replace(/\*/g, "")
+    if (text.indexOf("*") >= 0 || !word) return text
+    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    if (!new RegExp(escaped, "i").test(text)) return text
+    return text.replace(new RegExp(escaped, "i"), function (match) { return "*" + match + "*" })
   }
 
   function normalizeLlm(data) {
     const slides = (data && data.slides) || []
-    if (!Array.isArray(slides) || slides.length < 8) throw new Error("A IA devolveu menos de 8 slides.")
-    return slides.slice(0, 8).map((slide, index) => ({
-      role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
-      kicker: clean(slide.kicker) || String(index + 1).padStart(2, "0"),
-      headline: clean(slide.headline) || "Quadro sem título",
-      highlight: clean(slide.highlight),
-      body: clean(slide.body),
-    }))
+    if (!Array.isArray(slides) || slides.length < 8) {
+      throw new Error("Preciso de 8 slides. Recebi " + (Array.isArray(slides) ? slides.length : 0) + ".")
+    }
+    return {
+      eyebrow: clean(data.eyebrow),
+      pill: clean(data.pill),
+      slides: slides.slice(0, 8).map((slide, index) => {
+        const highlight = clean(slide.highlight).replace(/\*/g, "")
+        return {
+          role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
+          kicker: clean(slide.kicker) || String(index + 1).padStart(2, "0"),
+          headline: withStar(slide.headline, highlight),
+          highlight: highlight,
+          body: clean(slide.body),
+        }
+      }),
+    }
   }
 
   const LLM_SYSTEM = [
-    "Você escreve carrosséis em português do Brasil.",
-    "Responda apenas JSON: {\"slides\":[{\"kicker\":\"01\",\"headline\":\"...\",\"highlight\":\"palavra\",\"body\":\"...\"}]}",
-    "Exatamente 8 slides. O primeiro é capa com gancho. Os seis seguintes desenvolvem. O último é uma chamada para ação.",
-    "highlight é uma palavra que aparece na headline.",
-    "Frases curtas. Sem emoji. Sem travessão. Sem nome de pessoa real.",
+    "Você é o roteirista da Máquina de Carrosséis do Ultra Studio.",
+    "Responda APENAS com JSON válido, sem texto antes ou depois.",
+    "Formato: {\"eyebrow\":\"linha curta\",\"pill\":\"rótulo curto\",\"slides\":[{\"role\":\"cover\",\"kicker\":\"01\",\"headline\":\"Frase com *palavra* em destaque\",\"highlight\":\"palavra\",\"body\":\"\"}]}",
+    "Exatamente 8 slides: 1 capa, 6 de conteúdo e 1 CTA final.",
+    "A headline da capa marca o trecho de destaque com asteriscos, assim: *palavra*.",
+    "Títulos fortes. Corpo enxuto, no máximo 18 palavras.",
+    "Português do Brasil. Sem emoji. Sem travessão. Sem nome de pessoa real. Sem marca de terceiro.",
   ].join(" ")
+
+  M.buildClaudePrompt = function buildClaudePrompt(project) {
+    const template = M.templateById(project && project.templateId)
+    const brand = (project && project.brand) || {}
+    return [
+      "Crie um carrossel de 8 slides.",
+      "Tema: " + ((project && project.prompt) || "um tema educativo para redes sociais"),
+      "Template: " + template.name + " (" + template.category + ").",
+      "Marca: " + (brand.name || "a marca") + " " + (brand.handle || "@seuhandle") + ".",
+      "Tom: direto, profissional, em português do Brasil.",
+      "Responda apenas com JSON. A capa precisa ter uma *palavra* entre asteriscos para o destaque laranja.",
+      "Os 6 slides do meio têm título forte e corpo curto. O último é a chamada para ação.",
+    ].join("\n")
+  }
+
+  M.parseClaudeResponse = function parseClaudeResponse(raw) {
+    const data = extractJson(raw)
+    return normalizeLlm(data)
+  }
+
+  function claudeError(response, payload) {
+    const message = (payload && payload.error && payload.error.message) || ""
+    if (response.status === 401 || /invalid x-api-key|authentication/i.test(message)) {
+      return "A chave não foi aceita. Confira se ela começa com sk-ant-."
+    }
+    if (response.status === 404) return "Esse modelo não foi encontrado. Escolha outro na lista."
+    return message || "O Claude recusou o pedido (" + response.status + ")."
+  }
+
+  M.testClaude = async function testClaude(settings) {
+    const key = settings && settings.key
+    if (!key) throw new Error("Cole a chave da API antes de testar.")
+    let response
+    try {
+      response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "x-api-key": key,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({
+          model: settings.model || "claude-sonnet-4-20250514",
+          max_tokens: 16,
+          messages: [{ role: "user", content: "Responda apenas: ok" }],
+        }),
+      })
+    } catch (error) {
+      throw new Error("Não consegui alcançar o Claude. Confira a internet. Se o navegador bloquear, use a aba Chat / Code.")
+    }
+    const payload = await response.json().catch(function () { return {} })
+    if (!response.ok) throw new Error(claudeError(response, payload))
+    return true
+  }
 
   M.produceLLM = async function produceLLM(prompt, settings) {
     const key = settings && settings.key
     if (!key) throw new Error("Sem chave de API neste navegador.")
-    const provider = settings.provider === "anthropic" ? "anthropic" : "openai"
+    const provider = settings.provider === "openai" ? "openai" : "anthropic"
     let content = ""
     if (provider === "openai") {
       const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -453,26 +532,33 @@
       if (!response.ok) throw new Error((payload.error && payload.error.message) || "OpenAI recusou o pedido.")
       content = payload.choices && payload.choices[0] && payload.choices[0].message && payload.choices[0].message.content
     } else {
-      const response = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": key,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-          "anthropic-dangerous-direct-browser-access": "true",
-        },
-        body: JSON.stringify({
-          model: settings.model || "claude-3-5-haiku-latest",
-          max_tokens: 1800,
-          system: LLM_SYSTEM,
-          messages: [{ role: "user", content: prompt || "Um carrossel educativo de 8 slides." }],
-        }),
-      })
-      const payload = await response.json()
-      if (!response.ok) throw new Error((payload.error && payload.error.message) || "Anthropic recusou o pedido.")
+      let response
+      try {
+        response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "x-api-key": key,
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true",
+            "content-type": "application/json",
+          },
+          body: JSON.stringify({
+            model: settings.model || "claude-sonnet-4-20250514",
+            max_tokens: 4000,
+            system: LLM_SYSTEM,
+            messages: [{ role: "user", content: prompt || "Um carrossel educativo de 8 slides." }],
+          }),
+        })
+      } catch (error) {
+        throw new Error("Não consegui alcançar o Claude. Confira a internet ou use a aba Chat / Code.")
+      }
+      const payload = await response.json().catch(function () { return {} })
+      if (!response.ok) throw new Error(claudeError(response, payload))
       content = (payload.content || []).map((block) => block.text || "").join("\n")
     }
-    return { slides: normalizeLlm(extractJson(content)), source: provider }
+    const parsed = normalizeLlm(extractJson(content))
+    parsed.source = provider
+    return parsed
   }
 
   M.STRUCTURES = STRUCTURES
