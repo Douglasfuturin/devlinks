@@ -67,7 +67,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="preload" as="image" href="assets/dittu-cover.webp" />
@@ -102,7 +102,7 @@
         --card: #fffcf8;
         --radius: 22px;
         --shadow: 0 18px 44px rgba(15, 13, 12, 0.08);
-        --display: "Plus Jakarta Sans", "Inter Tight", "Segoe UI", sans-serif;
+        --display: "Inter Tight", Inter, sans-serif;
         --sans: Inter, "Segoe UI", sans-serif;
         --gutter: 16px;
         --nav: 68px;
@@ -821,7 +821,7 @@
       }
 
       body {
-        background-color: #fbf8f3;
+        background-color: #fff8ef;
         color: #0f0f10;
         color-scheme: light;
         background-image:
@@ -966,115 +966,51 @@
         .flow::before { display: none; }
       }
 
-      .hrh-root{position:relative;width:100%;height:100svh;min-height:620px;overflow:hidden;background:#fbf8f3;color:#111111;container-type:size;isolation:isolate;--hrh-g:clamp(14px,2.2cqw,28px);--color-background:#fbf8f3;--color-foreground:#111111}
-      .hrh-root *{box-sizing:border-box}
-      .hrh-scene{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:pan-y;cursor:default}
-      .hrh-scene[data-live]{cursor:grab}.hrh-scene[data-drag]{cursor:grabbing}
-      .hrh-sky{position:absolute;inset:0;opacity:0;background:
-        radial-gradient(ellipse 68% 52% at 50% 40%, rgba(255,106,61,.62), transparent 58%),
-        radial-gradient(ellipse 36% 28% at 62% 18%, rgba(255,201,74,.42), transparent 62%),
-        radial-gradient(ellipse 120% 90% at 50% 115%, #3a160e 0%, #0f0d0c 64%)}
-      .hrh-cover{position:absolute;inset:0;background:#fbf8f3}
-      .hrh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-      .hrh-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
-      .hrh-ui a,.hrh-ui button{pointer-events:auto}
-      .hrh-mark{position:absolute;left:var(--hrh-g);top:0;margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.04em;line-height:1;white-space:nowrap;transform-origin:0 0}
-      .hrh-mark span{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .12em}
-      .hrh-mark span i{display:inline-block;font-style:normal;will-change:transform}
-      .hrh-count{position:absolute;right:var(--hrh-g);bottom:var(--hrh-g);text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1}
-      .hrh-count small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin-bottom:8px;color:#6b625c}
-      .hrh-digits{display:inline-flex;align-items:flex-end;font-size:clamp(40px,6.2cqw,92px);letter-spacing:-.04em}
-      .hrh-col{display:inline-block;height:1em;overflow:hidden;position:relative}
-      .hrh-col b{display:block;font-weight:500;will-change:transform}
-      .hrh-col b i{display:block;height:1em;font-style:normal}
-      .hrh-pct{font-size:11px;margin-left:4px;opacity:.7;align-self:flex-end;padding-bottom:.2em;color:#ff6a3d}
-      .hrh-nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2cqw,22px);padding:0 var(--hrh-g);height:var(--hrh-nav);font-size:12px;font-family:var(--sans)}
-      .hrh-nav a,.hrh-nav button{color:inherit;text-decoration:none;opacity:.72;background:none;border:0;font:inherit;padding:6px 0;cursor:pointer}
-      .hrh-nav [data-done]{transition:opacity .2s}
-      .hrh-nav a:hover,.hrh-nav button:hover{opacity:1;color:#ff6a3d}
-      .hrh-nav a:focus-visible,.hrh-nav button:focus-visible{outline:2px solid #ff6a3d;outline-offset:3px;border-radius:2px;opacity:1}
-      .hrh-links{display:flex;gap:clamp(10px,2cqw,22px);margin-right:auto;margin-left:calc(var(--hrh-markw,120px) + 18px)}
-      .hrh-bar{position:absolute;left:0;right:0;bottom:0;height:var(--hrh-bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--hrh-g)}
-      .hrh-head{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(16px,1.85cqw,26px);line-height:1.18;letter-spacing:-.04em;min-width:0;color:#111111}
-      .hrh-line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
-      .hrh-line>span{display:block;will-change:transform}
-      .hrh-u{background-image:linear-gradient(#ff6a3d,#ff6a3d);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;padding-bottom:1px}
-      .hrh-u sup{font-size:.55em;margin-left:.1em;opacity:0;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ff6a3d}
-      .hrh-stats{display:flex;gap:clamp(16px,3cqw,44px);flex:none}
-      .hrh-stat{text-align:right}
-      .hrh-stat b{display:block;font-weight:600;font-family:var(--display);font-size:clamp(18px,2.1cqw,30px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;color:#ff6a3d}
-      .hrh-stat small{display:block;margin-top:6px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
-      .hrh-hint{position:absolute;left:50%;bottom:calc(var(--hrh-bar, 120px) + 10px);transform:translateX(-50%);margin:0;font-size:12px;letter-spacing:.04em;color:#3a3533;opacity:0;white-space:nowrap;pointer-events:none}
-      .hrh-fallback{display:none;position:absolute;inset:18% 8% auto;z-index:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-      .hrh-root[data-fallback] .hrh-fallback{display:grid}
-      .hrh-fallback img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
-      @container (max-width:720px){.hrh-line{white-space:normal}.hrh-bar{flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}.hrh-stats{width:100%;justify-content:space-between}.hrh-stat{text-align:left}.hrh-links{display:none}.hrh-hint{white-space:normal;text-align:center;width:min(280px,80%);left:50%}}
-      @container (max-width:420px){.hrh-head{font-size:15px}}
+      .promo-bar{background:#0f0d0c;color:#fff;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 16px;font-size:13px;font-weight:600}
+      .promo-bar a{color:#fff;text-decoration:none}
+      .bd-hero{text-align:center;min-height:100svh;display:flex;flex-direction:column}
+      .bd-hero-inner{max-width:920px;margin:auto;padding:48px 20px 64px}
+      .logo-ultra{margin:0;font-family:var(--display);font-weight:900;font-size:clamp(40px,6vw,64px);letter-spacing:-0.05em;line-height:.86;color:#0f0d0c}
+      .logo-studio{display:inline-block;margin-top:6px;background:#e8421a;color:#fff;font-family:var(--display);font-weight:800;letter-spacing:.12em;font-size:clamp(18px,2.4vw,26px);padding:6px 14px 7px;transform:rotate(-1.5deg)}
+      .logo-micro{margin:12px 0 0;font-size:11px;font-weight:700;letter-spacing:.16em;color:#0f0d0c}
+      .proof-pill{display:inline-flex;align-items:center;gap:8px;margin:28px 0 18px;background:#0f0d0c;color:#fff;border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600}
+      .proof-pill i{width:8px;height:8px;border-radius:50%;background:#ff6a3d;box-shadow:0 0 10px #ff6a3d}
+      .bd-hero h1{max-width:18em;margin:0 auto;font-family:var(--display);font-weight:800;font-size:clamp(34px,4.6vw,56px);letter-spacing:-0.03em;line-height:1.06;color:#0f0d0c}
+      .bd-hero h1 .pill-solid{display:table;margin:8px auto;padding:.08em .28em .12em}
+      .bd-sub{max-width:38rem;margin:18px auto 0;color:#5a5550;font-size:1.05rem}
+      .bd-sub strong{display:block;color:#0f0d0c;margin-top:4px}
+      .cta-giant{display:inline-flex;align-items:center;justify-content:center;margin-top:28px;background:#e8421a;color:#fff;border-radius:999px;padding:20px 44px;font-family:var(--display);font-weight:800;letter-spacing:.04em;text-decoration:none;box-shadow:0 16px 40px rgba(232,66,26,.35)}
+      .cta-giant:hover{background:#ff6a3d}
+      .cta-note{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#0f0d0c;color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600}
+      .dark-shell-wrap{width:min(1180px,calc(100% - 32px));margin:8px auto 28px}
+      .dark-shell{background:#0f0d0c;color:#f7f2eb;border-radius:28px;padding:8px 8px 20px}
+      .dark-shell .wrap{width:min(1080px,calc(100% - 16px))}
+      .dark-shell .band{background:transparent}
+      .nav{background:rgba(255,248,239,.94)}
     </style>
   </head>
   <body>
     <a class="skip" href="#conteudo">Ir para o conteúdo</a>
-    <section class="hrh-root" id="halo" aria-label="Ultra Studio">
-      <div class="hrh-scene">
-        <div class="hrh-sky"></div>
-        <div class="hrh-cover"></div>
-        <canvas class="hrh-canvas"></canvas>
-        <div class="hrh-fallback" aria-hidden="true">
-          <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" />
-          <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" />
-          <img src="assets/mila-cover.webp" alt="" width="900" height="1125" />
-          <img src="assets/medicos-cover.webp" alt="" width="900" height="1125" />
+    <main id="conteudo">
+<section class="bd-hero" id="abertura">
+        <div class="promo-bar">
+          <span>Ultra Studio · Acesso vitalício</span>
+          <a class="pill-solid sm" href="#oferta">Condição de Lançamento</a>
         </div>
-      </div>
-      <div class="hrh-ui">
-        <p class="hrh-mark" aria-label="Ultra Studio.">
-          <span aria-hidden="true"><i data-l="">U</i></span>
-          <span aria-hidden="true"><i data-l="">l</i></span>
-          <span aria-hidden="true"><i data-l="">t</i></span>
-          <span aria-hidden="true"><i data-l="">r</i></span>
-          <span aria-hidden="true"><i data-l="">a</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">&#160;</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">S</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">t</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">u</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">d</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">i</i></span>
-          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">o</i></span>
-          <span aria-hidden="true"><i data-l="">.</i></span>
-        </p>
-        <div class="hrh-count" aria-hidden="true" style="opacity:0">
-          <small>Montando vitrine</small>
-          <span class="hrh-digits">
-            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
-            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
-            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
-            <span class="hrh-pct">%</span>
-          </span>
-        </div>
-        <nav class="hrh-nav" aria-label="Ultra Studio">
-          <div class="hrh-links">
-            <a href="#vitrine" data-n="" style="visibility:hidden">Vitrine</a>
-            <a href="#nichos" data-n="" style="visibility:hidden">Profissões</a>
-            <a href="#kit" data-n="" style="visibility:hidden">O que vem</a>
-            <a href="#oferta" data-n="" style="visibility:hidden">Garantir kit</a>
+        <div class="bd-hero-inner">
+          <p class="logo-ultra">ULTRA</p>
+          <div class="logo-studio">STUDIO</div>
+          <p class="logo-micro">◆ SISTEMA DE CRIAÇÃO COM IA</p>
+          <p class="proof-pill"><i></i> +10 nichos reais já validados no Ultra Studio</p>
+          <h1>Todas as nossas ferramentas, com acesso vitalício, para você<span class="pill-solid">criar carrosséis com cara de agência</span>em minutos com a ajuda do Claude.</h1>
+          <p class="bd-sub">O sistema completo para criar carrosséis estáticos e em vídeo, prontos para postar todos os dias.<strong>Paleta, tipo, foto e textura saem do brand-kit.json.</strong></p>
+          <div>
+            <a class="cta-giant" id="hero-cta" data-keep-label href="#oferta">QUERO MEU ULTRA STUDIO →</a>
           </div>
-          <button type="button" data-n="" data-replay="" style="visibility:hidden">Replay ↺</button>
-        </nav>
-        <p class="hrh-hint">Arraste para girar o anel. Role para ver os carrosséis.</p>
-        <div class="hrh-bar">
-          <p class="hrh-head">
-            <span class="hrh-line"><span data-line="" style="transform:translateY(105%)">Carrosséis com cara de <span class="hrh-u" data-u="">agência<sup>↗</sup></span> para <span class="hrh-u" data-u="">qualquer nicho<sup>↗</sup></span></span></span>
-            <span class="hrh-line"><span data-line="" style="transform:translateY(105%)">gerados em minutos no <span class="hrh-u" data-u="">Claude<sup>↗</sup></span>, prontos para <span class="hrh-u" data-u="">vender<sup>↗</sup></span>.</span></span>
-          </p>
-          <div class="hrh-stats">
-            <div class="hrh-stat" data-s="" style="opacity:0"><b>0+</b><small>Nichos reais</small></div>
-            <div class="hrh-stat" data-s="" style="opacity:0"><b>0</b><small>Skills no kit</small></div>
-            <div class="hrh-stat" data-s="" style="opacity:0"><b>0%</b><small>Editável</small></div>
-          </div>
+          <div><span class="cta-note">● Acesso vitalício · 100% editável</span></div>
         </div>
-      </div>
-    </section>
-    <header class="nav" id="topo">
+      </section>
+<header class="nav" id="topo">
       <a class="brand" href="#topo">
         <span class="brand-mark" aria-hidden="true"></span>
         <span>Ultra Studio</span>
@@ -1084,196 +1020,8 @@
         <a class="btn btn-coral nav-cta" id="header-cta" href="#oferta">Condição de lançamento</a>
       </div>
     </header>
-
-    <main id="conteudo">
-      <section class="band light hero" id="kit" aria-labelledby="kit-title">
-        <div class="wrap">
-          <h2 id="kit-title" class="display">Tudo o que vem dentro do <span class="pill-solid">Ultra Studio.</span></h2>
-          <div class="mod">
-            <aside class="mod-side">
-              <span class="num-badge">01</span>
-              <h3>Motor de criação</h3>
-              <p class="mod-kicker">VITALÍCIO</p>
-            </aside>
-            <div class="mod-grid">
-              <article class="wcard">
-                <img class="shot-top" src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Seis slides do carrossel Studio Mila." loading="lazy" />
-                <div class="body">
-                  <h3>Carrosséis com Claude <span class="pill-solid sm">PRINCIPAL</span></h3>
-                  <p>As 4 skills pedem o tema, montam o storyboard e exportam os slides. A grade acima saiu desse motor.</p>
-                </div>
-              </article>
-              <article class="wcard">
-                <div class="trio">
-                  <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, dark glow." loading="lazy" />
-                  <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro." loading="lazy" />
-                  <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem pop." loading="lazy" />
-                </div>
-                <div class="body">
-                  <h3>4 presets e 10 composições</h3>
-                  <p>Dark Glow, Editorial Claro e Colagem Editorial Pop, mais editorial-serif, condensado-impacto e fundo-chapado-recorte. A colagem pop traz 10 composições.</p>
-                </div>
-              </article>
-              <article class="wcard">
-                <img class="shot-top" src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Carrossel Estúdio Vértice com o painel do brand-kit." loading="lazy" />
-                <div class="body">
-                  <h3>Brand kit 100% da sua marca</h3>
-                  <p>Paleta, tipografia mista e direção fotográfica mudam o resultado inteiro. O último quadro do Estúdio Vértice é o brand-kit dessa peça.</p>
-                </div>
-              </article>
-              <article class="wcard">
-                <img class="shot-top" src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team revisada para publicação." loading="lazy" />
-                <div class="body">
-                  <h3>QA visual automático</h3>
-                  <p>A skill qa-visual revisa o slide antes de exportar o PNG 1080x1350.</p>
-                </div>
-              </article>
-            </div>
-          </div>
-          <div class="mod">
-            <aside class="mod-side">
-              <span class="num-badge">02</span>
-              <h3>Estrutura e fluxo</h3>
-              <p class="mod-kicker">VITALÍCIO</p>
-            </aside>
-            <div class="mod-grid">
-              <article class="wcard">
-                <div class="trio">
-                  <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva, cena gerada." loading="lazy" />
-                  <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas." loading="lazy" />
-                  <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa Instituto Kineo Fisio." loading="lazy" />
-                </div>
-                <div class="body">
-                  <h3>Modo duplo de fotos</h3>
-                  <p>Gere a cena com Gemini, fal.ai ou OpenAI no <code>.env</code>, ou solte suas fotos em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
-                </div>
-              </article>
-              <article class="wcard">
-                <img class="shot-top" src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio em 1080x1350." loading="lazy" />
-                <div class="body">
-                  <h3>Motor offline 1080x1350 e fontes OFL</h3>
-                  <p>Playwright monta o slide na máquina, com Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat embutidas. Instalador em 1 clique no Mac (<code>.command</code>) e no Windows (<code>.bat</code>).</p>
-                </div>
-              </article>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band light" id="esquece" aria-labelledby="esquece-title">
-        <div class="wrap">
-          <p class="forget-kicker"><i></i> ESQUECE TUDO ISSO</p>
-          <h2 id="esquece-title" class="display">Você não precisa mais pagar caro por <span style="color:#e8421a">designer ou agência.</span></h2>
-          <ul class="struck" aria-label="Ferramentas que o fluxo substitui">
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <rect width="76" height="76" rx="16" fill="#001E36"/>
-                <rect x="1.4" y="1.4" width="73.2" height="73.2" rx="14.6" fill="none" stroke="#31A8FF" stroke-width="1.4"/>
-                <text x="38" y="48" text-anchor="middle" fill="#31A8FF" font-family="Plus Jakarta Sans, Inter Tight, sans-serif" font-size="30" font-weight="800">Ps</text>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Photoshop
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <rect width="76" height="76" rx="16" fill="#1E1E1E"/>
-                <g transform="translate(22 13) scale(0.84)">
-                  <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
-                  <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
-                  <path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
-                  <path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
-                  <path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
-                </g>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Figma
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <defs>
-                  <linearGradient id="canva-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#00C4CC"/>
-                    <stop offset="50%" stop-color="#3F7CEB"/>
-                    <stop offset="100%" stop-color="#7D2AE8"/>
-                  </linearGradient>
-                </defs>
-                <rect width="76" height="76" rx="16" fill="url(#canva-grad)"/>
-                <text x="38" y="46" text-anchor="middle" fill="#fff" font-family="Pacifico Local, cursive" font-size="20">Canva</text>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Canva
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <rect width="76" height="76" rx="16" fill="#F4F1EC"/>
-                <rect x="1" y="1" width="74" height="74" rx="15" fill="none" stroke="#E4DDD4"/>
-                <g fill="none" stroke="#2A2624" stroke-width="2.2">
-                  <rect x="22" y="22" width="14" height="14" rx="2"/>
-                  <rect x="40" y="22" width="14" height="14" rx="2"/>
-                  <rect x="22" y="40" width="14" height="14" rx="2"/>
-                  <rect x="40" y="40" width="14" height="14" rx="2"/>
-                </g>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Templates
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <defs>
-                  <linearGradient id="design-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#31A8FF"/>
-                    <stop offset="100%" stop-color="#7D2AE8"/>
-                  </linearGradient>
-                </defs>
-                <rect width="76" height="76" rx="16" fill="url(#design-grad)"/>
-                <path fill="#fff" d="M24 50l6.2-1.4 16-16a2.2 2.2 0 0 0 0-3.1l-3.7-3.7a2.2 2.2 0 0 0-3.1 0l-16 16L24 50zm18.2-22.2l3.2 3.2"/>
-                <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M46 24.5l5.2 5.2"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Designer
-            </li>
-            <li>
-              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
-                <rect width="76" height="76" rx="16" fill="#111111"/>
-                <path fill="#fff" d="M26 34h24a2 2 0 0 1 2 2v14a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V36a2 2 0 0 1 2-2z"/>
-                <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M32 34v-3a6 6 0 0 1 12 0v3"/>
-                <rect x="35" y="40" width="6" height="5" rx="1" fill="#111"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
-              </svg>
-              Agência
-            </li>
-          </ul>
-          <h2 class="display" style="margin-top:28px">Agora tudo é feito com <span style="color:#e8421a">poucos comandos.</span></h2>
-          <p class="muted">* no Claude</p>
-          <div class="black-banner">
-            <div>
-              <h2>Conheça as <span class="orange">ferramentas</span> que vão fazer o trabalho pesado por você.</h2>
-              <div class="mini-pills">
-                <span>4 skills prontas</span>
-                <span>10+ nichos reais</span>
-                <span>Motor 1080x1350</span>
-              </div>
-              <a class="btn btn-coral" id="hero-cta" href="#oferta" style="margin-top:16px">Ver a condição de lançamento</a>
-            </div>
-            <div>
-              <div class="banner-art" aria-hidden="true">
-                <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" loading="lazy" />
-                <img src="assets/mila-cover.webp" alt="" width="900" height="1125" loading="lazy" />
-                <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" loading="lazy" />
-              </div>
-              <a class="round-btn" href="#oferta" aria-label="Ir para a oferta">↓</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="band ink" id="vitrine" aria-labelledby="vitrine-title">
+      <div class="dark-shell-wrap"><div class="dark-shell">
+<section class="band ink" id="vitrine" aria-labelledby="vitrine-title">
         <div class="wrap">
           <p class="eyebrow">01 / VITRINE REAL · ULTRA STUDIO</p>
           <h2 id="vitrine-title" class="display">Veja tudo o que o <span style="color:#ff6a3d">Ultra Studio</span> cria por você.</h2>
@@ -1493,6 +1241,200 @@
               <h3>Suas fotos</h3>
               <p>Solte arquivos do celular ou do estúdio em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
             </article>
+          </div>
+        </div>
+      </section>
+      </div></div>
+      <section class="band light hero" id="kit" aria-labelledby="kit-title">
+        <div class="wrap">
+          <h2 id="kit-title" class="display">Todos os produtos com acesso vitalício dentro do <span class="pill-solid">Ultra Studio.</span></h2>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">01</span>
+              <h3>Motor de criação</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <a href="./maquina/"><img class="shot-top" src="assets/mila-mosaic.webp" width="1400" height="1167" alt="Prévia da Máquina de Carrosséis com slides reais." loading="lazy" /></a>
+                <div class="body">
+                  <h3><a href="./maquina/">Máquina de Carrosséis</a> <span class="pill-solid sm">LANÇAMENTO</span></h3>
+                  <p>Gera o carrossel no navegador, da capa ao último slide. Abre a prévia em <a href="./maquina/">./maquina/</a>.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/dittu-mosaic.webp" width="1400" height="872" alt="Sete slides do carrossel Dittu Team." loading="lazy" />
+                <div class="body">
+                  <h3>Carrosséis com Claude</h3>
+                  <p>As 4 skills pedem o tema, montam o storyboard e exportam os slides dentro do Claude Code, do Codex ou do Cursor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, dark glow." loading="lazy" />
+                  <img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, editorial claro." loading="lazy" />
+                  <img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, colagem pop." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>4 presets e 10 composições</h3>
+                  <p>Dark Glow, Editorial Claro e Colagem Editorial Pop, mais editorial-serif, condensado-impacto e fundo-chapado-recorte. A colagem pop traz 10 composições.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/vertice-mosaic.webp" width="1600" height="1000" alt="Carrossel Estúdio Vértice com o painel do brand-kit." loading="lazy" />
+                <div class="body">
+                  <h3>Brand kit e QA visual automático</h3>
+                  <p>Paleta, tipografia mista e direção fotográfica mudam o resultado inteiro. O último quadro do Estúdio Vértice é o brand-kit dessa peça.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team revisada para publicação." loading="lazy" />
+                <div class="body">
+                  <h3>QA visual automático</h3>
+                  <p>A skill qa-visual revisa o slide antes de exportar o PNG 1080x1350.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+          <div class="mod">
+            <aside class="mod-side">
+              <span class="num-badge">02</span>
+              <h3>Estrutura e fluxo</h3>
+              <p class="mod-kicker">VITALÍCIO</p>
+            </aside>
+            <div class="mod-grid">
+              <article class="wcard">
+                <div class="trio">
+                  <img src="assets/estetica-cover.webp" width="900" height="1125" alt="Capa Pele Viva, cena gerada." loading="lazy" />
+                  <img src="assets/manicures-cover.webp" width="900" height="1125" alt="Capa Atelier Bella Unhas." loading="lazy" />
+                  <img src="assets/fisio-cover.webp" width="900" height="1125" alt="Capa Instituto Kineo Fisio." loading="lazy" />
+                </div>
+                <div class="body">
+                  <h3>Modo duplo de fotos</h3>
+                  <p>Gere a cena com Gemini, fal.ai ou OpenAI no <code>.env</code>, ou solte suas fotos em <code>fotos-usuario/</code>. O modo <code>fotos-proprias</code> recorta a profundidade e trata a cor.</p>
+                </div>
+              </article>
+              <article class="wcard">
+                <img class="shot-top" src="assets/cabelo-cover.webp" width="900" height="1125" alt="Capa Maison Hair Studio em 1080x1350." loading="lazy" />
+                <div class="body">
+                  <h3>Motor offline 1080x1350 e fontes OFL</h3>
+                  <p>Playwright monta o slide na máquina, com Anton, Instrument Serif, Fraunces, Outfit, Inter, Great Vibes e Caveat embutidas. Instalador em 1 clique no Mac (<code>.command</code>) e no Windows (<code>.bat</code>).</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band light" id="esquece" aria-labelledby="esquece-title">
+        <div class="wrap">
+          <p class="forget-kicker"><i></i> ESQUECE TUDO ISSO</p>
+          <h2 id="esquece-title" class="display">Você não precisa mais pagar caro por <span style="color:#e8421a">designer ou agência.</span></h2>
+          <ul class="struck" aria-label="Ferramentas que o fluxo substitui">
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#001E36"/>
+                <rect x="1.4" y="1.4" width="73.2" height="73.2" rx="14.6" fill="none" stroke="#31A8FF" stroke-width="1.4"/>
+                <text x="38" y="48" text-anchor="middle" fill="#31A8FF" font-family="Plus Jakarta Sans, Inter Tight, sans-serif" font-size="30" font-weight="800">Ps</text>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Photoshop
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#1E1E1E"/>
+                <g transform="translate(22 13) scale(0.84)">
+                  <path fill="#1ABCFE" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/>
+                  <path fill="#0ACF83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0z"/>
+                  <path fill="#FF7262" d="M19 0v19h9.5a9.5 9.5 0 1 0 0-19H19z"/>
+                  <path fill="#F24E1E" d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/>
+                  <path fill="#A259FF" d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/>
+                </g>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Figma
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <defs>
+                  <linearGradient id="canva-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#00C4CC"/>
+                    <stop offset="50%" stop-color="#3F7CEB"/>
+                    <stop offset="100%" stop-color="#7D2AE8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="76" height="76" rx="16" fill="url(#canva-grad)"/>
+                <text x="38" y="46" text-anchor="middle" fill="#fff" font-family="Pacifico Local, cursive" font-size="20">Canva</text>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Canva
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#F4F1EC"/>
+                <rect x="1" y="1" width="74" height="74" rx="15" fill="none" stroke="#E4DDD4"/>
+                <g fill="none" stroke="#2A2624" stroke-width="2.2">
+                  <rect x="22" y="22" width="14" height="14" rx="2"/>
+                  <rect x="40" y="22" width="14" height="14" rx="2"/>
+                  <rect x="22" y="40" width="14" height="14" rx="2"/>
+                  <rect x="40" y="40" width="14" height="14" rx="2"/>
+                </g>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Templates
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <defs>
+                  <linearGradient id="design-grad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#31A8FF"/>
+                    <stop offset="100%" stop-color="#7D2AE8"/>
+                  </linearGradient>
+                </defs>
+                <rect width="76" height="76" rx="16" fill="url(#design-grad)"/>
+                <path fill="#fff" d="M24 50l6.2-1.4 16-16a2.2 2.2 0 0 0 0-3.1l-3.7-3.7a2.2 2.2 0 0 0-3.1 0l-16 16L24 50zm18.2-22.2l3.2 3.2"/>
+                <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M46 24.5l5.2 5.2"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Designer
+            </li>
+            <li>
+              <svg class="ico" viewBox="0 0 76 76" aria-hidden="true">
+                <rect width="76" height="76" rx="16" fill="#111111"/>
+                <path fill="#fff" d="M26 34h24a2 2 0 0 1 2 2v14a4 4 0 0 1-4 4H28a4 4 0 0 1-4-4V36a2 2 0 0 1 2-2z"/>
+                <path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M32 34v-3a6 6 0 0 1 12 0v3"/>
+                <rect x="35" y="40" width="6" height="5" rx="1" fill="#111"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                <line x1="14" y1="62" x2="62" y2="14" stroke="#E11D2E" stroke-width="3.4" stroke-linecap="round"/>
+              </svg>
+              Agência
+            </li>
+          </ul>
+          <h2 class="display" style="margin-top:28px">Agora tudo é feito com <span style="color:#e8421a">poucos comandos.</span></h2>
+          <p class="muted">* no Claude</p>
+          <div class="black-banner">
+            <div>
+              <h2>Conheça as <span class="orange">ferramentas</span> que vão fazer o trabalho pesado por você.</h2>
+              <div class="mini-pills">
+                <span>4 skills prontas</span>
+                <span>10+ nichos reais</span>
+                <span>Motor 1080x1350</span>
+              </div>
+              <a class="btn btn-coral" id="hero-cta" href="#oferta" style="margin-top:16px">Ver a condição de lançamento</a>
+            </div>
+            <div>
+              <div class="banner-art" aria-hidden="true">
+                <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/mila-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+                <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" loading="lazy" />
+              </div>
+              <a class="round-btn" href="#oferta" aria-label="Ir para a oferta">↓</a>
+            </div>
           </div>
         </div>
       </section>
@@ -1765,7 +1707,7 @@
         function point(node, href, label, external) {
           if (!node) return
           node.href = href
-          node.textContent = label
+          if (!node.hasAttribute("data-keep-label")) node.textContent = label
           if (external) {
             node.target = "_blank"
             node.rel = "noopener noreferrer"
@@ -1911,19 +1853,17 @@
 
       const dock = document.getElementById("dock")
       const oferta = document.getElementById("oferta")
-      const hero = document.querySelector(".hero")
-      const halo = document.getElementById("halo")
+      const hero = document.querySelector(".bd-hero")
       if (dock && oferta && hero && "IntersectionObserver" in window) {
         const seen = new Map()
         const watcher = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting))
-            const hide = seen.get(halo) || seen.get(hero) || seen.get(oferta)
+            const hide = seen.get(hero) || seen.get(oferta)
             dock.classList.toggle("is-hidden", Boolean(hide))
           },
           { threshold: 0.2 }
         )
-        if (halo) watcher.observe(halo)
         watcher.observe(hero)
         watcher.observe(oferta)
       }
@@ -1946,12 +1886,6 @@
       syncRail()
 
       renderOffer()
-    </script>
-    <script type="module">
-      const root = document.getElementById("halo")
-      import("./halo-ring.js")
-        .then((mod) => mod.startHalo(root))
-        .catch(() => root && root.setAttribute("data-fallback", "1"))
     </script>
   </body>
 </html>
