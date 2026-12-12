@@ -31,7 +31,7 @@
     />
     <meta name="author" content="Douglas Dev" />
     <meta name="robots" content="index,follow" />
-    <meta name="theme-color" content="#FFF8EF" />
+    <meta name="theme-color" content="#0F0D0C" />
     <link rel="canonical" href="https://douglasfuturin.github.io/devlinks/douglasdev/ultra-studio/" />
     <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -816,10 +816,179 @@
           transition: none !important;
         }
       }
+
+      /* Identidade preta e laranja, no ritmo da página de oferta. */
+      body {
+        background-color: #0f0d0c;
+        color: #f7f2eb;
+        color-scheme: dark;
+        background-image:
+          radial-gradient(ellipse 90% 42% at 50% 0%, rgba(232, 66, 26, 0.28), transparent 58%),
+          linear-gradient(to right, rgba(255, 106, 61, 0.045) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(255, 106, 61, 0.045) 1px, transparent 1px);
+      }
+      .nav {
+        background: rgba(15, 13, 12, 0.94);
+        color: #f7f2eb;
+        border-bottom: 1px solid rgba(232, 66, 26, 0.35);
+      }
+      h1, h2, h3, .lede, .section-lede, .job p, .faq-body, .card li, .checks li, .use-line, .modes p, .kit p {
+        color: #f7f2eb;
+      }
+      .muted, .shot-meta span, .trust, .swipe-hint, .panel-note { color: #c9bfb6; }
+      .eyebrow, .band-dark .eyebrow, .job-index, .idx, .style-rail span, .offer-kicker, .steps .num {
+        color: #ff6a3d;
+      }
+      .badge, .pill, .style-tag {
+        background: rgba(232, 66, 26, 0.16);
+        color: #ffb199;
+      }
+      .card, .job, .kit article, .modes article, .offer-card {
+        background: #171210;
+        color: #f7f2eb;
+        border: 1px solid rgba(232, 66, 26, 0.42);
+        box-shadow: 0 0 0 1px rgba(232, 66, 26, 0.08), 0 22px 50px rgba(0, 0, 0, 0.38);
+      }
+      .btn-coral, .btn-light { background: #e8421a; color: #fff; }
+      .btn-coral:hover, .btn-light:hover { background: #ff6a3d; }
+      .btn-ghost { color: #f7f2eb; border-color: rgba(255, 106, 61, 0.55); }
+      .btn-ghost:hover { background: rgba(232, 66, 26, 0.12); }
+      .band-peach { background: #141110; }
+      .band-dark { background: #0c0a09; }
+      .tab { color: #f7f2eb; border-color: rgba(255, 106, 61, 0.45); }
+      .tab[aria-selected="true"] { background: #e8421a; color: #fff; border-color: #e8421a; }
+      .chips a { background: #1b1816; color: #f7f2eb; border-color: rgba(232, 66, 26, 0.35); }
+      .chips a:hover { background: rgba(232, 66, 26, 0.2); }
+      .faq { border-top-color: rgba(255, 106, 61, 0.28); }
+      .faq-item { border-bottom-color: rgba(255, 106, 61, 0.28); }
+      .faq-item summary { color: #f7f2eb; }
+      .faq-item summary::after { border-color: #ff6a3d; }
+      .steps li { background: #141110; border-color: rgba(232, 66, 26, 0.35); }
+      .seal { background: #e8421a; color: #fff; }
+      .site-footer { background: #090807; }
+      .check, .tick { background: #e8421a; }
+      .dot { background: #ff6a3d; }
+      .zoom-hint, .cover-btn span { background: #e8421a; color: #fff; }
+      .kit-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+      .kit-shots img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
+      .kit-shots figcaption {
+        margin-top: 6px;
+        font-family: var(--display);
+        font-size: 0.68rem;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #ff6a3d;
+      }
+
+      .hrh-root{position:relative;width:100%;height:100svh;min-height:620px;overflow:hidden;background:#0f0d0c;color:#f7f2eb;container-type:size;isolation:isolate;--hrh-g:clamp(14px,2.2cqw,28px);--color-background:#0f0d0c;--color-foreground:#f7f2eb}
+      .hrh-root *{box-sizing:border-box}
+      .hrh-scene{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:pan-y;cursor:default}
+      .hrh-scene[data-live]{cursor:grab}.hrh-scene[data-drag]{cursor:grabbing}
+      .hrh-sky{position:absolute;inset:-2%;opacity:0;background:
+        radial-gradient(ellipse 68% 52% at 50% 40%, rgba(255,106,61,.62), transparent 58%),
+        radial-gradient(ellipse 36% 28% at 62% 18%, rgba(255,201,74,.42), transparent 62%),
+        radial-gradient(ellipse 120% 90% at 50% 115%, #3a160e 0%, #0f0d0c 64%)}
+      .hrh-cover{position:absolute;inset:0;background:#0f0d0c}
+      .hrh-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+      .hrh-ui{position:absolute;inset:0;z-index:2;pointer-events:none}
+      .hrh-ui a,.hrh-ui button{pointer-events:auto}
+      .hrh-mark{position:absolute;left:var(--hrh-g);top:0;margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.04em;line-height:1;white-space:nowrap;transform-origin:0 0}
+      .hrh-mark span{display:inline-block;overflow:hidden;vertical-align:top;padding:.04em 0 .12em}
+      .hrh-mark span i{display:inline-block;font-style:normal;will-change:transform}
+      .hrh-count{position:absolute;right:var(--hrh-g);bottom:var(--hrh-g);text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1}
+      .hrh-count small{display:block;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.62;margin-bottom:8px;color:#ffb199}
+      .hrh-digits{display:inline-flex;align-items:flex-end;font-size:clamp(40px,6.2cqw,92px);letter-spacing:-.04em}
+      .hrh-col{display:inline-block;height:1em;overflow:hidden;position:relative}
+      .hrh-col b{display:block;font-weight:500;will-change:transform}
+      .hrh-col b i{display:block;height:1em;font-style:normal}
+      .hrh-pct{font-size:11px;margin-left:4px;opacity:.7;align-self:flex-end;padding-bottom:.2em;color:#ff6a3d}
+      .hrh-nav{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:flex-end;gap:clamp(10px,2cqw,22px);padding:0 var(--hrh-g);height:var(--hrh-nav);font-size:12px;font-family:var(--sans)}
+      .hrh-nav a,.hrh-nav button{color:inherit;text-decoration:none;opacity:.72;background:none;border:0;font:inherit;padding:6px 0;cursor:pointer}
+      .hrh-nav [data-done]{transition:opacity .2s}
+      .hrh-nav a:hover,.hrh-nav button:hover{opacity:1;color:#ff6a3d}
+      .hrh-nav a:focus-visible,.hrh-nav button:focus-visible{outline:2px solid #ff6a3d;outline-offset:3px;border-radius:2px;opacity:1}
+      .hrh-links{display:flex;gap:clamp(10px,2cqw,22px);margin-right:auto;margin-left:calc(var(--hrh-markw,120px) + 18px)}
+      .hrh-bar{position:absolute;left:0;right:0;bottom:0;height:var(--hrh-bar);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--hrh-g)}
+      .hrh-head{margin:0;font-family:var(--display);font-weight:600;font-size:clamp(16px,1.85cqw,26px);line-height:1.18;letter-spacing:-.03em;min-width:0}
+      .hrh-line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
+      .hrh-line>span{display:block;will-change:transform}
+      .hrh-u{background-image:linear-gradient(#ff6a3d,#ff6a3d);background-repeat:no-repeat;background-position:0 100%;background-size:0 1px;padding-bottom:1px}
+      .hrh-u sup{font-size:.55em;margin-left:.1em;opacity:0;font-family:ui-monospace,Menlo,Consolas,monospace;color:#ff6a3d}
+      .hrh-stats{display:flex;gap:clamp(16px,3cqw,44px);flex:none}
+      .hrh-stat{text-align:right}
+      .hrh-stat b{display:block;font-weight:600;font-family:var(--display);font-size:clamp(18px,2.1cqw,30px);letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1;color:#ff6a3d}
+      .hrh-stat small{display:block;margin-top:6px;font-size:9px;letter-spacing:.16em;text-transform:uppercase;opacity:.7}
+      .hrh-hint{position:absolute;left:50%;bottom:calc(var(--hrh-bar, 120px) + 10px);transform:translateX(-50%);margin:0;font-size:12px;letter-spacing:.04em;color:#ffd4c2;opacity:0;white-space:nowrap;pointer-events:none}
+      .hrh-fallback{display:none;position:absolute;inset:18% 8% auto;z-index:1;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+      .hrh-root[data-fallback] .hrh-fallback{display:grid}
+      .hrh-fallback img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
+      @container (max-width:720px){.hrh-line{white-space:normal}.hrh-bar{flex-direction:column;align-items:flex-start;justify-content:center;gap:12px}.hrh-stats{width:100%;justify-content:space-between}.hrh-stat{text-align:left}.hrh-links{display:none}.hrh-hint{white-space:normal;text-align:center;width:min(280px,80%);left:50%}}
+      @container (max-width:420px){.hrh-head{font-size:15px}}
     </style>
   </head>
   <body>
     <a class="skip" href="#conteudo">Ir para o conteúdo</a>
+    <section class="hrh-root" id="halo" aria-label="Ultra Studio">
+      <div class="hrh-scene">
+        <div class="hrh-sky"></div>
+        <div class="hrh-cover"></div>
+        <canvas class="hrh-canvas"></canvas>
+        <div class="hrh-fallback" aria-hidden="true">
+          <img src="assets/dittu-cover.webp" alt="" width="900" height="1125" />
+          <img src="assets/vertice-cover.webp" alt="" width="900" height="1125" />
+          <img src="assets/mila-cover.webp" alt="" width="900" height="1125" />
+          <img src="assets/medicos-cover.webp" alt="" width="900" height="1125" />
+        </div>
+      </div>
+      <div class="hrh-ui">
+        <p class="hrh-mark" aria-label="Ultra Studio.">
+          <span aria-hidden="true"><i data-l="">U</i></span>
+          <span aria-hidden="true"><i data-l="">l</i></span>
+          <span aria-hidden="true"><i data-l="">t</i></span>
+          <span aria-hidden="true"><i data-l="">r</i></span>
+          <span aria-hidden="true"><i data-l="">a</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">&#160;</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">S</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">t</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">u</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">d</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">i</i></span>
+          <span aria-hidden="true" data-xw="" style="max-width:0"><i data-x="" style="transform:translateY(110%)">o</i></span>
+          <span aria-hidden="true"><i data-l="">.</i></span>
+        </p>
+        <div class="hrh-count" aria-hidden="true" style="opacity:0">
+          <small>Montando vitrine</small>
+          <span class="hrh-digits">
+            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
+            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
+            <span class="hrh-col"><b data-c=""><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span>
+            <span class="hrh-pct">%</span>
+          </span>
+        </div>
+        <nav class="hrh-nav" aria-label="Ultra Studio">
+          <div class="hrh-links">
+            <a href="#vitrine" data-n="" style="visibility:hidden">Vitrine</a>
+            <a href="#nichos" data-n="" style="visibility:hidden">Profissões</a>
+            <a href="#kit" data-n="" style="visibility:hidden">O que vem</a>
+            <a href="#oferta" data-n="" style="visibility:hidden">Garantir kit</a>
+          </div>
+          <button type="button" data-n="" data-replay="" style="visibility:hidden">Replay ↺</button>
+        </nav>
+        <p class="hrh-hint">Arraste para girar o anel. Role para ver os carrosséis.</p>
+        <div class="hrh-bar">
+          <p class="hrh-head">
+            <span class="hrh-line"><span data-line="" style="transform:translateY(105%)">Carrosséis com cara de <span class="hrh-u" data-u="">agência<sup>↗</sup></span> para <span class="hrh-u" data-u="">qualquer nicho<sup>↗</sup></span></span></span>
+            <span class="hrh-line"><span data-line="" style="transform:translateY(105%)">gerados em minutos no <span class="hrh-u" data-u="">Claude<sup>↗</sup></span>, prontos para <span class="hrh-u" data-u="">vender<sup>↗</sup></span>.</span></span>
+          </p>
+          <div class="hrh-stats">
+            <div class="hrh-stat" data-s="" style="opacity:0"><b>0+</b><small>Nichos reais</small></div>
+            <div class="hrh-stat" data-s="" style="opacity:0"><b>0</b><small>Skills no kit</small></div>
+            <div class="hrh-stat" data-s="" style="opacity:0"><b>0%</b><small>Editável</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
     <header class="nav" id="topo">
       <a class="brand" href="#topo">
         <span class="brand-mark" aria-hidden="true"></span>
@@ -1126,7 +1295,7 @@
             <article>
               <p class="idx">01 /</p>
               <h3>4 skills profissionais</h3>
-              <p><code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code> e <code>qa-visual</code>. Prontas para Claude Code e Codex.</p>
+              <p><code>brand-kit</code>, <code>art-director</code>, <code>carrossel-estatico-realista</code> e <code>qa-visual</code>. Prontas para Claude Code, Codex e Cursor.</p>
             </article>
             <article>
               <p class="idx">02 /</p>
@@ -1137,6 +1306,11 @@
               <p class="idx">03 /</p>
               <h3>4 presets e 10 composições</h3>
               <p><code>editorial-serif</code>, <code>condensado-impacto</code>, <code>fundo-chapado-recorte</code> e <code>colagem-editorial-pop</code>. A Colagem Editorial Pop traz 10 composições.</p>
+              <div class="kit-shots">
+                <figure><img src="assets/dittu-cover.webp" width="900" height="1125" alt="Capa Dittu Team, preset dark glow." loading="lazy" /><figcaption>Dark Glow</figcaption></figure>
+                <figure><img src="assets/vertice-cover.webp" width="900" height="1125" alt="Capa Estúdio Vértice, preset editorial claro." loading="lazy" /><figcaption>Editorial Claro</figcaption></figure>
+                <figure><img src="assets/mila-cover.webp" width="900" height="1125" alt="Capa Studio Mila, preset colagem editorial pop." loading="lazy" /><figcaption>Colagem Editorial Pop</figcaption></figure>
+              </div>
             </article>
             <article>
               <p class="idx">04 /</p>
@@ -1542,21 +1716,29 @@
       const dock = document.getElementById("dock")
       const oferta = document.getElementById("oferta")
       const hero = document.querySelector(".hero")
+      const halo = document.getElementById("halo")
       if (dock && oferta && hero && "IntersectionObserver" in window) {
         const seen = new Map()
         const watcher = new IntersectionObserver(
           (entries) => {
             entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting))
-            const hide = seen.get(hero) || seen.get(oferta)
+            const hide = seen.get(halo) || seen.get(hero) || seen.get(oferta)
             dock.classList.toggle("is-hidden", Boolean(hide))
           },
           { threshold: 0.2 }
         )
+        if (halo) watcher.observe(halo)
         watcher.observe(hero)
         watcher.observe(oferta)
       }
 
       renderOffer()
+    </script>
+    <script type="module">
+      const root = document.getElementById("halo")
+      import("./halo-ring.js")
+        .then((mod) => mod.startHalo(root))
+        .catch(() => root && root.setAttribute("data-fallback", "1"))
     </script>
   </body>
 </html>
