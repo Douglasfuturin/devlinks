@@ -2151,7 +2151,7 @@
   }
 
   function applyShell(mode) {
-    const next = mode === "light" ? "light" : "dark"
+    const next = mode === "dark" ? "dark" : "light"
     document.documentElement.dataset.shell = next
     try { localStorage.setItem("ultra.maquina.shell", next) } catch (error) {}
     const button = document.getElementById("shell-toggle")
@@ -2159,11 +2159,18 @@
       button.textContent = next === "dark" ? "Claro" : "Escuro"
       button.setAttribute("aria-pressed", next === "light" ? "true" : "false")
     }
+    const theme = document.querySelector('meta[name="theme-color"]')
+    if (theme) theme.setAttribute("content", next === "dark" ? "#0C0908" : "#FFFFFF")
   }
 
   function boot() {
-    let shell = "dark"
-    try { shell = localStorage.getItem("ultra.maquina.shell") || "dark" } catch (error) {}
+    let shell = "light"
+    try {
+      const stored = localStorage.getItem("ultra.maquina.shell")
+      const chosen = localStorage.getItem("ultra.maquina.shell.white")
+      if (chosen === "1" && (stored === "light" || stored === "dark")) shell = stored
+      else localStorage.setItem("ultra.maquina.shell.white", "1")
+    } catch (error) {}
     applyShell(shell)
     load()
     if (!state.keys.model) state.keys.model = "claude-sonnet-4-20250514"
