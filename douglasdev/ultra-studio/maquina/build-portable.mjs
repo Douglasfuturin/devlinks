@@ -7,7 +7,7 @@ const htmlPath = path.join(root, "index.html")
 const outDir = path.join(root, "pacote")
 const outFile = path.join(outDir, "maquina-carrosseis-ultra-studio.html")
 
-const scripts = ["js/zip.js", "js/templates.js", "js/engine.js", "js/render.js", "js/app.js"]
+const scripts = ["js/zip.js", "js/templates.js", "js/engine.js", "js/motion.js", "js/render.js", "js/app.js"]
 let html = fs.readFileSync(htmlPath, "utf8")
 const css = fs.readFileSync(path.join(root, "css/app.css"), "utf8")
 const js = scripts

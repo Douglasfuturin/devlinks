@@ -594,6 +594,9 @@
 
   function drawRich(env, text, highlight, box, style, color, accent, regionId) {
     const ctx = env.ctx
+    ctx.letterSpacing = "0px"
+    ctx.textAlign = "left"
+    ctx.textBaseline = "top"
     const tokens = markedWords(text, style.upper)
     const needle = String(highlight || "").replace(/\*/g, "").trim()
     const needleCmp = (style.upper ? needle.toUpperCase() : needle).toLowerCase()
@@ -688,7 +691,7 @@
         ctx.font = fontOf(style, size, on)
         ctx.fillStyle = on ? accent : color
         ctx.fillText(token.word, x, y)
-        x += widths[index] + space
+        x += widths[index] + space + (on ? 8 * s : 0)
         wordIndex += 1
       })
       y += lineHeight
@@ -1594,6 +1597,833 @@
     },
   }
 
+  function slideIndexOf(env) {
+    if (env.opts && env.opts.slideIndex != null) return env.opts.slideIndex
+    return Math.max(0, (env.project.slides || []).indexOf(env.slide))
+  }
+
+  function paintStage(env, box, style) {
+    if (style && M.paintMotionStyle) M.paintMotionStyle(env, style, box)
+    else paintPhoto(env, { x: box.x, y: box.y, w: box.w, h: box.h, radius: 18 * env.s })
+  }
+
+  function drawCremeAzul(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const handle = (project.brand && project.brand.handle) || "@seuhandle"
+    const accent = "#1E88E5"
+    ctx.fillStyle = "#F3EFE6"
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = "#141414"
+    ctx.font = "700 " + 18 * s + "px " + M.fontStack("Plus Jakarta Sans")
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.fillText(handle, w / 2, 48 * s)
+    if (slide.role === "cover") {
+      ctx.save()
+      ctx.translate(w - 92 * s, 92 * s)
+      ctx.rotate(-0.18)
+      roundRect(ctx, -28 * s, -28 * s, 56 * s, 56 * s, 16 * s)
+      ctx.fillStyle = accent
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.font = "800 " + 22 * s + "px " + M.fontStack("Inter")
+      ctx.fillText("✦", 0, 2 * s)
+      ctx.restore()
+      drawMovedText(env, "headline", { x: 64 * s, y: h * 0.22, w: w - 128 * s, h: h * 0.28 }, slide.headlineStyle, "#141414", accent)
+      ctx.fillStyle = accent
+      ctx.font = "italic 600 " + 22 * s + "px " + M.fontStack("Playfair Display")
+      ctx.textAlign = "center"
+      ctx.fillText(slide.body || "[ prompt pronto no final ]", w / 2, h * 0.54)
+      for (let i = 0; i < 4; i++) {
+        ctx.save()
+        ctx.translate(w * 0.28 + i * 130 * s, h * 0.74)
+        ctx.rotate((-0.16 + i * 0.1))
+        roundRect(ctx, -52 * s, -70 * s, 104 * s, 140 * s, 16 * s)
+        ctx.fillStyle = i % 2 ? "#1E88E5" : "#151619"
+        ctx.fill()
+        ctx.restore()
+      }
+      ctx.fillStyle = accent
+      ctx.font = "italic 700 " + 22 * s + "px " + M.fontStack("Playfair Display")
+      ctx.textAlign = "right"
+      ctx.fillText((slide.source || "salva") + " →", w - 48 * s, h - 48 * s)
+      return
+    }
+    if (slide.role === "cta") {
+      drawMovedText(env, "headline", { x: 64 * s, y: 120 * s, w: w - 128 * s, h: 160 * s }, slide.headlineStyle, "#141414", accent)
+      roundRect(ctx, 72 * s, 340 * s, w - 144 * s, 420 * s, 28 * s)
+      ctx.fillStyle = "#151619"
+      ctx.shadowColor = "rgba(30,136,229,.45)"
+      ctx.shadowBlur = 28 * s
+      ctx.fill()
+      ctx.shadowBlur = 0
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 2 * s
+      ctx.stroke()
+      const items = (slide.items && slide.items.length ? slide.items : [{ label: slide.metric || "81.000", text: "alcance" }]).slice(0, 3)
+      items.forEach((item, i) => {
+        const x = 110 * s + i * 280 * s
+        ctx.fillStyle = accent
+        ctx.font = "800 " + 36 * s + "px " + M.fontStack("Inter")
+        ctx.textAlign = "left"
+        ctx.fillText(item.label || "", x, 460 * s)
+        ctx.fillStyle = "rgba(255,255,255,.72)"
+        ctx.font = "600 " + 18 * s + "px " + M.fontStack("Inter")
+        ctx.fillText(item.text || "", x, 500 * s)
+      })
+      const pill = slide.body || "COMENTE CARROSSEL"
+      ctx.font = "800 " + 18 * s + "px " + M.fontStack("Inter")
+      const tw = ctx.measureText(pill).width
+      roundRect(ctx, (w - tw) / 2 - 22 * s, h - 160 * s, tw + 44 * s, 48 * s, 24 * s)
+      ctx.fillStyle = accent
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText(pill, w / 2, h - 136 * s)
+      return
+    }
+    const pill = String(index + 1).padStart(2, "0") + " / 08  ·  Passo"
+    ctx.font = "800 " + 14 * s + "px " + M.fontStack("Inter")
+    const pw = ctx.measureText(pill).width + 28 * s
+    roundRect(ctx, 48 * s, 84 * s, pw, 34 * s, 17 * s)
+    ctx.fillStyle = "#E7F1FB"
+    ctx.fill()
+    ctx.fillStyle = accent
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText(pill, 62 * s, 101 * s)
+    const headStyle = Object.assign({}, slide.headlineStyle, { align: "left", font: "Playfair Display" })
+    const head = drawMovedText(env, "headline", { x: 48 * s, y: 140 * s, w: w - 96 * s, h: 150 * s }, headStyle, "#141414", accent)
+    const frameY = head.y + head.h + 18 * s
+    roundRect(ctx, 48 * s, frameY, w - 96 * s, 520 * s, 18 * s)
+    ctx.fillStyle = "#151619"
+    ctx.shadowColor = "rgba(20,20,20,.18)"
+    ctx.shadowBlur = 24 * s
+    ctx.fill()
+    ctx.shadowBlur = 0
+    const variant = index % 3
+    if (variant === 1) {
+      ctx.fillStyle = "#1E88E5"
+      ctx.fillRect(72 * s, frameY + 28 * s, 8 * s, 460 * s)
+      ctx.fillStyle = "rgba(255,255,255,.8)"
+      ctx.font = "600 " + 18 * s + "px " + M.fontStack("Inter")
+      ;["Contexto", "Pedido", "Formato"].forEach((label, i) => ctx.fillText(label, 100 * s, frameY + 70 * s + i * 48 * s))
+    } else if (variant === 2) {
+      for (let i = 0; i < 9; i++) {
+        const gx = 80 * s + (i % 3) * 300 * s
+        const gy = frameY + 36 * s + Math.floor(i / 3) * 150 * s
+        roundRect(ctx, gx, gy, 270 * s, 130 * s, 14 * s)
+        ctx.strokeStyle = accent
+        ctx.lineWidth = 1.5 * s
+        ctx.stroke()
+      }
+    } else {
+      roundRect(ctx, 76 * s, frameY + 36 * s, w - 152 * s, 440 * s, 16 * s)
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 2 * s
+      ctx.stroke()
+      ctx.fillStyle = "#F3EFE6"
+      ctx.font = "500 " + 22 * s + "px " + M.fontStack("Plus Jakarta Sans")
+      ctx.textAlign = "left"
+      ctx.fillText(slide.body || "Cole o prompt aqui.", 104 * s, frameY + 80 * s, w - 220 * s)
+    }
+    drawMovedText(env, "body", { x: 48 * s, y: frameY + 540 * s, w: w - 96 * s, h: 70 * s }, slide.bodyStyle, "#141414", accent)
+    ctx.fillStyle = "#141414"
+    ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.fillText(handle, 48 * s, h - 42 * s)
+    ctx.fillStyle = accent
+    ctx.font = "italic 700 " + 18 * s + "px " + M.fontStack("Playfair Display")
+    ctx.textAlign = "right"
+    ctx.fillText(slide.source || "automate com IA", w - 48 * s, h - 42 * s)
+  }
+
+  function drawPromptLab(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const handle = (project.brand && project.brand.handle) || "@seuhandle"
+    const accent = "#E8541A"
+    if (slide.role === "cta") {
+      const g = ctx.createLinearGradient(0, 0, w, h)
+      g.addColorStop(0, "#FF6A1A")
+      g.addColorStop(1, "#C8320A")
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, w, h)
+      drawAuthor(env, 56 * s, 78 * s, "#FFFFFF")
+      const headStyle = Object.assign({}, slide.headlineStyle, { align: "left", font: "Anton", upper: true })
+      drawMovedText(env, "headline", { x: 56 * s, y: 180 * s, w: w - 112 * s, h: 220 * s }, headStyle, "#FFFFFF", "#FFD2C2")
+      roundRect(ctx, 48 * s, h * 0.52, 220 * s, 280 * s, 22 * s)
+      ctx.fillStyle = "#0A0A0A"
+      ctx.fill()
+      roundRect(ctx, w - 268 * s, h * 0.52, 220 * s, 280 * s, 22 * s)
+      ctx.fill()
+      paintPhoto(env, { x: 300 * s, y: h * 0.5, w: w - 600 * s, h: 320 * s, radius: 22 * s })
+      return
+    }
+    ctx.fillStyle = "#F6F6F7"
+    ctx.fillRect(0, 0, w, h)
+    const sheen = ctx.createLinearGradient(0, 0, w, h)
+    sheen.addColorStop(0, "rgba(255,255,255,.0)")
+    sheen.addColorStop(0.45, "rgba(255,255,255,.7)")
+    sheen.addColorStop(1, "rgba(255,255,255,0)")
+    ctx.fillStyle = sheen
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = "#0B0B0C"
+    ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText(handle, 48 * s, 46 * s)
+    ctx.textAlign = "center"
+    ctx.fillRect(w / 2 - 10 * s, 36 * s, 20 * s, 20 * s)
+    ctx.textAlign = "right"
+    ctx.fillText(index + 1 + "/8", w - 48 * s, 46 * s)
+    if (slide.role === "cover") {
+      const word = String(slide.headline || "CLAUDE").replace(/\*/g, "").toUpperCase()
+      const grad = ctx.createLinearGradient(48 * s, 0, w - 48 * s, 0)
+      grad.addColorStop(0, "#1A1A1C")
+      grad.addColorStop(1, "#5A2414")
+      ctx.fillStyle = grad
+      ctx.font = "800 " + 120 * s + "px " + M.fontStack("Anton")
+      ctx.textAlign = "left"
+      ctx.textBaseline = "top"
+      ctx.fillText(word, 48 * s, 120 * s, w - 96 * s)
+      env.regions.push({ id: "headline", label: "Título", x: 48 * s, y: 120 * s, w: w - 96 * s, h: 130 * s })
+      ctx.fillStyle = "#0B0B0C"
+      ctx.font = "800 " + 28 * s + "px " + M.fontStack("Anton")
+      ctx.fillText(String(slide.body || "PROMPTS INSANOS PARA DESIGNERS").toUpperCase(), 48 * s, 270 * s, w - 96 * s)
+      ctx.fillStyle = "#6b6b70"
+      ctx.font = "500 " + 18 * s + "px " + M.fontStack("Inter")
+      ctx.fillText(slide.source || "Um prompt por slide. A peça fala primeiro.", 48 * s, 318 * s, w - 96 * s)
+      paintPhoto(env, { x: 48 * s, y: 380 * s, w: w - 96 * s, h: h - 460 * s, radius: 22 * s })
+      ctx.fillStyle = "#E8541A"
+      ctx.save()
+      ctx.translate(78 * s, 400 * s)
+      ctx.rotate(-0.2)
+      ctx.fillRect(0, 0, 86 * s, 18 * s)
+      ctx.restore()
+      return
+    }
+    ctx.strokeStyle = "rgba(11,11,12,.18)"
+    ctx.beginPath()
+    ctx.moveTo(160 * s, 46 * s)
+    ctx.lineTo(w - 110 * s, 46 * s)
+    ctx.stroke()
+    const pill = "PROMPT #" + index
+    ctx.font = "800 " + 14 * s + "px " + M.fontStack("Inter")
+    const pw = ctx.measureText(pill).width + 28 * s
+    roundRect(ctx, (w - pw) / 2, 78 * s, pw, 34 * s, 17 * s)
+    ctx.fillStyle = "#0B0B0C"
+    ctx.fill()
+    ctx.fillStyle = "#fff"
+    ctx.textAlign = "center"
+    ctx.fillText(pill, w / 2, 95 * s)
+    const frame = { x: 48 * s, y: 140 * s, w: w - 96 * s, h: 620 * s }
+    roundRect(ctx, frame.x, frame.y, frame.w, frame.h, 22 * s)
+    ctx.fillStyle = "#0A0A0A"
+    ctx.fill()
+    roundRect(ctx, 36 * s, 124 * s, 64 * s, 64 * s, 16 * s)
+    ctx.fillStyle = "#FFFFFF"
+    ctx.fill()
+    ctx.fillStyle = "#0B0B0C"
+    ctx.fillRect(54 * s, 142 * s, 28 * s, 28 * s)
+    const media = slide.media || {}
+    if (media.src || media.kind === "video") paintPhoto(env, frame)
+    else paintStage(env, frame, slide.animationStyle || "logo-timeline")
+    roundRect(ctx, 48 * s, 790 * s, w - 96 * s, 150 * s, 16 * s)
+    ctx.fillStyle = "#FFFFFF"
+    ctx.fill()
+    ctx.strokeStyle = "#18181B"
+    ctx.lineWidth = 1.5 * s
+    ctx.stroke()
+    drawMovedText(env, "body", { x: 72 * s, y: 812 * s, w: w - 144 * s, h: 110 * s }, slide.bodyStyle, "#18181B", accent)
+  }
+
+  function drawMotionLab(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const handle = (project.brand && project.brand.handle) || "@seuhandle"
+    const accent = "#E63950"
+    ctx.fillStyle = "#F7F7F9"
+    ctx.fillRect(0, 0, w, h)
+    const curve = ctx.createRadialGradient(w * 0.8, h * 0.1, 20, w * 0.8, h * 0.1, w * 0.7)
+    curve.addColorStop(0, "rgba(230,57,80,.10)")
+    curve.addColorStop(1, "rgba(247,247,249,0)")
+    ctx.fillStyle = curve
+    ctx.fillRect(0, 0, w, h)
+    if (slide.role === "cover") {
+      ctx.fillStyle = "#111114"
+      ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+      ctx.textAlign = "left"
+      ctx.textBaseline = "middle"
+      ctx.fillText(handle, 48 * s, 48 * s)
+      ctx.textAlign = "right"
+      ctx.fillText("1/8", w - 48 * s, 48 * s)
+      ctx.fillStyle = "#111114"
+      ctx.font = "800 " + 28 * s + "px " + M.fontStack("Inter")
+      ctx.textAlign = "left"
+      ctx.textBaseline = "top"
+      ctx.fillText(String(slide.body || "PARE DE FAZER POST").toUpperCase(), 48 * s, 120 * s)
+      const grad = ctx.createLinearGradient(48 * s, 0, w - 80 * s, 0)
+      grad.addColorStop(0, "#E63950")
+      grad.addColorStop(1, "#F04A14")
+      ctx.fillStyle = grad
+      ctx.font = "800 " + 128 * s + "px " + M.fontStack("Inter")
+      ctx.textBaseline = "top"
+      ctx.fillText(String(slide.headline || "PARADO").replace(/\*/g, "").toUpperCase(), 48 * s, 190 * s, w - 96 * s)
+      env.regions.push({ id: "headline", label: "Título", x: 48 * s, y: 190 * s, w: w - 96 * s, h: 140 * s })
+      ctx.fillStyle = "#E63950"
+      ctx.font = "700 " + 24 * s + "px " + M.fontStack("Inter")
+      ctx.fillText(slide.source || "O post parado some.", 48 * s, 360 * s, w - 96 * s)
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 3 * s
+      ctx.beginPath()
+      ctx.moveTo(48 * s, 396 * s)
+      ctx.quadraticCurveTo(180 * s, 412 * s, 280 * s, 392 * s)
+      ctx.stroke()
+      paintPhoto(env, { x: 48 * s, y: 460 * s, w: w - 96 * s, h: h - 540 * s, radius: 24 * s })
+      ctx.fillStyle = "#111114"
+      ctx.fillRect(72 * s, 484 * s, 70 * s, 16 * s)
+      return
+    }
+    if (slide.role === "cta") {
+      roundRect(ctx, 48 * s, 48 * s, 168 * s, 40 * s, 20 * s)
+      ctx.fillStyle = accent
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.font = "800 " + 14 * s + "px " + M.fontStack("Inter")
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText("ÚLTIMO DIA", 132 * s, 68 * s)
+      drawMovedText(env, "headline", { x: 48 * s, y: 120 * s, w: w - 96 * s, h: 140 * s }, Object.assign({}, slide.headlineStyle, { align: "left" }), "#111114", accent)
+      roundRect(ctx, 48 * s, 300 * s, w - 96 * s, 520 * s, 28 * s)
+      ctx.fillStyle = "#0D0D0F"
+      ctx.fill()
+      const items = (slide.items || []).slice(0, 3)
+      items.forEach((item, i) => {
+        roundRect(ctx, 76 * s + i * 310 * s, 340 * s, 286 * s, 180 * s, 18 * s)
+        ctx.fillStyle = "#1A1A1E"
+        ctx.fill()
+        ctx.fillStyle = accent
+        ctx.font = "800 " + 16 * s + "px " + M.fontStack("Inter")
+        ctx.textAlign = "left"
+        ctx.fillText(item.label || "", 96 * s + i * 310 * s, 372 * s)
+        ctx.fillStyle = "#fff"
+        ctx.font = "700 " + 22 * s + "px " + M.fontStack("Inter")
+        ctx.fillText(item.text || "", 96 * s + i * 310 * s, 420 * s, 240 * s)
+      })
+      ctx.fillStyle = "rgba(255,255,255,.45)"
+      ctx.font = "700 " + 22 * s + "px " + M.fontStack("Inter")
+      ctx.fillText(slide.source || "R$ 97", 80 * s, 600 * s)
+      ctx.fillStyle = "#fff"
+      ctx.font = "800 " + 48 * s + "px " + M.fontStack("Inter")
+      ctx.fillText(slide.metric || "R$ 47", 80 * s, 660 * s)
+      const cta = slide.body || "COMENTE PACK"
+      ctx.font = "800 " + 18 * s + "px " + M.fontStack("Inter")
+      const tw = ctx.measureText(cta).width
+      roundRect(ctx, (w - tw) / 2 - 28 * s, h - 120 * s, tw + 56 * s, 52 * s, 26 * s)
+      ctx.fillStyle = "#0D0D0F"
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText(cta, w / 2, h - 94 * s)
+      return
+    }
+    ctx.fillStyle = "#111114"
+    ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText(handle, 48 * s, 42 * s)
+    ctx.strokeStyle = "rgba(17,17,20,.16)"
+    ctx.beginPath()
+    ctx.moveTo(170 * s, 42 * s)
+    ctx.lineTo(w - 110 * s, 42 * s)
+    ctx.stroke()
+    ctx.textAlign = "right"
+    ctx.fillText(index + 1 + "/8", w - 48 * s, 42 * s)
+    const pill = "ANIMAÇÃO #" + index
+    ctx.font = "800 " + 13 * s + "px " + M.fontStack("Inter")
+    const pw = ctx.measureText(pill).width + 26 * s
+    roundRect(ctx, 48 * s, 72 * s, pw, 32 * s, 16 * s)
+    ctx.fillStyle = "#0D0D0F"
+    ctx.fill()
+    ctx.fillStyle = "#fff"
+    ctx.textAlign = "left"
+    ctx.fillText(pill, 61 * s, 88 * s)
+    roundRect(ctx, w - 108 * s, 68 * s, 52 * s, 52 * s, 14 * s)
+    ctx.fillStyle = "#0D0D0F"
+    ctx.fill()
+    ctx.strokeStyle = accent
+    ctx.lineWidth = 2 * s
+    ctx.beginPath()
+    ctx.arc(w - 82 * s, 94 * s, 10 * s, 0, Math.PI * 2)
+    ctx.stroke()
+    drawMovedText(env, "headline", { x: 48 * s, y: 140 * s, w: w - 96 * s, h: 70 * s }, Object.assign({}, slide.headlineStyle, { align: "left", size: 40 }), "#111114", accent)
+    drawMovedText(env, "body", { x: 48 * s, y: 214 * s, w: w - 96 * s, h: 64 * s }, slide.bodyStyle, "#3f3f46", accent)
+    ctx.fillStyle = "#8a8a92"
+    ctx.font = "600 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.fillText(slide.source || "Usa em: post", 48 * s, 292 * s)
+    roundRect(ctx, 40 * s, 330 * s, w - 80 * s, 820 * s, 28 * s)
+    ctx.fillStyle = "#0D0D0F"
+    ctx.fill()
+    const stage = { x: 64 * s, y: 354 * s, w: w - 128 * s, h: 560 * s }
+    paintStage(env, stage, slide.animationStyle || "kinetic-text")
+    roundRect(ctx, stage.x + stage.w - 168 * s, stage.y + 16 * s, 148 * s, 30 * s, 15 * s)
+    ctx.fillStyle = "rgba(13,13,15,.72)"
+    ctx.fill()
+    ctx.fillStyle = "#fff"
+    ctx.font = "800 " + 12 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "center"
+    ctx.fillText("• " + (slide.metric || "LOOP 4S"), stage.x + stage.w - 94 * s, stage.y + 31 * s)
+    ctx.fillStyle = "#F7F7F9"
+    ctx.font = "800 " + 12 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.fillText("PROMPT · COLE NO CLAUDE", 72 * s, 950 * s)
+    ctx.fillStyle = "rgba(255,255,255,.82)"
+    ctx.font = "500 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.fillText(slide.body || "Cole o prompt aqui.", 72 * s, 986 * s, w - 280 * s)
+    roundRect(ctx, w - 196 * s, 968 * s, 112 * s, 40 * s, 20 * s)
+    ctx.fillStyle = accent
+    ctx.fill()
+    ctx.fillStyle = "#fff"
+    ctx.font = "800 " + 14 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "center"
+    ctx.textBaseline = "middle"
+    ctx.fillText("COPIAR", w - 140 * s, 988 * s)
+    env.regions.push({ id: "copy-prompt", label: "Copiar prompt", x: w - 196 * s, y: 968 * s, w: 112 * s, h: 40 * s })
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath()
+      ctx.arc(w / 2 + (i - 3.5) * 22 * s, h - 42 * s, 5 * s, 0, Math.PI * 2)
+      ctx.fillStyle = i === index ? accent : "rgba(17,17,20,.2)"
+      ctx.fill()
+    }
+  }
+
+  LAYOUTS["creme-azul"] = drawCremeAzul
+  LAYOUTS["prompt-lab"] = drawPromptLab
+  LAYOUTS["motion-lab"] = drawMotionLab
+
+  function slideItemsOf(slide, fallback) {
+    return slide.items && slide.items.length ? slide.items : fallback
+  }
+
+  function drawLuxo(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const total = (project.slides || []).length || 7
+    const amber = "#FFB81C"
+    ctx.fillStyle = "#0B0B0B"
+    ctx.fillRect(0, 0, w, h)
+    roundRect(ctx, 20 * s, 20 * s, w - 40 * s, h - 40 * s, 26 * s)
+    ctx.fillStyle = "#151517"
+    ctx.fill()
+    ctx.strokeStyle = "rgba(255,255,255,.14)"
+    ctx.lineWidth = 1 * s
+    ctx.stroke()
+    const cloud = ctx.createRadialGradient(w * 0.2, h * 0.15, 10, w * 0.2, h * 0.15, w * 0.45)
+    cloud.addColorStop(0, "rgba(255,184,28,.16)")
+    cloud.addColorStop(1, "rgba(21,21,23,0)")
+    ctx.fillStyle = cloud
+    ctx.fillRect(20 * s, 20 * s, w - 40 * s, h - 40 * s)
+    ctx.fillStyle = "rgba(255,255,255,.7)"
+    ctx.font = "600 " + 18 * s + "px " + M.fontStack("Outfit")
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText("-", 48 * s, 58 * s)
+    ctx.textAlign = "right"
+    ctx.fillText("x", w - 48 * s, 58 * s)
+    const counter = String(index + 1).padStart(2, "0") + " / " + String(total).padStart(2, "0")
+    ctx.font = "700 " + 14 * s + "px " + M.fontStack("Outfit")
+    const cw = ctx.measureText(counter).width + 28 * s
+    roundRect(ctx, (w - cw) / 2, 40 * s, cw, 32 * s, 16 * s)
+    ctx.fillStyle = "rgba(255,255,255,.08)"
+    ctx.fill()
+    ctx.fillStyle = "#fff"
+    ctx.textAlign = "center"
+    ctx.fillText(counter, w / 2, 56 * s)
+
+    if (slide.role === "cover") {
+      ctx.textBaseline = "top"
+      ctx.fillStyle = "rgba(255,255,255,.8)"
+      ctx.font = "400 " + 22 * s + "px " + M.fontStack("Outfit")
+      ctx.textAlign = "left"
+      ctx.fillText(String(slide.body || "publique com criterio").replace(/\*/g, ""), 64 * s, 120 * s)
+      ctx.fillStyle = "#fff"
+      ctx.shadowColor = "rgba(255,255,255,.35)"
+      ctx.shadowBlur = 18 * s
+      ctx.font = "800 " + 128 * s + "px " + M.fontStack("Anton")
+      ctx.fillText(String(slide.headline || "CLAUDE").replace(/\*/g, "").toUpperCase(), 56 * s, 168 * s, w - 120 * s)
+      ctx.shadowBlur = 0
+      env.regions.push({ id: "headline", label: "Título", x: 56 * s, y: 200 * s, w: w - 120 * s, h: 140 * s })
+      ctx.fillStyle = amber
+      ctx.font = "400 " + 92 * s + "px " + M.fontStack("Great Vibes")
+      ctx.fillText(slide.source || "camadas", 120 * s, 330 * s)
+      paintPhoto(env, { x: w * 0.28, y: h * 0.48, w: w * 0.44, h: h * 0.38, radius: 180 * s })
+      roundRect(ctx, w / 2 - 130 * s, h - 110 * s, 260 * s, 46 * s, 23 * s)
+      ctx.fillStyle = "rgba(255,255,255,.1)"
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.font = "600 " + 16 * s + "px " + M.fontStack("Outfit")
+      ctx.textAlign = "center"
+      ctx.fillText("arrasta pro lado", w / 2, h - 86 * s)
+      return
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,.72)"
+    ctx.font = "400 " + 20 * s + "px " + M.fontStack("Outfit")
+    ctx.textAlign = "left"
+    ctx.fillText(slide.role === "cta" ? "Quer o pack?" : "Camada", 64 * s, 120 * s)
+    drawMovedText(env, "headline", { x: 64 * s, y: 140 * s, w: w - 128 * s, h: 120 * s }, Object.assign({}, slide.headlineStyle, { align: "left", font: "Outfit", size: 42 }), "#FFFFFF", amber)
+
+    if (index === 1) {
+      const items = slideItemsOf(slide, [])
+      items.slice(0, 5).forEach((item, i) => {
+        const y = 300 * s + i * 28 * s
+        ctx.save()
+        ctx.translate(w * 0.42, y)
+        ctx.transform(1, 0.18, -0.55, 0.72, 0, 0)
+        roundRect(ctx, 0, 0, 280 * s, 150 * s, 18 * s)
+        ctx.fillStyle = "rgba(255,255,255," + (0.08 + i * 0.03) + ")"
+        ctx.fill()
+        ctx.restore()
+        ctx.beginPath()
+        ctx.arc(120 * s, y + 70 * s, 22 * s, 0, Math.PI * 2)
+        ctx.fillStyle = amber
+        ctx.fill()
+        ctx.fillStyle = "#1A1208"
+        ctx.font = "800 " + 16 * s + "px " + M.fontStack("Outfit")
+        ctx.textAlign = "center"
+        ctx.fillText(item.label || String(5 - i), 120 * s, y + 76 * s)
+        ctx.fillStyle = "#fff"
+        ctx.textAlign = "left"
+        ctx.font = "600 " + 18 * s + "px " + M.fontStack("Outfit")
+        ctx.fillText(item.text || "", 156 * s, y + 76 * s)
+      })
+    } else if (index === 2) {
+      ctx.save()
+      ctx.translate(w * 0.5, h * 0.58)
+      ctx.rotate(-0.08)
+      roundRect(ctx, -210 * s, -260 * s, 420 * s, 520 * s, 28 * s)
+      ctx.fillStyle = "#0E0E10"
+      ctx.fill()
+      ctx.strokeStyle = "rgba(255,184,28,.5)"
+      ctx.stroke()
+      ctx.restore()
+      paintPhoto(env, { x: w * 0.34, y: h * 0.4, w: w * 0.32, h: h * 0.32, radius: 18 * s })
+    } else if (index === 3) {
+      ;[-0.16, 0, 0.16].forEach((rot, i) => {
+        ctx.save()
+        ctx.translate(w * (0.32 + i * 0.18), h * 0.62)
+        ctx.rotate(rot)
+        roundRect(ctx, -110 * s, -180 * s, 220 * s, 340 * s, 22 * s)
+        ctx.fillStyle = i === 1 ? "#1C1C20" : "#121214"
+        ctx.fill()
+        ctx.strokeStyle = "rgba(255,184,28,.35)"
+        ctx.stroke()
+        ctx.restore()
+      })
+    } else if (index === 4) {
+      slideItemsOf(slide, []).slice(0, 4).forEach((item, i) => {
+        const y = 300 * s + i * 110 * s
+        roundRect(ctx, 64 * s, y, w - 128 * s, 88 * s, 44 * s)
+        ctx.fillStyle = i === 3 ? amber : "rgba(255,255,255,.08)"
+        ctx.fill()
+        ctx.beginPath()
+        ctx.arc(112 * s, y + 44 * s, 22 * s, 0, Math.PI * 2)
+        ctx.fillStyle = i === 3 ? "#fff" : amber
+        ctx.fill()
+        ctx.fillStyle = i === 3 ? amber : "#1A1208"
+        ctx.font = "800 " + 16 * s + "px " + M.fontStack("Outfit")
+        ctx.textAlign = "center"
+        ctx.fillText(item.label || String(i + 1), 112 * s, y + 50 * s)
+        ctx.fillStyle = i === 3 ? "#1A1208" : "#fff"
+        ctx.textAlign = "left"
+        ctx.font = "700 " + 22 * s + "px " + M.fontStack("Outfit")
+        ctx.fillText(item.text || "", 156 * s, y + 52 * s)
+      })
+    } else if (index === 5) {
+      roundRect(ctx, 80 * s, 340 * s, 520 * s, 320 * s, 18 * s)
+      ctx.fillStyle = "#0E0E10"
+      ctx.fill()
+      roundRect(ctx, 620 * s, 420 * s, 180 * s, 320 * s, 24 * s)
+      ctx.fillStyle = "#111114"
+      ctx.fill()
+      slideItemsOf(slide, []).slice(0, 3).forEach((item, i) => {
+        roundRect(ctx, 80 * s + i * 180 * s, 690 * s, 160 * s, 40 * s, 20 * s)
+        ctx.strokeStyle = amber
+        ctx.stroke()
+        ctx.fillStyle = "#fff"
+        ctx.font = "600 " + 14 * s + "px " + M.fontStack("Outfit")
+        ctx.textAlign = "center"
+        ctx.fillText(item.text || "", 160 * s + i * 180 * s, 716 * s)
+      })
+      ctx.fillStyle = "rgba(255,255,255,.45)"
+      ctx.font = "600 " + 22 * s + "px " + M.fontStack("Outfit")
+      ctx.textAlign = "left"
+      ctx.fillText(slide.source || "R$ 97", 80 * s, 790 * s)
+      ctx.fillStyle = amber
+      ctx.font = "800 " + 64 * s + "px " + M.fontStack("Anton")
+      ctx.fillText(slide.metric || "R$ 47", 80 * s, 860 * s)
+    } else {
+      ctx.fillStyle = "#fff"
+      ctx.font = "800 " + 110 * s + "px " + M.fontStack("Anton")
+      ctx.fillText(String(slide.headline || "POSTS").replace(/\*/g, "").toUpperCase(), 64 * s, 280 * s)
+      ctx.fillStyle = amber
+      ctx.font = "400 " + 84 * s + "px " + M.fontStack("Great Vibes")
+      ctx.fillText(slide.body || "Comenta", 180 * s, 250 * s)
+      roundRect(ctx, 64 * s, h - 280 * s, w - 128 * s, 160 * s, 28 * s)
+      ctx.fillStyle = "rgba(255,255,255,.08)"
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.font = "700 " + 28 * s + "px " + M.fontStack("Outfit")
+      ctx.textAlign = "left"
+      ctx.fillText(slide.source || "Pack", 96 * s, h - 190 * s)
+    }
+    if (slide.body && slide.role !== "cta") {
+      drawMovedText(env, "body", { x: 64 * s, y: h - 120 * s, w: w - 128 * s, h: 60 * s }, slide.bodyStyle, "rgba(255,255,255,.75)", amber)
+    }
+  }
+
+  function drawCreator(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const handle = (project.brand && project.brand.handle) || "@seuhandle"
+    const pink = "#FF5FA2"
+    if (slide.role === "cover") {
+      paintPhoto(env, { x: 0, y: 0, w: w, h: h, radius: 0, scene: "claro" }, 0, { scene: "claro", silent: true })
+      ctx.fillStyle = "rgba(255,255,255,.28)"
+      ctx.fillRect(0, 0, w, h)
+    } else {
+      ctx.fillStyle = "#F7F7F7"
+      ctx.fillRect(0, 0, w, h)
+      ctx.strokeStyle = "#E6E6E6"
+      ctx.lineWidth = 1
+      for (let x = 0; x < w; x += 28 * s) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, h)
+        ctx.stroke()
+      }
+      for (let y = 0; y < h; y += 28 * s) {
+        ctx.beginPath()
+        ctx.moveTo(0, y)
+        ctx.lineTo(w, y)
+        ctx.stroke()
+      }
+    }
+    ctx.beginPath()
+    ctx.arc(56 * s, 52 * s, 16 * s, 0, Math.PI * 2)
+    ctx.fillStyle = "#111"
+    ctx.fill()
+    ctx.fillStyle = "#111"
+    ctx.font = "800 " + 16 * s + "px " + M.fontStack("Poppins")
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText((project.brand && project.brand.name) || "CLUB", 82 * s, 52 * s)
+    ctx.fillStyle = "#555"
+    ctx.font = "600 " + 14 * s + "px " + M.fontStack("Poppins")
+    ctx.fillText(handle, 200 * s, 52 * s)
+    if (slide.role === "cover") {
+      roundRect(ctx, w - 168 * s, 34 * s, 112 * s, 36 * s, 18 * s)
+      ctx.fillStyle = "#3B9AF5"
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.textAlign = "center"
+      ctx.fillText(slide.source || "Follow", w - 112 * s, 52 * s)
+      roundRect(ctx, 80 * s, 110 * s, 280 * s, 44 * s, 22 * s)
+      ctx.fillStyle = "rgba(255,255,255,.72)"
+      ctx.fill()
+      ctx.fillStyle = "#111"
+      ctx.font = "600 " + 14 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText(slide.body || "Do Not Disturb: On", 220 * s, 132 * s)
+    }
+    const head = drawMovedText(env, "headline", { x: 56 * s, y: slide.role === "cover" ? h * 0.58 : 120 * s, w: w - 112 * s, h: 180 * s }, Object.assign({}, slide.headlineStyle, { align: "left" }), "#111111", pink)
+    if (slide.role !== "cover") {
+      if (index % 2 === 0) {
+        for (let i = 0; i < 6; i++) {
+          const gx = 56 * s + (i % 3) * 320 * s
+          const gy = head.y + head.h + 24 * s + Math.floor(i / 3) * 220 * s
+          roundRect(ctx, gx, gy, 300 * s, 200 * s, 16 * s)
+          ctx.fillStyle = i % 2 ? "#F9C6DD" : "#FFFFFF"
+          ctx.fill()
+        }
+      } else {
+        roundRect(ctx, w * 0.28, head.y + head.h + 20 * s, w * 0.44, h * 0.48, 36 * s)
+        ctx.fillStyle = "#111"
+        ctx.fill()
+        roundRect(ctx, w * 0.31, head.y + head.h + 48 * s, w * 0.38, h * 0.4, 24 * s)
+        ctx.fillStyle = "#fff"
+        ctx.fill()
+      }
+      ctx.save()
+      ctx.strokeStyle = pink
+      ctx.setLineDash([8 * s, 6 * s])
+      ctx.strokeRect(56 * s, head.y - 8 * s, Math.min(head.w, 420 * s), head.h + 8 * s)
+      ctx.setLineDash([])
+      ;[[56, head.y - 8], [56 + Math.min(head.w, 420 * s) / s, head.y - 8], [56, (head.y + head.h) / s], [56 + Math.min(head.w, 420 * s) / s, (head.y + head.h) / s]].forEach((pt) => {
+        ctx.beginPath()
+        ctx.arc(pt[0] * s, pt[1] * s, 6 * s, 0, Math.PI * 2)
+        ctx.fillStyle = pink
+        ctx.fill()
+      })
+      ctx.restore()
+    }
+    if (slide.body && slide.role !== "cover") drawMovedText(env, "body", { x: 56 * s, y: h - 90 * s, w: w - 112 * s, h: 50 * s }, slide.bodyStyle, "#333", pink)
+  }
+
+  function drawFeed(env) {
+    const { ctx, w, h, s, slide } = env
+    const index = slideIndexOf(env)
+    paintPhoto(env, { x: 0, y: 0, w: w, h: h, radius: 0, scene: "bastidor" }, 0, { scene: "bastidor", silent: true })
+    ctx.fillStyle = "rgba(43,33,24,.62)"
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = "#fff"
+    ctx.font = "700 " + 13 * s + "px " + M.fontStack("Inter")
+    ctx.textBaseline = "middle"
+    ctx.textAlign = "left"
+    ctx.fillText(slide.source || "CANVA GRATUITO", 40 * s, 42 * s)
+    ctx.textAlign = "center"
+    ctx.font = "italic 700 " + 16 * s + "px " + M.fontStack("Playfair Display")
+    ctx.fillText("Feed autentico", w / 2, 42 * s)
+    ctx.textAlign = "right"
+    ctx.font = "700 " + 13 * s + "px " + M.fontStack("Inter")
+    ctx.fillText(slide.role === "cover" ? slide.body || "POSTS VIRAIS" : String(index + 1).padStart(2, "0"), w - 40 * s, 42 * s)
+    drawMovedText(env, "headline", { x: 56 * s, y: 120 * s, w: w - 112 * s, h: 150 * s }, Object.assign({}, slide.headlineStyle, { align: "left" }), "#F8EFA6", "#F8EFA6")
+    ctx.strokeStyle = "#F8EFA6"
+    ctx.lineWidth = 3 * s
+    ctx.beginPath()
+    ctx.moveTo(56 * s, 280 * s)
+    ctx.lineTo(220 * s, 280 * s)
+    ctx.stroke()
+    if (slide.role === "cover") {
+      ;[-0.12, 0, 0.12].forEach((rot, i) => {
+        ctx.save()
+        ctx.translate(w * (0.34 + i * 0.16), h * 0.58)
+        ctx.rotate(rot)
+        roundRect(ctx, -90 * s, -120 * s, 180 * s, 230 * s, 16 * s)
+        ctx.fillStyle = "#F7F3EA"
+        ctx.fill()
+        ctx.restore()
+      })
+      roundRect(ctx, w / 2 - 150 * s, h - 120 * s, 300 * s, 48 * s, 24 * s)
+      ctx.fillStyle = "rgba(0,0,0,.45)"
+      ctx.fill()
+      ctx.fillStyle = "#fff"
+      ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+      ctx.textAlign = "center"
+      ;["0.5", "1.4x", "2.5"].forEach((label, i) => ctx.fillText(label, w / 2 - 80 * s + i * 80 * s, h - 96 * s))
+      return
+    }
+    roundRect(ctx, 70 * s, 340 * s, w - 140 * s, 520 * s, 18 * s)
+    ctx.fillStyle = "#F7F3EA"
+    ctx.fill()
+    ctx.fillStyle = "#E7E1D6"
+    ctx.fillRect(70 * s, 340 * s, w - 140 * s, 42 * s)
+    ;["#FF5F57", "#FEBC2E", "#28C840"].forEach((color, i) => {
+      ctx.beginPath()
+      ctx.arc(98 * s + i * 22 * s, 361 * s, 6 * s, 0, Math.PI * 2)
+      ctx.fillStyle = color
+      ctx.fill()
+    })
+    drawMovedText(env, "body", { x: 100 * s, y: 420 * s, w: w - 200 * s, h: 160 * s }, slide.bodyStyle, "#2B2118", "#C265A8")
+    const tag = slide.source || "+ Fotos com IA"
+    ctx.font = "700 " + 16 * s + "px " + M.fontStack("Inter")
+    const tw = ctx.measureText(tag).width + 28 * s
+    roundRect(ctx, 100 * s, 640 * s, tw, 40 * s, 12 * s)
+    ctx.strokeStyle = "#C265A8"
+    ctx.setLineDash([6 * s, 4 * s])
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = "#C265A8"
+    ctx.textAlign = "left"
+    ctx.fillText(tag, 114 * s, 666 * s)
+    if (index === 2) {
+      ctx.fillStyle = "#2B2118"
+      ctx.font = "800 " + 28 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText("antes", 120 * s, 760 * s)
+      ctx.fillText("depois", 420 * s, 760 * s)
+      ctx.strokeStyle = "#C265A8"
+      ctx.beginPath()
+      ctx.moveTo(250 * s, 752 * s)
+      ctx.lineTo(390 * s, 752 * s)
+      ctx.stroke()
+    }
+  }
+
+  function drawBordo(env) {
+    const { ctx, w, h, s, slide, project } = env
+    const index = slideIndexOf(env)
+    const total = (project.slides || []).length || 8
+    const bordo = "#7B1F2C"
+    const cream = "#F2ECDD"
+    const dark = slide.role !== "cover" && index % 2 === 0
+    if (slide.role === "cover") {
+      paintPhoto(env, { x: 0, y: 0, w: w, h: h, radius: 0, scene: "bastidor" }, 0, { scene: "bastidor", silent: true })
+      ctx.fillStyle = "rgba(26,20,17,.28)"
+      ctx.fillRect(0, 0, w, h)
+      ctx.save()
+      ctx.translate(48 * s, h * 0.46)
+      ctx.rotate(-0.03)
+      ctx.fillStyle = bordo
+      ctx.fillRect(0, 0, w * 0.82, 78 * s)
+      ctx.restore()
+      drawMovedText(env, "headline", { x: 68 * s, y: h * 0.46, w: w * 0.76, h: 90 * s }, Object.assign({}, slide.headlineStyle, { align: "left", size: 36 }), "#FFFFFF", "#FFFFFF")
+      ctx.fillStyle = "#fff"
+      ctx.font = "700 " + 20 * s + "px " + M.fontStack("Poppins")
+      ctx.textAlign = "right"
+      ctx.fillText((slide.source || "desliza") + " ->", w - 48 * s, h - 48 * s)
+      return
+    }
+    ctx.fillStyle = dark ? bordo : cream
+    ctx.fillRect(0, 0, w, h)
+    const ink = dark ? cream : "#1A1411"
+    ctx.fillStyle = dark ? cream : bordo
+    ctx.font = "700 " + 14 * s + "px " + M.fontStack("Poppins")
+    ctx.textAlign = "left"
+    ctx.fillText(((project.brand && project.brand.tag) || "PERFIL").toUpperCase(), 56 * s, 64 * s)
+    ctx.fillRect(56 * s, 78 * s, 120 * s, 2 * s)
+    drawMovedText(env, "headline", { x: 56 * s, y: 110 * s, w: w - 112 * s, h: 150 * s }, Object.assign({}, slide.headlineStyle, { align: "left" }), ink, dark ? "#FFFFFF" : bordo)
+    if (slide.metric) {
+      ctx.fillStyle = dark ? "rgba(242,236,221,.55)" : "#8a8178"
+      ctx.font = "700 " + 28 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText(slide.source || "", 56 * s, 320 * s)
+      const oldW = ctx.measureText(slide.source || "").width
+      ctx.fillRect(56 * s, 312 * s, oldW, 2 * s)
+      ctx.fillStyle = dark ? cream : bordo
+      ctx.font = "800 " + 92 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText(slide.metric, 56 * s, 420 * s)
+    }
+    if (index === 2 || index === 5) {
+      roundRect(ctx, 56 * s, 520 * s, w - 112 * s, 280 * s, 24 * s)
+      ctx.fillStyle = "#1A1411"
+      ctx.shadowColor = "rgba(0,0,0,.25)"
+      ctx.shadowBlur = 24 * s
+      ctx.fill()
+      ctx.shadowBlur = 0
+      ctx.fillStyle = "#fff"
+      ctx.font = "700 " + 22 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText((project.brand && project.brand.handle) || "@seuhandle", 88 * s, 580 * s)
+      ctx.font = "800 " + 48 * s + "px " + M.fontStack("Poppins")
+      ctx.fillText(slide.metric || "34.000", 88 * s, 660 * s)
+    }
+    if (slide.body) drawMovedText(env, "body", { x: 56 * s, y: h - 180 * s, w: w - 112 * s, h: 70 * s }, slide.bodyStyle, ink, bordo)
+    const gap = 8 * s
+    const barW = (w - 112 * s - gap * (total - 1)) / total
+    for (let i = 0; i < total; i++) {
+      ctx.fillStyle = i <= index ? bordo : "rgba(26,20,17,.15)"
+      if (dark) ctx.fillStyle = i <= index ? cream : "rgba(242,236,221,.25)"
+      ctx.fillRect(56 * s + i * (barW + gap), h - 56 * s, barW, 8 * s)
+    }
+  }
+
+  LAYOUTS["luxo-ambar"] = drawLuxo
+  LAYOUTS["creator-rosa"] = drawCreator
+  LAYOUTS["feed-moody"] = drawFeed
+  LAYOUTS["bordo-creme"] = drawBordo
+
   M.paint = function paint(ctx, project, slide, w, h, opts) {
     const template = M.templateById(project.templateId)
     const pal = M.resolvePalette(project, slide, template)
@@ -1625,8 +2455,10 @@
     else {
       const draw = LAYOUTS[template.id] || LAYOUTS["dark-glow"]
       draw(env)
-      const light = template.id === "editorial-card-claro"
-      drawSources(env, light ? "rgba(17,17,17,.55)" : "rgba(255,255,255,.62)")
+      if (!template.ownSequence) {
+        const light = template.id === "editorial-card-claro"
+        drawSources(env, light ? "rgba(17,17,17,.55)" : "rgba(255,255,255,.62)")
+      }
     }
     drawNewsChrome(env)
     ctx.restore()

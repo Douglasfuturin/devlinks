@@ -386,7 +386,37 @@
     })
   }
 
-  M.produceLocal = function produceLocal(prompt, nonce) {
+  M.produceLocal = function produceLocal(prompt, nonce, templateId) {
+    const template = M.templateById ? M.templateById(templateId) : null
+    if (template && template.ownSequence && template.sample) {
+      const parsedOwn = M.parsePrompt(prompt)
+      const coverOwn = coverFrom(parsedOwn, nonce || 0)
+      const pointsOwn = takePoints(parsedOwn)
+      const ctaOwn = ctaFrom(parsedOwn)
+      const slidesOwn = template.sample.map((sample, index) => {
+        const last = template.sample.length - 1
+        const generated = index === 0 ? coverOwn : index === last ? ctaOwn : pointsOwn[index - 1] || pointsOwn[0]
+        const displayWord = template.coverWord
+        const headline = index === 0 && displayWord
+          ? clean((parsedOwn.text || displayWord).split(/\s+/).filter(function (word) { return word.length > 3 })[0] || displayWord).toUpperCase()
+          : clean(generated.headline)
+        return Object.assign({}, sample, {
+          headline: headline,
+          highlight: index === 0 && displayWord ? headline : clean(generated.highlight),
+          body: clean(index === 0 ? sample.body || generated.body : generated.body || sample.body),
+          layout: "",
+          videoQuery: M.suggestQuery(generated.headline),
+          animationStyle: sample.animationStyle || "",
+          items: (sample.items || []).map(function (entry, itemIndex) {
+            const pointItem = pointsOwn[itemIndex] || {}
+            return { label: entry.label, text: clean(pointItem.headline || entry.text) }
+          }),
+          metric: sample.metric || "",
+          source: sample.source || "",
+        })
+      })
+      return { slides: slidesOwn, parsed: parsedOwn, source: "local" }
+    }
     const parsed = M.parsePrompt(prompt)
     const cover = coverFrom(parsed, nonce || 0)
     const points = takePoints(parsed)
@@ -470,14 +500,14 @@
   }
 
   function normalizeLlm(data) {
-    const slides = (data && data.slides) || []
-    if (!Array.isArray(slides) || slides.length < 8) {
-      throw new Error("Preciso de 8 slides. Recebi " + (Array.isArray(slides) ? slides.length : 0) + ".")
+    const slides = ((data && data.slides) || []).slice(0, 8)
+    if (!Array.isArray(slides) || slides.length < 7) {
+      throw new Error("Preciso de 7 ou 8 slides. Recebi " + (Array.isArray((data && data.slides) || []) ? ((data && data.slides) || []).length : 0) + ".")
     }
     return {
       eyebrow: clean(data.eyebrow),
       pill: clean(data.pill),
-      slides: slides.slice(0, 8).map((slide, index) => {
+      slides: slides.map((slide, index) => {
         const highlight = clean(slide.highlight).replace(/\*/g, "")
         const layout = clean(slide.layout) || (M.EDITORIAL_SEQUENCE && M.EDITORIAL_SEQUENCE[index]) || ""
         const items = Array.isArray(slide.items)
@@ -487,8 +517,9 @@
             }))
           : []
         return {
-          role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
+          role: index === 0 ? "cover" : index === slides.length - 1 ? "cta" : "point",
           layout: layout,
+          animationStyle: clean(slide.animationStyle),
           kicker: clean(slide.kicker) || String(index + 1).padStart(2, "0"),
           headline: withStar(slide.headline, highlight),
           highlight: highlight,
@@ -515,6 +546,8 @@
     "source é o rodapé opcional, no formato Fontes: ...",
     "metric é a linha de dado laranja dos slides contexto-escuro.",
     "Cada slide inclui videoQuery: um termo curto de 2 a 4 palavras, em inglês, para buscar um vídeo de apoio daquela cena.",
+    "Cada slide inclui animationStyle, um destes valores: kinetic-text, living-gradient, mask-reveal, number-counter, light-sweep, parallax-depth, logo-timeline, ou vazio.",
+    "A Máquina tem 19 templates. Siga o template citado no pedido.",
     "Português do Brasil. Sem emoji. Sem travessão. Sem nome de pessoa real. Sem marca de terceiro.",
   ].join(" ")
 
@@ -522,7 +555,7 @@
     const template = M.templateById(project && project.templateId)
     const brand = (project && project.brand) || {}
     return [
-      "Crie um carrossel de 8 slides.",
+      "Crie um carrossel de " + ((template.sample && template.sample.length) || 8) + " slides.",
       "Tema: " + ((project && project.prompt) || "um tema educativo para redes sociais"),
       "Template: " + template.name + " (" + template.category + ").",
       "Marca: " + (brand.name || "a marca") + " " + (brand.handle || "@seuhandle") + ".",
@@ -531,7 +564,10 @@
         ? "Baseie o roteiro nesta notícia:\n" + (project.news.text || project.prompt || "")
         : "",
       "Inclua em cada slide o campo videoQuery com 2 a 4 palavras em inglês para achar um vídeo da cena.",
-      "Use esta sequência de layout: cover, contexto-escuro, timeline-laranja, timeline-clara, infografico-passos, claro-midia, contexto-escuro, cta-editorial.",
+      template && template.ownSequence
+        ? "Este template tem sequência própria. Não use os layouts editoriais internos. Preencha headline, body, metric, source, items e animationStyle. " + (template.brief || "")
+        : "Use esta sequência de layout: cover, contexto-escuro, timeline-laranja, timeline-clara, infografico-passos, claro-midia, contexto-escuro, cta-editorial.",
+      "Inclua animationStyle em cada slide: kinetic-text, living-gradient, mask-reveal, number-counter, light-sweep, parallax-depth, logo-timeline, ou vazio.",
       "Nos slides de timeline e no infográfico, preencha items com label e text.",
       "Quando houver fonte, preencha source como Fontes: ...",
       "Responda apenas com JSON. A capa precisa ter uma *palavra* entre asteriscos para o destaque laranja.",

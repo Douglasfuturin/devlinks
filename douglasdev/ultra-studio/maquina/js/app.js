@@ -3,7 +3,7 @@
   const M = root.Maquina
   const KEY = "ultra.maquina.v1"
   const KEYS = "ultra.maquina.keys"
-  const LIGHT = new Set(["editorial-card-claro", "editorial-claro", "colagem-pop", "chapado", "clinico", "clean-luxury", "botanico", "threads"])
+  const LIGHT = new Set(["editorial-card-claro", "editorial-claro", "colagem-pop", "chapado", "clinico", "clean-luxury", "botanico", "threads", "creme-azul", "prompt-lab", "motion-lab", "creator-rosa", "bordo-creme"])
 
   const state = {
     route: "home",
@@ -116,6 +116,7 @@
       metric: copy.metric || "",
       source: copy.source || "",
       ctaTone: copy.ctaTone === "orange" ? "orange" : "dark",
+      animationStyle: copy.animationStyle || "",
       items: Array.isArray(copy.items) ? JSON.parse(JSON.stringify(copy.items)) : [],
       headlineStyle: M.textStyle(copy.layout && copy.layout !== "cover" ? { font: "Inter", size: 48, weight: 800, tracking: -1.2, lineHeight: 1.06 } : pack.headline),
       bodyStyle: M.textStyle(copy.layout && copy.layout !== "cover" ? { font: "Inter", size: 24, bold: false, weight: 500, tracking: 0, lineHeight: 1.35 } : pack.body),
@@ -192,6 +193,8 @@
       if (copy.ctaTone) slide.ctaTone = copy.ctaTone
       if (Array.isArray(copy.items) && copy.items.length) slide.items = JSON.parse(JSON.stringify(copy.items))
       if (copy.videoQuery && slide.media) slide.media.videoQuery = copy.videoQuery
+      if (copy.animationStyle) slide.animationStyle = copy.animationStyle
+      if (template.ownSequence) slide.layoutId = ""
     })
     item.updatedAt = Date.now()
     state.slideIndex = 0
@@ -207,9 +210,9 @@
     if (!state.data || !Array.isArray(state.data.projects)) state.data = { seeded: false, projects: [] }
     if (!state.data.seeded && state.data.projects.length === 0) {
       const luz = makeProject(M.templateById("editorial-claro"), "Luz que vende o espaço")
-      applyGenerated(luz, M.produceLocal(luz.prompt, 0))
+      applyGenerated(luz, M.produceLocal(luz.prompt, 0, luz.templateId))
       const pele = makeProject(M.templateById("botanico"), "Ordem da rotina")
-      applyGenerated(pele, M.produceLocal(pele.prompt, 0))
+      applyGenerated(pele, M.produceLocal(pele.prompt, 0, pele.templateId))
       luz.updatedAt = Date.now() - 86400000
       pele.updatedAt = Date.now() - 3600000
       state.data = { seeded: true, projects: [pele, luz] }
@@ -450,6 +453,15 @@
       option.textContent = item.label
       font.appendChild(option)
     })
+    const animSelect = document.getElementById("anim-style")
+    if (animSelect && M.ANIMATION_STYLES) {
+      M.ANIMATION_STYLES.forEach((item) => {
+        const option = document.createElement("option")
+        option.value = item.id
+        option.textContent = item.label
+        animSelect.appendChild(option)
+      })
+    }
     const layoutSelect = document.getElementById("slide-layout")
     if (layoutSelect && M.SLIDE_LAYOUTS) {
       M.SLIDE_LAYOUTS.forEach((item) => {
@@ -538,6 +550,7 @@
     setControl("clip-speed", String(media.speed || 1))
     setControl("clip-loop", media.loop !== false)
     setControl("clip-muted", media.muted !== false)
+    setControl("anim-style", slide.animationStyle || "")
     setControl("text-anim", item.video.textAnim || "rise")
     setControl("news-bar", Boolean(item.video.newsBar))
     setControl("news-badge", Boolean(item.video.newsBadge))
@@ -706,6 +719,7 @@
     syncForm()
     ensureThumbs(true)
     paintMain()
+    startMotion()
   }
 
   function readRoute() {
@@ -760,6 +774,13 @@
       entry[el.dataset.itemKey] = el.value
       scheduleSave()
       paintMain()
+      return
+    }
+    if (slide && el.id === "anim-style") {
+      slide.animationStyle = el.value
+      scheduleSave()
+      paintMain()
+      startMotion()
       return
     }
     if (slide && (el.id === "slide-source" || el.id === "slide-metric" || el.id === "cta-tone" || el.id === "slide-layout")) {
@@ -862,7 +883,7 @@
       }
       if (!result) {
         const basis = item.news && item.news.enabled && item.news.text ? item.news.text : item.prompt
-        result = M.produceLocal(basis, item.nonce || 0)
+        result = M.produceLocal(basis, item.nonce || 0, item.templateId)
         toast("8 slides prontos")
       }
       applyGenerated(item, result)
@@ -1031,6 +1052,12 @@
       if (!project()) return
       const point = canvasPoint(event)
       const found = hit(point)
+      if (found && found.id === "copy-prompt") {
+        const text = (currentSlide() && currentSlide().body) || ""
+        if (navigator.clipboard && text) navigator.clipboard.writeText(text).catch(function () {})
+        toast("Prompt copiado")
+        return
+      }
       state.selection = found ? found.id : null
       state.mediaSide = found && found.id === "photo-right" ? "b" : "a"
       if (found && (found.id === "headline" || found.id === "body")) selectText(found.id)
@@ -1140,6 +1167,36 @@
     box.style.height = Math.max(48, region.h * sy) + "px"
     box.value = state.selection === "body" ? slide.body : slide.headline
     box.focus()
+  }
+
+  function startMotion() {
+    if (state.motionOn) return
+    state.motionOn = true
+    const tick = async (now) => {
+      if (!state.motionOn) return
+      const item = project()
+      const slide = currentSlide()
+      if (state.route === "editor" && item && slide && slide.animationStyle && !state.playing) {
+        const canvas = document.getElementById("stage-canvas")
+        if (canvas && canvas.width) {
+          const ratio = M.RATIOS[item.ratio]
+          const ctx = canvas.getContext("2d")
+          ctx.setTransform(1, 0, 0, 1, 0, 0)
+          M.paint(ctx, item, slide, ratio.w, ratio.h, {
+            img: await M.loadImage(slide.media && slide.media.src),
+            imgB: await M.loadImage(slide.mediaB && slide.mediaB.src),
+            avatar: await M.loadImage(item.brand && item.brand.avatar),
+            animate: true,
+            time: now / 1000,
+            slideIndex: state.slideIndex,
+            progress: 1,
+            isLast: state.slideIndex === item.slides.length - 1,
+          })
+        }
+      }
+      state.motionRaf = requestAnimationFrame(tick)
+    }
+    state.motionRaf = requestAnimationFrame(tick)
   }
 
   function stopPlayback() {
@@ -1994,7 +2051,23 @@
     const item = project()
     const template = M.templateById(id)
     item.templateId = id
-    item.slides.forEach((slide) => {
+    if (template.ownSequence) {
+      item.slides = template.sample.map((copy, index) => makeSlide(template, copy, index))
+      item.prompt = template.prompt
+      if (template.sampleBrand) {
+        item.brand.name = template.sampleBrand.name
+        item.brand.handle = template.sampleBrand.handle
+        item.brand.tag = template.sampleBrand.tag
+      }
+      state.slideIndex = 0
+    }
+    item.slides.forEach((slide, index) => {
+      if (template.ownSequence) {
+        slide.layoutId = ""
+        const sample = template.sample[index]
+        if (sample && sample.animationStyle) slide.animationStyle = sample.animationStyle
+        if (sample && sample.role) slide.role = sample.role
+      }
       const pack = template.styles[slide.role] || template.styles.cover
       const head = slide.headlineStyle.customColor ? slide.headlineStyle.color : ""
       const body = slide.bodyStyle.customColor ? slide.bodyStyle.color : ""
@@ -2016,6 +2089,7 @@
     scheduleSave()
     syncForm()
     paintMain()
+    startMotion()
   }
 
   async function warmFonts() {
@@ -2258,7 +2332,7 @@
         el.value = ""
       }
       if (el.dataset && (el.dataset.bind || el.dataset.itemIndex != null)) onField(event)
-      if (el.id === "slide-layout" || el.id === "cta-tone" || el.id === "slide-source" || el.id === "slide-metric") onField(event)
+      if (el.id === "slide-layout" || el.id === "cta-tone" || el.id === "slide-source" || el.id === "slide-metric" || el.id === "anim-style") onField(event)
     })
     document.getElementById("project-search").addEventListener("input", (event) => {
       state.query = event.target.value

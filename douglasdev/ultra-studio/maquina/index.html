@@ -10,7 +10,7 @@
     <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@600;700&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Poppins:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="css/app.css" />
   </head>
   <body>
@@ -39,7 +39,7 @@
             <h1>Crie carrosséis que <span>chamam atenção</span></h1>
             <p>Templates editoriais, carrossel estático ou animado com vídeo da notícia, exportados em PNG, ZIP e vídeo direto no navegador.</p>
             <div class="kpis">
-              <article class="kpi"><b>16</b><span>Templates</span></article>
+              <article class="kpi"><b>23</b><span>Templates</span></article>
               <article class="kpi cream"><b>4:5</b><span>1:1 • 9:16</span></article>
               <article class="kpi"><b>PNG</b><span>ZIP • Vídeo</span></article>
             </div>
@@ -402,6 +402,9 @@
               <button type="button" class="acc-head" data-action="acc" data-acc="acc-video">VÍDEO &amp; ANIMAÇÃO <span>▾</span></button>
               <div class="acc-body">
                 <label class="field"><span>Duração por slide <output id="out-dur"></output></span><input id="video-duration" data-bind="video.duration" type="range" min="1.5" max="6" step="0.1" /></label>
+                <label class="field"><span>Estilo de Animação / Desenho</span>
+                  <select id="anim-style" aria-label="Estilo de Animação / Desenho"></select>
+                </label>
                 <label class="field"><span>Animação de entrada do texto</span>
                   <select id="text-anim" data-bind="video.textAnim">
                     <option value="rise">Subida Suave</option>
@@ -519,6 +522,7 @@
     <script src="js/zip.js"></script>
     <script src="js/templates.js"></script>
     <script src="js/engine.js"></script>
+    <script src="js/motion.js"></script>
     <script src="js/render.js"></script>
     <script src="js/app.js"></script>
   </body>
