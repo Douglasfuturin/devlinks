@@ -368,18 +368,66 @@
     return point("Salva e aplica no próximo post", "aplica", "A estrutura já está pronta. Falta o seu tema.")
   }
 
+  M.suggestQuery = function suggestQuery(text) {
+    const stop = new Set(["que", "para", "com", "uma", "seu", "sua", "dos", "das", "por", "não", "nao", "você", "voce", "este", "esta", "mais", "como"])
+    return clean(text)
+      .toLowerCase()
+      .replace(/[^a-z0-9à-ú\s]/gi, "")
+      .split(/\s+/)
+      .filter((word) => word.length > 3 && !stop.has(word))
+      .slice(0, 3)
+      .join(" ")
+  }
+
+  function marksFrom(points, labels) {
+    return labels.map((label, index) => {
+      const pointItem = points[index % points.length] || {}
+      return { label: label, text: clean(pointItem.body || pointItem.headline || "") }
+    })
+  }
+
   M.produceLocal = function produceLocal(prompt, nonce) {
     const parsed = M.parsePrompt(prompt)
     const cover = coverFrom(parsed, nonce || 0)
     const points = takePoints(parsed)
     const cta = ctaFrom(parsed)
-    const slides = [cover, ...points, cta].map((item, index) => ({
-      role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
-      kicker: String(index + 1).padStart(2, "0"),
-      headline: clean(item.headline),
-      highlight: clean(item.highlight),
-      body: clean(item.body),
-    }))
+    const topic = clean(parsed.text || "o tema")
+    const sequence = M.EDITORIAL_SEQUENCE || []
+    const raw = [
+      cover,
+      points[0],
+      { headline: "A virada de " + topic + " cabe em *três marcos*", highlight: "três", body: "" },
+      { headline: "A ordem dos fatos muda a *leitura*", highlight: "leitura", body: "" },
+      { headline: "Quatro passos para *aplicar* " + topic, highlight: "aplicar", body: "" },
+      points[3] || points[1],
+      points[4] || points[2],
+      cta,
+    ]
+    const slides = raw.map((item, index) => {
+      const layout = sequence[index] || (index === 0 ? "cover" : "contexto-escuro")
+      const slide = {
+        role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
+        layout: layout,
+        kicker: String(index + 1).padStart(2, "0"),
+        headline: clean(item.headline),
+        highlight: clean(item.highlight),
+        body: clean(item.body),
+        videoQuery: M.suggestQuery(item.headline),
+        source: index === 1 || index === 5 ? "Fontes: leitura editorial do tema" : "",
+        metric: index === 1 ? "O dado que segura a atenção" : index === 6 ? "1 tese. 1 prova. 1 chamada." : "",
+        items: [],
+        ctaTone: "dark",
+      }
+      if (layout === "timeline-laranja") slide.items = marksFrom(points, ["2018", "2021", "2024"])
+      if (layout === "timeline-clara") slide.items = marksFrom(points.slice(1), ["Começo", "Virada", "Agora"])
+      if (layout === "infografico-passos") {
+        slide.items = points.slice(0, 4).map((pointItem, step) => ({
+          label: String(step + 1).padStart(2, "0"),
+          text: clean(pointItem.headline),
+        }))
+      }
+      return slide
+    })
     return { slides, parsed, source: "local" }
   }
 
@@ -431,12 +479,25 @@
       pill: clean(data.pill),
       slides: slides.slice(0, 8).map((slide, index) => {
         const highlight = clean(slide.highlight).replace(/\*/g, "")
+        const layout = clean(slide.layout) || (M.EDITORIAL_SEQUENCE && M.EDITORIAL_SEQUENCE[index]) || ""
+        const items = Array.isArray(slide.items)
+          ? slide.items.slice(0, 6).map((entry) => ({
+              label: clean(entry && (entry.label || entry.year || entry.title)),
+              text: clean(entry && (entry.text || entry.body || entry.desc)),
+            }))
+          : []
         return {
           role: index === 0 ? "cover" : index === 7 ? "cta" : "point",
+          layout: layout,
           kicker: clean(slide.kicker) || String(index + 1).padStart(2, "0"),
           headline: withStar(slide.headline, highlight),
           highlight: highlight,
           body: clean(slide.body),
+          videoQuery: clean(slide.videoQuery),
+          source: clean(slide.source),
+          metric: clean(slide.metric),
+          items: items.length ? items : M.defaultItems ? M.defaultItems(layout) : [],
+          ctaTone: clean(slide.ctaTone) === "orange" ? "orange" : "dark",
         }
       }),
     }
@@ -445,10 +506,15 @@
   const LLM_SYSTEM = [
     "Você é o roteirista da Máquina de Carrosséis do Ultra Studio.",
     "Responda APENAS com JSON válido, sem texto antes ou depois.",
-    "Formato: {\"eyebrow\":\"linha curta\",\"pill\":\"rótulo curto\",\"slides\":[{\"role\":\"cover\",\"kicker\":\"01\",\"headline\":\"Frase com *palavra* em destaque\",\"highlight\":\"palavra\",\"body\":\"\"}]}",
-    "Exatamente 8 slides: 1 capa, 6 de conteúdo e 1 CTA final.",
+    "Formato: {\"eyebrow\":\"linha curta\",\"pill\":\"rótulo curto\",\"slides\":[{\"role\":\"cover\",\"layout\":\"cover\",\"kicker\":\"01\",\"headline\":\"Frase com *palavra* em destaque\",\"highlight\":\"palavra\",\"body\":\"\",\"metric\":\"\",\"source\":\"\",\"videoQuery\":\"news desk\",\"items\":[{\"label\":\"2018\",\"text\":\"marco curto\"}]}]}",
+    "Exatamente 8 slides, nesta ordem de layout: cover, contexto-escuro, timeline-laranja, timeline-clara, infografico-passos, claro-midia, contexto-escuro, cta-editorial.",
     "A headline da capa marca o trecho de destaque com asteriscos, assim: *palavra*.",
     "Títulos fortes. Corpo enxuto, no máximo 18 palavras.",
+    "Slides timeline-laranja e timeline-clara trazem items com 3 ou 4 marcos {label, text}.",
+    "O slide infografico-passos traz exatamente 4 items com label 01, 02, 03, 04 e text curto.",
+    "source é o rodapé opcional, no formato Fontes: ...",
+    "metric é a linha de dado laranja dos slides contexto-escuro.",
+    "Cada slide inclui videoQuery: um termo curto de 2 a 4 palavras, em inglês, para buscar um vídeo de apoio daquela cena.",
     "Português do Brasil. Sem emoji. Sem travessão. Sem nome de pessoa real. Sem marca de terceiro.",
   ].join(" ")
 
@@ -461,8 +527,15 @@
       "Template: " + template.name + " (" + template.category + ").",
       "Marca: " + (brand.name || "a marca") + " " + (brand.handle || "@seuhandle") + ".",
       "Tom: direto, profissional, em português do Brasil.",
+      project && project.news && project.news.enabled
+        ? "Baseie o roteiro nesta notícia:\n" + (project.news.text || project.prompt || "")
+        : "",
+      "Inclua em cada slide o campo videoQuery com 2 a 4 palavras em inglês para achar um vídeo da cena.",
+      "Use esta sequência de layout: cover, contexto-escuro, timeline-laranja, timeline-clara, infografico-passos, claro-midia, contexto-escuro, cta-editorial.",
+      "Nos slides de timeline e no infográfico, preencha items com label e text.",
+      "Quando houver fonte, preencha source como Fontes: ...",
       "Responda apenas com JSON. A capa precisa ter uma *palavra* entre asteriscos para o destaque laranja.",
-      "Os 6 slides do meio têm título forte e corpo curto. O último é a chamada para ação.",
+      "O último slide é a chamada para ação em primeira pessoa, pedindo para salvar ou comentar uma palavra-chave.",
     ].join("\n")
   }
 
@@ -544,7 +617,7 @@
           },
           body: JSON.stringify({
             model: settings.model || "claude-sonnet-4-20250514",
-            max_tokens: 4000,
+            max_tokens: 8000,
             system: LLM_SYSTEM,
             messages: [{ role: "user", content: prompt || "Um carrossel educativo de 8 slides." }],
           }),

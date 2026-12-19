@@ -287,6 +287,130 @@
     ctx.restore()
   }
 
+  const videoPool = new Map()
+  M.videoEl = function videoEl(src) {
+    if (!src) return null
+    let video = videoPool.get(src)
+    if (!video) {
+      video = document.createElement("video")
+      video.crossOrigin = "anonymous"
+      video.playsInline = true
+      video.preload = "auto"
+      video.muted = true
+      video.src = src
+      videoPool.set(src, video)
+    }
+    return video
+  }
+
+  function paintMotion(ctx, kind, w, h, time, pal) {
+    const t = time || 0
+    ctx.save()
+    ctx.fillStyle = "#120e0c"
+    ctx.fillRect(0, 0, w, h)
+    if (kind === "grade") {
+      ctx.strokeStyle = "rgba(240,74,20,.45)"
+      ctx.lineWidth = 1
+      const gap = Math.max(18, w / 18)
+      const shift = (t * 40) % gap
+      for (let x = -gap + shift; x < w + gap; x += gap) {
+        ctx.beginPath()
+        ctx.moveTo(x, 0)
+        ctx.lineTo(x, h)
+        ctx.stroke()
+      }
+      for (let y = -gap + shift; y < h + gap; y += gap) {
+        ctx.beginPath()
+        ctx.moveTo(0, y)
+        ctx.lineTo(w, y)
+        ctx.stroke()
+      }
+      ctx.fillStyle = "#f04a14"
+      ctx.globalAlpha = 0.85
+      ctx.fillRect(w * 0.12, h * 0.18, w * 0.22, 8)
+    } else if (kind === "particulas") {
+      for (let i = 0; i < 36; i++) {
+        const speed = 18 + (i % 5) * 12
+        const x = ((i * 97 + t * speed) % (w + 40)) - 20
+        const y = (i * 53) % h
+        ctx.globalAlpha = 0.25 + (i % 4) * 0.15
+        ctx.fillStyle = i % 3 === 0 ? "#f04a14" : "#f7f4ef"
+        ctx.beginPath()
+        ctx.arc(x, y, 2 + (i % 4), 0, Math.PI * 2)
+        ctx.fill()
+      }
+    } else {
+      const pulse = 0.45 + 0.28 * Math.sin(t * 2.1)
+      rad(ctx, w * 0.5, h * 0.38, w * pulse, (pal && pal.accent) || "#f04a14", 0.85)
+      ctx.fillStyle = "#1a120f"
+      ctx.globalAlpha = 0.9
+      ctx.beginPath()
+      ctx.ellipse(w * 0.5, h * 0.36 + Math.sin(t) * 8, w * 0.2, h * 0.24, 0, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+
+  function textEntrance(env) {
+    const still = { alpha: 1, x: 0, y: 0, scale: 1 }
+    if (!env.opts || !env.opts.animate) return still
+    const kind = (env.project.video && env.project.video.textAnim) || "none"
+    if (kind === "none") return still
+    const t = Math.min(1, Math.max(0, (env.opts.time || 0) / 0.6))
+    const e = 1 - Math.pow(1 - t, 3)
+    if (kind === "slide") return { alpha: e, x: (1 - e) * -42 * env.s, y: 0, scale: 1 }
+    if (kind === "zoom") return { alpha: e, x: 0, y: 0, scale: 0.92 + 0.08 * e }
+    if (kind === "progressive") return { alpha: 0.35 + 0.65 * e, x: 0, y: (1 - e) * 12 * env.s, scale: 1 }
+    return { alpha: e, x: 0, y: (1 - e) * 34 * env.s, scale: 1 }
+  }
+
+  function drawNewsChrome(env) {
+    const video = env.project.video || {}
+    if (env.project.format !== "video" && !video.newsBar && !video.newsBadge) return
+    if (!video.newsBar && !video.newsBadge) return
+    const { ctx, w, s } = env
+    const count = Math.max(1, (env.project.slides || []).length)
+    const index = env.opts.slideIndex || 0
+    const progress = env.opts.progress == null ? 1 : env.opts.progress
+    if (video.newsBar) {
+      const gap = 6 * s
+      const barW = (w - 48 * s - gap * (count - 1)) / count
+      const y = 14 * s
+      for (let i = 0; i < count; i++) {
+        const x = 24 * s + i * (barW + gap)
+        ctx.fillStyle = "rgba(255,255,255,.28)"
+        ctx.fillRect(x, y, barW, 4 * s)
+        const fill = i < index ? 1 : i === index ? progress : 0
+        if (fill > 0) {
+          ctx.fillStyle = "#ffffff"
+          ctx.fillRect(x, y, barW * fill, 4 * s)
+        }
+      }
+    }
+    if (video.newsBadge) {
+      const pulse = 0.45 + 0.55 * Math.abs(Math.sin((env.opts.time || 0) * 5))
+      const label = video.badgeText || "AGORA"
+      ctx.save()
+      ctx.font = "800 " + 14 * s + "px " + M.fontStack("Inter")
+      const tw = ctx.measureText(label).width
+      const x = w - tw - 56 * s
+      const y = 36 * s
+      ctx.fillStyle = "rgba(0,0,0,.45)"
+      roundRect(ctx, x - 16 * s, y - 14 * s, tw + 36 * s, 28 * s, 14 * s)
+      ctx.fill()
+      ctx.fillStyle = "#f04a14"
+      ctx.globalAlpha = pulse
+      ctx.beginPath()
+      ctx.arc(x - 4 * s, y, 4 * s, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.globalAlpha = 1
+      ctx.fillStyle = "#fff"
+      ctx.textBaseline = "middle"
+      ctx.fillText(label, x + 6 * s, y)
+      ctx.restore()
+    }
+  }
+
   function paintPhoto(env, area, rotation, pack) {
     pack = pack || {}
     const media = pack.media || env.slide.media || M.defaultMedia()
@@ -315,7 +439,33 @@
     local.scale(scale, scale)
     local.translate(-box.w / 2, -box.h / 2)
     const photo = pack.img !== undefined ? pack.img : env.img
-    if (photo) {
+    const videoSrc = media.kind === "video" ? media.videoUrl || "" : ""
+    const video = videoSrc && M.videoEl ? M.videoEl(videoSrc) : null
+    if (video) {
+      video.muted = media.muted !== false
+      video.loop = media.loop !== false
+      const rate = Number(media.speed) || 1
+      if (video.playbackRate !== rate) video.playbackRate = rate
+    }
+    let drewVideo = false
+    if (video && video.readyState >= 2) {
+      try {
+        const iw = video.videoWidth || box.w
+        const ih = video.videoHeight || box.h
+        const cover = Math.max(box.w / iw, box.h / ih)
+        const dw = iw * cover
+        const dh = ih * cover
+        local.drawImage(video, (box.w - dw) / 2, (box.h - dh) / 2, dw, dh)
+        drewVideo = true
+      } catch (error) {
+        drewVideo = false
+      }
+    }
+    if (drewVideo) {
+      /* frame do vídeo */
+    } else if ((media.kind === "motion" && media.motion) || (media.kind === "video" && media.motion)) {
+      paintMotion(local, media.motion, box.w, box.h, (env.opts && env.opts.time) || 0, env.pal)
+    } else if (photo) {
       const iw = photo.width
       const ih = photo.height
       const cover = Math.max(box.w / iw, box.h / ih)
@@ -512,6 +662,12 @@
 
     ctx.save()
     ctx.textBaseline = "top"
+    const ent = textEntrance(env)
+    ctx.translate(box.x + box.w / 2, box.y + box.h / 2)
+    ctx.scale(ent.scale, ent.scale)
+    ctx.translate(-(box.x + box.w / 2), -(box.y + box.h / 2))
+    ctx.translate(ent.x, ent.y)
+    ctx.globalAlpha *= ent.alpha
     let wordIndex = 0
     let y = box.y
     lines.forEach((line) => {
@@ -644,17 +800,17 @@
     ctx.fillRect(0, 0, w, h)
   }
 
-  function drawMetaBar(env) {
+  function drawMetaBar(env, color) {
     if (hiddenSlot(env, "bar")) return
     const chrome = chromeOf(env)
     const { ctx, w, s } = env
     const pos = shift(env, "bar", 48 * s, 42 * s)
     ctx.save()
     ctx.font = "600 " + (15 * s) + "px " + M.fontStack("Inter")
-    ctx.fillStyle = "rgba(255,255,255,.94)"
+    ctx.fillStyle = color || "rgba(255,255,255,.94)"
     ctx.textBaseline = "middle"
-    ctx.shadowColor = "rgba(0,0,0,.55)"
-    ctx.shadowBlur = 8 * s
+    ctx.shadowColor = color ? "rgba(0,0,0,0)" : "rgba(0,0,0,.55)"
+    ctx.shadowBlur = color ? 0 : 8 * s
     ctx.textAlign = "left"
     ctx.fillText(chrome.topLeft || "", pos.x, pos.y)
     ctx.textAlign = "center"
@@ -1202,6 +1358,242 @@
     },
   }
 
+  function slideItems(env) {
+    const items = Array.isArray(env.slide.items) ? env.slide.items : []
+    return items.filter((item) => item && (item.label || item.text)).slice(0, 6)
+  }
+
+  function drawSources(env, color) {
+    const raw = String(env.slide.source || "").trim()
+    if (!raw) return
+    const label = /^fontes\s*:/i.test(raw) ? raw : "Fontes: " + raw
+    const { ctx, w, h, s } = env
+    const pos = shift(env, "source", 48 * s, h - 36 * s)
+    ctx.save()
+    ctx.fillStyle = color || "rgba(255,255,255,.62)"
+    ctx.font = "600 " + 16 * s + "px " + M.fontStack("Inter")
+    ctx.textAlign = "left"
+    ctx.textBaseline = "middle"
+    ctx.fillText(label, pos.x, pos.y, w - 96 * s)
+    ctx.restore()
+    env.regions.push({ id: "source", label: "Fontes", x: pos.x, y: pos.y - 16 * s, w: w - 96 * s, h: 32 * s })
+  }
+
+  function itemsOrigin(env, x, y) {
+    return shift(env, "items", x, y)
+  }
+
+  const INNER = {
+    "contexto-escuro"(env) {
+      const { ctx, w, h, s, slide } = env
+      const accent = "#F04E23"
+      ctx.fillStyle = "#0A0A0A"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env)
+      const head = drawMovedText(env, "headline", { x: 56 * s, y: 110 * s, w: w - 112 * s, h: h * 0.2 }, slide.headlineStyle, "#FFFFFF", accent)
+      const mediaY = head.y + head.h + 28 * s
+      const mediaH = Math.max(180 * s, h * 0.34)
+      paintPhoto(env, { x: 56 * s, y: mediaY, w: w - 112 * s, h: mediaH, radius: 22 * s })
+      const metric = String(slide.metric || "").trim()
+      let cursor = mediaY + mediaH + 28 * s
+      if (metric) {
+        const pos = shift(env, "metric", 56 * s, cursor)
+        ctx.save()
+        ctx.fillStyle = accent
+        ctx.font = "800 " + 28 * s + "px " + M.fontStack("Inter")
+        ctx.textBaseline = "top"
+        ctx.fillText(metric, pos.x, pos.y, w - 112 * s)
+        ctx.restore()
+        env.regions.push({ id: "metric", label: "Dado", x: pos.x, y: pos.y, w: w - 112 * s, h: 40 * s })
+        cursor = pos.y + 48 * s
+      }
+      if (slide.body) drawMovedText(env, "body", { x: 56 * s, y: cursor, w: w - 112 * s, h: 90 * s }, slide.bodyStyle, "rgba(255,255,255,.78)", accent)
+      drawSources(env, "rgba(255,255,255,.55)")
+    },
+    "timeline-laranja"(env) {
+      const { ctx, w, h, s, slide } = env
+      ctx.fillStyle = "#F04E23"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env, "#FFFFFF")
+      drawMovedText(env, "headline", { x: 56 * s, y: 120 * s, w: w - 112 * s, h: h * 0.18 }, slide.headlineStyle, "#FFFFFF", "#111111")
+      const items = slideItems(env)
+      const origin = itemsOrigin(env, 48 * s, h * 0.46)
+      const count = Math.max(1, items.length)
+      const gap = 16 * s
+      const col = (w - 96 * s - gap * (count - 1)) / count
+      const lineY = origin.y + 28 * s
+      ctx.save()
+      ctx.strokeStyle = "rgba(255,255,255,.85)"
+      ctx.lineWidth = 3 * s
+      ctx.beginPath()
+      ctx.moveTo(origin.x + 12 * s, lineY)
+      ctx.lineTo(origin.x + (w - 96 * s) - 12 * s, lineY)
+      ctx.stroke()
+      items.forEach((item, index) => {
+        const x = origin.x + index * (col + gap)
+        ctx.fillStyle = "#FFFFFF"
+        ctx.beginPath()
+        ctx.arc(x + col / 2, lineY, 10 * s, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = "#111111"
+        ctx.beginPath()
+        ctx.arc(x + col / 2, lineY, 4 * s, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = "#FFFFFF"
+        ctx.font = "800 " + 28 * s + "px " + M.fontStack("Inter")
+        ctx.textAlign = "center"
+        ctx.textBaseline = "top"
+        ctx.fillText(item.label || "", x + col / 2, lineY + 28 * s, col)
+        ctx.font = "600 " + 18 * s + "px " + M.fontStack("Inter")
+        const words = String(item.text || "").split(/\s+/)
+        let line = ""
+        let y = lineY + 72 * s
+        words.forEach((word) => {
+          const next = line ? line + " " + word : word
+          if (ctx.measureText(next).width > col - 8 * s && line) {
+            ctx.fillText(line, x + col / 2, y, col)
+            line = word
+            y += 24 * s
+          } else line = next
+        })
+        if (line) ctx.fillText(line, x + col / 2, y, col)
+      })
+      ctx.restore()
+      env.regions.push({ id: "items", label: "Marcos", x: origin.x, y: origin.y, w: w - 96 * s, h: h * 0.36 })
+      if (slide.body) drawMovedText(env, "body", { x: 56 * s, y: h * 0.78, w: w - 112 * s, h: 70 * s }, slide.bodyStyle, "#FFFFFF", "#111111")
+      drawSources(env, "rgba(255,255,255,.8)")
+    },
+    "timeline-clara"(env) {
+      const { ctx, w, h, s, slide } = env
+      const accent = "#F04E23"
+      ctx.fillStyle = "#F5F3EE"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env, "#111111")
+      drawMovedText(env, "headline", { x: 56 * s, y: 108 * s, w: w - 112 * s, h: h * 0.16 }, slide.headlineStyle, "#111111", accent)
+      const items = slideItems(env)
+      const origin = itemsOrigin(env, 72 * s, 280 * s)
+      const row = Math.min(150 * s, (h - origin.y - 90 * s) / Math.max(1, items.length))
+      ctx.save()
+      ctx.strokeStyle = accent
+      ctx.lineWidth = 4 * s
+      ctx.beginPath()
+      ctx.moveTo(origin.x + 14 * s, origin.y + 8 * s)
+      ctx.lineTo(origin.x + 14 * s, origin.y + row * Math.max(0, items.length - 1) + 18 * s)
+      ctx.stroke()
+      items.forEach((item, index) => {
+        const y = origin.y + index * row
+        ctx.fillStyle = accent
+        ctx.beginPath()
+        ctx.arc(origin.x + 14 * s, y + 16 * s, 12 * s, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = "#F5F3EE"
+        ctx.beginPath()
+        ctx.arc(origin.x + 14 * s, y + 16 * s, 5 * s, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = "#111111"
+        ctx.font = "800 " + 28 * s + "px " + M.fontStack("Inter")
+        ctx.textAlign = "left"
+        ctx.textBaseline = "top"
+        ctx.fillText(item.label || "", origin.x + 48 * s, y, w - 160 * s)
+        ctx.fillStyle = "#3a342e"
+        ctx.font = "500 " + 22 * s + "px " + M.fontStack("Inter")
+        ctx.fillText(item.text || "", origin.x + 48 * s, y + 40 * s, w - 170 * s)
+      })
+      ctx.restore()
+      env.regions.push({ id: "items", label: "Marcos", x: origin.x, y: origin.y, w: w - 120 * s, h: row * Math.max(1, items.length) })
+      drawSources(env, "rgba(17,17,17,.55)")
+    },
+    "infografico-passos"(env) {
+      const { ctx, w, h, s, slide } = env
+      const accent = "#F04E23"
+      ctx.fillStyle = "#0A0A0A"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env)
+      drawMovedText(env, "headline", { x: 56 * s, y: 108 * s, w: w - 112 * s, h: h * 0.16 }, slide.headlineStyle, "#FFFFFF", accent)
+      const items = slideItems(env)
+      const origin = itemsOrigin(env, 56 * s, 300 * s)
+      const gap = 28 * s
+      const boxW = (w - 112 * s - gap) / 2
+      const boxH = Math.min(220 * s, (h - origin.y - 80 * s - gap) / 2)
+      items.slice(0, 4).forEach((item, index) => {
+        const col = index % 2
+        const row = Math.floor(index / 2)
+        const x = origin.x + col * (boxW + gap)
+        const y = origin.y + row * (boxH + gap)
+        ctx.save()
+        roundRect(ctx, x, y, boxW, boxH, 22 * s)
+        ctx.strokeStyle = "rgba(255,255,255,.18)"
+        ctx.lineWidth = 2 * s
+        ctx.stroke()
+        ctx.fillStyle = accent
+        ctx.font = "800 " + 28 * s + "px " + M.fontStack("Inter")
+        ctx.textAlign = "left"
+        ctx.textBaseline = "top"
+        ctx.fillText(item.label || String(index + 1).padStart(2, "0"), x + 24 * s, y + 24 * s)
+        ctx.fillStyle = "#FFFFFF"
+        ctx.font = "600 " + 24 * s + "px " + M.fontStack("Inter")
+        const words = String(item.text || "").split(/\s+/)
+        let line = ""
+        let ty = y + 78 * s
+        words.forEach((word) => {
+          const next = line ? line + " " + word : word
+          if (ctx.measureText(next).width > boxW - 48 * s && line) {
+            ctx.fillText(line, x + 24 * s, ty)
+            line = word
+            ty += 32 * s
+          } else line = next
+        })
+        if (line) ctx.fillText(line, x + 24 * s, ty)
+        ctx.restore()
+        if (index < Math.min(items.length, 4) - 1) {
+          const ax = col === 0 ? x + boxW + 4 * s : x + boxW / 2
+          const ay = col === 0 ? y + boxH / 2 : y + boxH + 4 * s
+          ctx.save()
+          ctx.fillStyle = accent
+          ctx.beginPath()
+          if (col === 0) {
+            ctx.moveTo(ax, ay - 8 * s)
+            ctx.lineTo(ax + 16 * s, ay)
+            ctx.lineTo(ax, ay + 8 * s)
+          } else {
+            ctx.moveTo(ax - 8 * s, ay)
+            ctx.lineTo(ax, ay + 16 * s)
+            ctx.lineTo(ax + 8 * s, ay)
+          }
+          ctx.closePath()
+          ctx.fill()
+          ctx.restore()
+        }
+      })
+      env.regions.push({ id: "items", label: "Passos", x: origin.x, y: origin.y, w: w - 112 * s, h: boxH * 2 + gap })
+      drawSources(env, "rgba(255,255,255,.55)")
+    },
+    "claro-midia"(env) {
+      const { ctx, w, h, s, slide } = env
+      const accent = "#F04E23"
+      ctx.fillStyle = "#F5F3EE"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env, "#111111")
+      const mediaH = h * (env.short ? 0.34 : 0.4)
+      paintPhoto(env, { x: 56 * s, y: 100 * s, w: w - 112 * s, h: mediaH, radius: 28 * s })
+      const head = drawMovedText(env, "headline", { x: 56 * s, y: 120 * s + mediaH, w: w - 112 * s, h: h * 0.16 }, slide.headlineStyle, "#111111", accent)
+      if (slide.body) drawMovedText(env, "body", { x: 56 * s, y: head.y + head.h + 16 * s, w: w - 140 * s, h: 100 * s }, slide.bodyStyle, "#3a342e", accent)
+      drawSources(env, "rgba(17,17,17,.55)")
+    },
+    "cta-editorial"(env) {
+      const { ctx, w, h, s, slide } = env
+      const orange = slide.ctaTone === "orange"
+      const accent = orange ? "#111111" : "#F04E23"
+      ctx.fillStyle = orange ? "#F04E23" : "#0A0A0A"
+      ctx.fillRect(0, 0, w, h)
+      drawMetaBar(env, "#FFFFFF")
+      const head = drawMovedText(env, "headline", { x: 64 * s, y: h * 0.34, w: w - 128 * s, h: h * 0.24 }, slide.headlineStyle, "#FFFFFF", accent)
+      if (slide.body) drawMovedText(env, "body", { x: 72 * s, y: head.y + head.h + 18 * s, w: w - 144 * s, h: 90 * s }, slide.bodyStyle, "rgba(255,255,255,.86)", accent)
+      drawAuthor(env, 64 * s, h - 120 * s, "#FFFFFF")
+      drawSources(env, "rgba(255,255,255,.7)")
+    },
+  }
+
   M.paint = function paint(ctx, project, slide, w, h, opts) {
     const template = M.templateById(project.templateId)
     const pal = M.resolvePalette(project, slide, template)
@@ -1227,8 +1619,16 @@
     ctx.letterSpacing = "0px"
     ctx.filter = "none"
     ctx.globalAlpha = 1
-    const draw = LAYOUTS[template.id] || LAYOUTS["dark-glow"]
-    draw(env)
+    const layoutId = slide.layoutId || ""
+    const inner = layoutId && layoutId !== "cover" ? INNER[layoutId] : null
+    if (inner) inner(env)
+    else {
+      const draw = LAYOUTS[template.id] || LAYOUTS["dark-glow"]
+      draw(env)
+      const light = template.id === "editorial-card-claro"
+      drawSources(env, light ? "rgba(17,17,17,.55)" : "rgba(255,255,255,.62)")
+    }
+    drawNewsChrome(env)
     ctx.restore()
     return env.regions
   }

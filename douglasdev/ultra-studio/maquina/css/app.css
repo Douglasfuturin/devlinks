@@ -533,6 +533,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .claude-status.is-wait { color: #ffb088; }
 [data-shell="light"] .claude-status.is-on { color: #0e7a32; }
 [data-shell="light"] .claude-status.is-wait { color: #c73512; }
+.item-row { display: grid; gap: 6px; margin: 0 0 10px; }
+.item-row input { width: 100%; border-radius: 12px; border: 1px solid var(--line); background: var(--field); color: var(--ink); padding: 8px 10px; }
+.pexels-results { display: grid; gap: 6px; margin: 8px 0; }
+.pexels-results button { text-align: left; }
 #claude-prompt {
   width: 100%;
   min-height: 88px;

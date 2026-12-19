@@ -37,7 +37,7 @@
         <section class="hero">
           <div class="hero-main">
             <h1>Crie carrosséis que <span>chamam atenção</span></h1>
-            <p>Templates editoriais, estático e vídeo, exportados em PNG, ZIP e WebM direto no navegador.</p>
+            <p>Templates editoriais, carrossel estático ou animado com vídeo da notícia, exportados em PNG, ZIP e vídeo direto no navegador.</p>
             <div class="kpis">
               <article class="kpi"><b>16</b><span>Templates</span></article>
               <article class="kpi cream"><b>4:5</b><span>1:1 • 9:16</span></article>
@@ -110,7 +110,7 @@
           <label>FORMATO
             <select id="format" data-bind="format" aria-label="Formato">
               <option value="static">Carrossel Estático</option>
-              <option value="video">Carrossel em Vídeo</option>
+              <option value="video">Carrossel Animado (Vídeo)</option>
             </select>
           </label>
           <div class="seg" role="group" aria-label="Tema">
@@ -124,10 +124,11 @@
           <div class="export-wrap">
             <button type="button" class="btn btn-go" data-action="export-toggle" aria-expanded="false">Exportar <span class="go" aria-hidden="true">↗</span></button>
             <div id="export-menu" class="export-menu" hidden>
-              <button type="button" data-action="export-png">Baixar Slide Atual (PNG)</button>
-              <button type="button" data-action="export-zip">Baixar Todas as Imagens (ZIP)</button>
-              <button type="button" data-action="export-video">Baixar Carrossel em Vídeo (WebM/MP4)</button>
-              <button type="button" data-action="export-json">Exportar Projeto (.json)</button>
+              <button type="button" data-action="export-png">PNG (slide atual)</button>
+              <button type="button" data-action="export-zip">ZIP (todos os slides)</button>
+              <button type="button" data-action="export-video-slide">Exportar Slide Atual em Vídeo (.webm / .mp4)</button>
+              <button type="button" data-action="export-video">Exportar Vídeo Completo (todos os slides)</button>
+              <button type="button" data-action="export-json">JSON do projeto</button>
               <button type="button" data-action="import-json">Importar Projeto (.json)</button>
             </div>
           </div>
@@ -143,6 +144,10 @@
                 </label>
                 <label class="field"><span>Tema do carrossel</span>
                   <textarea id="prompt" data-bind="prompt" placeholder="Ex: 5 erros de iluminação que destroem seu ambiente"></textarea>
+                </label>
+                <label class="check"><input id="news-enabled" data-bind="news.enabled" type="checkbox" /> Basear em notícia</label>
+                <label class="field"><span>Texto ou resumo da notícia</span>
+                  <textarea id="news-text" data-bind="news.text" placeholder="Cole o resumo da notícia. Cada slide ganha um termo de vídeo."></textarea>
                 </label>
                 <div class="row">
                   <button type="button" class="btn btn-ghost" data-action="reheadline">Refazer Headline</button>
@@ -210,8 +215,27 @@
                   <button type="button" data-action="text-target" data-target="headline">Headline</button>
                   <button type="button" data-action="text-target" data-target="body">Corpo</button>
                 </div>
+                <label class="field"><span>Layout deste slide</span>
+                  <select id="slide-layout" aria-label="Layout deste slide"></select>
+                </label>
+                <label class="field" id="cta-tone-wrap" hidden><span>Fundo do CTA</span>
+                  <select id="cta-tone">
+                    <option value="dark">Escuro</option>
+                    <option value="orange">Laranja</option>
+                  </select>
+                </label>
                 <label class="field"><span>Headline</span><textarea id="text-headline" data-bind="slide.headline"></textarea></label>
                 <label class="field"><span>Subtítulo / corpo</span><textarea id="text-body" data-bind="slide.body"></textarea></label>
+                <label class="field" id="metric-wrap" hidden><span>Dado / métrica</span><input id="slide-metric" type="text" /></label>
+                <label class="field"><span>Fontes (rodapé)</span><input id="slide-source" type="text" placeholder="Fontes: ..." /></label>
+                <div id="slide-items" hidden>
+                  <p class="inline-label">MARCOS / PASSOS</p>
+                  <div id="item-list"></div>
+                  <div class="row">
+                    <button type="button" class="btn btn-ghost" data-action="item-add">Adicionar item</button>
+                    <button type="button" class="btn btn-ghost" data-action="item-remove">Remover item</button>
+                  </div>
+                </div>
                 <p class="inline-label">DESTAQUE DE PALAVRA</p>
                 <div id="chips" class="chips"></div>
                 <label class="field"><span>Família tipográfica</span><select id="text-font" data-bind="style.font"></select></label>
@@ -243,6 +267,9 @@
                     <option value="author">Autor</option>
                     <option value="bar">Barra Topo</option>
                     <option value="split">Divisão Split</option>
+                    <option value="items">Marcos / Passos</option>
+                    <option value="source">Fontes</option>
+                    <option value="metric">Dado</option>
                   </select>
                 </label>
                 <label class="check"><input id="pos-visible" type="checkbox" checked /> Mostrar elemento</label>
@@ -280,8 +307,54 @@
             <section class="acc" id="acc-media">
               <button type="button" class="acc-head" data-action="acc" data-acc="acc-media">MÍDIA <span>▾</span></button>
               <div class="acc-body">
+                <div class="seg" id="media-side">
+                  <button type="button" data-action="media-side" data-side="a">Mídia esquerda</button>
+                  <button type="button" data-action="media-side" data-side="b">Mídia direita</button>
+                </div>
+                <div class="seg" id="media-kind">
+                  <button type="button" data-action="media-kind" data-kind="photo">Foto</button>
+                  <button type="button" data-action="media-kind" data-kind="video">Vídeo</button>
+                </div>
+                <p class="help" id="media-side-label">Mídia do slide. No Split, Foto esquerda e Foto direita ficam independentes.</p>
                 <button type="button" class="btn btn-ghost" data-action="swap-photo">Enviar foto</button>
                 <input id="photo-file" type="file" accept="image/*" hidden />
+                <button type="button" class="btn btn-ghost" data-action="upload-video">Enviar vídeo</button>
+                <input id="video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden />
+                <label class="field"><span>URL direta do vídeo</span>
+                  <input id="video-url" type="url" placeholder="https://.../clip.mp4" />
+                </label>
+                <button type="button" class="btn btn-ghost" data-action="use-video-url">Usar esta URL</button>
+                <label class="field"><span>Busca de vídeo da notícia</span>
+                  <input id="video-query" type="text" />
+                </label>
+                <label class="field"><span>Chave Pexels (opcional)</span>
+                  <input id="pexels-key" type="password" autocomplete="off" placeholder="Fica só neste navegador" />
+                </label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="pexels-search">Buscar no Pexels</button>
+                  <button type="button" class="btn btn-ghost" data-action="open-pexels">Abrir Pexels</button>
+                  <button type="button" class="btn btn-ghost" data-action="open-pixabay">Abrir Pixabay</button>
+                </div>
+                <div id="pexels-results" class="pexels-results"></div>
+                <p class="inline-label">FUNDOS EM MOVIMENTO</p>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="pulso">Pulso Editorial</button>
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="grade">Grade Notícia</button>
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="particulas">Partículas Quentes</button>
+                </div>
+                <label class="field"><span>Início do corte (s) <output id="out-trim"></output></span><input id="clip-trim" data-bind="media.trimStart" type="range" min="0" max="20" step="0.1" /></label>
+                <label class="field"><span>Duração do slide (s) <output id="out-clip"></output></span><input id="clip-duration" data-bind="media.clipDuration" type="range" min="1.5" max="8" step="0.1" /></label>
+                <label class="field"><span>Velocidade</span>
+                  <select id="clip-speed" data-bind="media.speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1">1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                  </select>
+                </label>
+                <label class="check"><input id="clip-loop" data-bind="media.loop" type="checkbox" /> Loop</label>
+                <label class="check"><input id="clip-muted" data-bind="media.muted" type="checkbox" /> Mudo</label>
                 <div id="gallery" class="gallery" style="margin:8px 0"></div>
                 <div class="row">
                   <button type="button" class="btn btn-ghost" data-action="remove-photo">Remover foto</button>
@@ -329,15 +402,31 @@
               <button type="button" class="acc-head" data-action="acc" data-acc="acc-video">VÍDEO &amp; ANIMAÇÃO <span>▾</span></button>
               <div class="acc-body">
                 <label class="field"><span>Duração por slide <output id="out-dur"></output></span><input id="video-duration" data-bind="video.duration" type="range" min="1.5" max="6" step="0.1" /></label>
-                <label class="field"><span>Transição</span>
-                  <select id="video-transition" data-bind="video.transition">
-                    <option value="slide">Slide horizontal</option>
-                    <option value="fade">Fade suave</option>
-                    <option value="kenburns">Zoom Ken Burns</option>
-                    <option value="cut">Corte dinâmico</option>
+                <label class="field"><span>Animação de entrada do texto</span>
+                  <select id="text-anim" data-bind="video.textAnim">
+                    <option value="rise">Subida Suave</option>
+                    <option value="slide">Slide Lateral</option>
+                    <option value="zoom">Zoom Editorial</option>
+                    <option value="progressive">Destaque Progressivo</option>
+                    <option value="none">Sem animação</option>
                   </select>
                 </label>
-                <p class="help">FPS 30. A exportação usa o canvas real.</p>
+                <label class="field"><span>Transição entre slides</span>
+                  <select id="video-transition" data-bind="video.transition">
+                    <option value="fade">Crossfade</option>
+                    <option value="slide">Deslizar</option>
+                    <option value="kenburns">Zoom Suave</option>
+                    <option value="cut">Corte Seco</option>
+                  </select>
+                </label>
+                <label class="check"><input id="news-bar" data-bind="video.newsBar" type="checkbox" /> Barra de progresso da notícia</label>
+                <label class="check"><input id="news-badge" data-bind="video.newsBadge" type="checkbox" /> Selo pulsante</label>
+                <label class="field"><span>Texto do selo</span><input id="badge-text" data-bind="video.badgeText" type="text" placeholder="AGORA" /></label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" id="video-play" data-action="video-toggle">▶ Play</button>
+                  <button type="button" class="btn btn-ghost" data-action="video-all">Tocar todos</button>
+                </div>
+                <p class="help">O preview e a exportação rodam a 30fps no canvas, com o vídeo do slide e a animação do texto.</p>
                 <button type="button" class="btn btn-ghost" data-action="pick-audio">Escolher trilha</button>
                 <input id="audio-file" type="file" accept="audio/mpeg,audio/wav,audio/mp3,audio/*" hidden />
                 <p class="help" id="audio-name">Sem trilha</p>
@@ -394,6 +483,11 @@
         <div class="modal-foot">
           <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
           <input id="modal-name" type="text" placeholder="Falta dar nome ao carrossel" aria-label="Nome do carrossel" />
+          <div class="seg" id="modal-format">
+            <button type="button" class="on" data-action="modal-format" data-format="static">Estático</button>
+            <button type="button" data-action="modal-format" data-format="video">Carrossel Animado (Vídeo)</button>
+          </div>
+          <button type="button" class="btn btn-ghost" data-action="news-animated">Notícia Animada (com Vídeo)</button>
           <button type="button" class="btn btn-go" id="create-btn" data-action="create" disabled>Criar Carrossel <span class="go" aria-hidden="true">↗</span></button>
         </div>
       </div>

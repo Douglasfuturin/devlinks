@@ -15,6 +15,10 @@
     modalCat: "TODOS OS TEMAS",
     modalQuery: "",
     modalTemplate: null,
+    modalFormat: "static",
+    mediaSide: "a",
+    playing: false,
+    raf: 0,
     textTarget: "headline",
     selection: null,
     zoom: "fit",
@@ -104,13 +108,18 @@
     return {
       id: uid(),
       role: copy.role || "point",
+      layoutId: copy.layout || copy.layoutId || "",
       kicker: copy.kicker || String(index + 1).padStart(2, "0"),
       headline: copy.headline || "",
       highlight: copy.highlight || "",
       body: copy.body || "",
-      headlineStyle: M.textStyle(pack.headline),
-      bodyStyle: M.textStyle(pack.body),
-      media: M.defaultMedia(),
+      metric: copy.metric || "",
+      source: copy.source || "",
+      ctaTone: copy.ctaTone === "orange" ? "orange" : "dark",
+      items: Array.isArray(copy.items) ? JSON.parse(JSON.stringify(copy.items)) : [],
+      headlineStyle: M.textStyle(copy.layout && copy.layout !== "cover" ? { font: "Inter", size: 48, weight: 800, tracking: -1.2, lineHeight: 1.06 } : pack.headline),
+      bodyStyle: M.textStyle(copy.layout && copy.layout !== "cover" ? { font: "Inter", size: 24, bold: false, weight: 500, tracking: 0, lineHeight: 1.35 } : pack.body),
+      media: Object.assign(M.defaultMedia(), { videoQuery: copy.videoQuery || (M.suggestQuery ? M.suggestQuery(copy.headline || "") : "") }),
       mediaB: M.defaultMedia(),
       colors: { bg: "", overlay: "", overlayOpacity: null, texture: "", touched: false },
       chrome: Object.assign({
@@ -153,7 +162,8 @@
       },
       prompt: template.prompt,
       nonce: 0,
-      video: { duration: 2.8, transition: "slide", fps: 30, audio: "", audioName: "" },
+      video: { duration: 4, transition: "fade", fps: 30, audio: "", audioName: "", textAnim: "rise", newsBar: false, newsBadge: false, badgeText: "AGORA" },
+      news: { enabled: false, text: "" },
       slides: template.sample.map((copy, index) => makeSlide(template, copy, index)),
     }
   }
@@ -174,6 +184,14 @@
         slide.chrome.pill = result.pill
         slide.chrome.category = result.pill
       }
+      const copy = result.slides[item.slides.indexOf(slide)]
+      if (!copy) return
+      if (copy.layout) slide.layoutId = copy.layout
+      if (copy.metric) slide.metric = copy.metric
+      if (copy.source) slide.source = copy.source
+      if (copy.ctaTone) slide.ctaTone = copy.ctaTone
+      if (Array.isArray(copy.items) && copy.items.length) slide.items = JSON.parse(JSON.stringify(copy.items))
+      if (copy.videoQuery && slide.media) slide.media.videoQuery = copy.videoQuery
     })
     item.updatedAt = Date.now()
     state.slideIndex = 0
@@ -396,6 +414,18 @@
     const item = makeProject(template, (name || "").trim() || template.name)
     state.data.projects.unshift(item)
     state.data.seeded = true
+    if (state.newsStart) {
+      state.newsStart = false
+      armNews(item)
+    } else if (state.modalFormat === "video") {
+      item.format = "video"
+      const motions = ["pulso", "grade", "particulas"]
+      item.slides.forEach((slide, index) => {
+        slide.media.kind = "motion"
+        slide.media.motion = motions[index % motions.length]
+        slide.media.videoQuery = M.suggestQuery(slide.headline)
+      })
+    }
     save()
     closeModal()
     openEditor(item.id)
@@ -420,6 +450,15 @@
       option.textContent = item.label
       font.appendChild(option)
     })
+    const layoutSelect = document.getElementById("slide-layout")
+    if (layoutSelect && M.SLIDE_LAYOUTS) {
+      M.SLIDE_LAYOUTS.forEach((item) => {
+        const option = document.createElement("option")
+        option.value = item.id
+        option.textContent = item.label
+        layoutSelect.appendChild(option)
+      })
+    }
     const select = document.getElementById("editor-template")
     M.TEMPLATES.forEach((item) => {
       const option = document.createElement("option")
@@ -491,6 +530,31 @@
     setBind("media.padTop", slide.media.padTop)
     setBind("media.padBottom", slide.media.padBottom)
     setBind("media.radius", slide.media.radius)
+    const media = Object.assign(M.defaultMedia(), state.mediaSide === "b" ? slide.mediaB || {} : slide.media || {})
+    setControl("video-query", media.videoQuery || "")
+    setControl("video-url", String(media.videoUrl || "").indexOf("http") === 0 ? media.videoUrl : "")
+    setControl("clip-trim", media.trimStart || 0)
+    setControl("clip-duration", media.clipDuration || 4)
+    setControl("clip-speed", String(media.speed || 1))
+    setControl("clip-loop", media.loop !== false)
+    setControl("clip-muted", media.muted !== false)
+    setControl("text-anim", item.video.textAnim || "rise")
+    setControl("news-bar", Boolean(item.video.newsBar))
+    setControl("news-badge", Boolean(item.video.newsBadge))
+    setControl("badge-text", item.video.badgeText || "AGORA")
+    setControl("news-enabled", Boolean(item.news && item.news.enabled))
+    setControl("news-text", (item.news && item.news.text) || "")
+    document.querySelectorAll("#media-kind button").forEach((button) => {
+      const kind = media.kind === "motion" ? "video" : media.kind || "photo"
+      button.classList.toggle("on", button.dataset.kind === kind)
+    })
+    document.querySelectorAll("#media-side button").forEach((button) => {
+      button.classList.toggle("on", button.dataset.side === (state.mediaSide === "b" ? "b" : "a"))
+    })
+    const trimOut = document.getElementById("out-trim")
+    const clipOut = document.getElementById("out-clip")
+    if (trimOut) trimOut.textContent = Number(media.trimStart || 0).toFixed(1)
+    if (clipOut) clipOut.textContent = Number(media.clipDuration || 4).toFixed(1)
     setControl("color-bg", slide.colors.bg || pal.bg)
     setControl("color-overlay", slide.colors.overlay || "")
     setControl("color-op", slide.colors.overlayOpacity == null ? template.overlayOpacity || 0 : slide.colors.overlayOpacity)
@@ -518,6 +582,7 @@
     const ratio = M.RATIOS[item.ratio]
     document.getElementById("dims").textContent = ratio.w + "×" + ratio.h
     renderChips()
+    syncSlideLayout()
     syncPosition()
     const mediaOn = state.selection === "media"
     document.getElementById("media-float").hidden = !mediaOn
@@ -610,6 +675,8 @@
     const token = ++state.paintToken
     const result = await M.paintCanvas(document.getElementById("stage-canvas"), item, slide, {
       scale: 1,
+      slideIndex: state.slideIndex,
+      progress: 1,
       isLast: state.slideIndex === item.slides.length - 1,
     })
     if (token !== state.paintToken) return
@@ -626,7 +693,7 @@
     const canvases = [...document.querySelectorAll("#thumbs canvas")]
     for (let i = 0; i < item.slides.length; i++) {
       if (!canvases[i]) break
-      await M.paintCanvas(canvases[i], item, item.slides[i], { scale: 0.12, isLast: i === item.slides.length - 1 })
+      await M.paintCanvas(canvases[i], item, item.slides[i], { scale: 0.12, slideIndex: i, progress: 1, isLast: i === item.slides.length - 1 })
     }
   }
 
@@ -654,11 +721,63 @@
     else renderLists()
   }
 
+  function syncSlideLayout() {
+    const slide = currentSlide()
+    if (!slide) return
+    const layout = slide.layoutId || "cover"
+    setControl("slide-layout", layout)
+    setControl("slide-source", slide.source || "")
+    setControl("slide-metric", slide.metric || "")
+    setControl("cta-tone", slide.ctaTone || "dark")
+    const metricWrap = document.getElementById("metric-wrap")
+    const toneWrap = document.getElementById("cta-tone-wrap")
+    const itemsBox = document.getElementById("slide-items")
+    if (metricWrap) metricWrap.hidden = layout !== "contexto-escuro"
+    if (toneWrap) toneWrap.hidden = layout !== "cta-editorial"
+    const needsItems = layout === "timeline-laranja" || layout === "timeline-clara" || layout === "infografico-passos"
+    if (itemsBox) itemsBox.hidden = !needsItems
+    const list = document.getElementById("item-list")
+    if (!list || !needsItems || list.contains(document.activeElement)) return
+    list.innerHTML = ""
+    ;(slide.items || []).forEach((entry, index) => {
+      const row = document.createElement("div")
+      row.className = "item-row"
+      row.innerHTML =
+        '<input data-item-index="' + index + '" data-item-key="label" value="' + escapeHtml(entry.label || "") + '" placeholder="Rótulo / ano" />' +
+        '<input data-item-index="' + index + '" data-item-key="text" value="' + escapeHtml(entry.text || "") + '" placeholder="Texto curto" />'
+      list.appendChild(row)
+    })
+  }
+
   function onField(event) {
     const el = event.target
-    if (!(el instanceof HTMLElement) || !el.dataset.bind) return
+    if (!(el instanceof HTMLElement)) return
     const item = project()
     const slide = currentSlide()
+    if (slide && el.dataset.itemIndex != null) {
+      const entry = slide.items && slide.items[Number(el.dataset.itemIndex)]
+      if (!entry) return
+      entry[el.dataset.itemKey] = el.value
+      scheduleSave()
+      paintMain()
+      return
+    }
+    if (slide && (el.id === "slide-source" || el.id === "slide-metric" || el.id === "cta-tone" || el.id === "slide-layout")) {
+      if (el.id === "slide-source") slide.source = el.value
+      if (el.id === "slide-metric") slide.metric = el.value
+      if (el.id === "cta-tone") slide.ctaTone = el.value === "orange" ? "orange" : "dark"
+      if (el.id === "slide-layout") {
+        slide.layoutId = el.value
+        if ((el.value === "timeline-laranja" || el.value === "timeline-clara" || el.value === "infografico-passos") && !(slide.items && slide.items.length)) {
+          slide.items = M.defaultItems(el.value)
+        }
+      }
+      scheduleSave()
+      syncSlideLayout()
+      paintMain()
+      return
+    }
+    if (!el.dataset.bind) return
     if (!item || !slide) return
     const path = el.dataset.bind
     let value = el.type === "checkbox" ? el.checked : el.value
@@ -678,7 +797,10 @@
       if (key === "color") style.customColor = true
     } else if (path.indexOf("media.") === 0) {
       const target = state.mediaSide === "b" ? slide.mediaB || (slide.mediaB = M.defaultMedia()) : slide.media
-      target[path.slice(6)] = Number(value)
+      const key = path.slice(6)
+      if (el.type === "checkbox") target[key] = el.checked
+      else if (el.type === "range" || key === "speed" || key === "trimStart" || key === "clipDuration") target[key] = Number(value)
+      else target[key] = value
     }
     else if (path.indexOf("colors.") === 0) {
       const key = path.slice(7)
@@ -690,7 +812,11 @@
       }
     } else if (path.indexOf("video.") === 0) {
       const key = path.slice(6)
-      item.video[key] = el.type === "range" ? Number(value) : value
+      item.video[key] = el.type === "checkbox" ? el.checked : el.type === "range" ? Number(value) : value
+    } else if (path.indexOf("news.") === 0) {
+      item.news = item.news || { enabled: false, text: "" }
+      const key = path.slice(5)
+      item.news[key] = el.type === "checkbox" ? el.checked : value
     }
     item.updatedAt = Date.now()
     if (path === "style.size") document.getElementById("out-size").textContent = Math.round(Number(value))
@@ -735,10 +861,24 @@
         }
       }
       if (!result) {
-        result = M.produceLocal(item.prompt, item.nonce || 0)
+        const basis = item.news && item.news.enabled && item.news.text ? item.news.text : item.prompt
+        result = M.produceLocal(basis, item.nonce || 0)
         toast("8 slides prontos")
       }
       applyGenerated(item, result)
+      if (item.format === "video" || (item.news && item.news.enabled)) {
+        item.format = "video"
+        if (item.news && item.news.enabled) {
+          item.video.newsBar = true
+          item.video.newsBadge = true
+        }
+        const motions = ["pulso", "grade", "particulas"]
+        item.slides.forEach((slide, index) => {
+          slide.media.kind = slide.media.videoUrl ? "video" : "motion"
+          slide.media.motion = slide.media.videoUrl ? "" : motions[index % motions.length]
+          if (!slide.media.videoQuery) slide.media.videoQuery = M.suggestQuery(slide.headline)
+        })
+      }
       save()
       ensureThumbs(true)
       syncForm()
@@ -747,6 +887,39 @@
       button.disabled = false
       button.innerHTML = 'Produzir <span class="go" aria-hidden="true">↗</span>'
     }
+  }
+
+  function targetMedia() {
+    const slide = currentSlide()
+    if (!slide) return null
+    if (state.mediaSide === "b") {
+      slide.mediaB = Object.assign(M.defaultMedia(), slide.mediaB || {})
+      return slide.mediaB
+    }
+    slide.media = Object.assign(M.defaultMedia(), slide.media || {})
+    return slide.media
+  }
+
+  function armNews(item) {
+    item.format = "video"
+    item.video = Object.assign(item.video, {
+      textAnim: "rise",
+      transition: "fade",
+      newsBar: true,
+      newsBadge: true,
+      badgeText: "NOTÍCIA",
+      duration: 4,
+    })
+    item.news = { enabled: true, text: item.prompt || "" }
+    const motions = ["pulso", "grade", "particulas"]
+    item.slides.forEach((slide, index) => {
+      slide.media = Object.assign(M.defaultMedia(), slide.media, {
+        kind: "motion",
+        motion: motions[index % motions.length],
+        clipDuration: 4,
+        videoQuery: M.suggestQuery(slide.headline),
+      })
+    })
   }
 
   function layoutNode(slide, id) {
@@ -967,6 +1140,251 @@
     box.style.height = Math.max(48, region.h * sy) + "px"
     box.value = state.selection === "body" ? slide.body : slide.headline
     box.focus()
+  }
+
+  function stopPlayback() {
+    state.playing = false
+    if (state.raf) cancelAnimationFrame(state.raf)
+    const button = document.getElementById("video-play")
+    if (button) button.textContent = "▶ Play"
+  }
+
+  function snapshotCanvas(source) {
+    const copy = document.createElement("canvas")
+    copy.width = source.width
+    copy.height = source.height
+    copy.getContext("2d").drawImage(source, 0, 0)
+    return copy
+  }
+
+  function blendTransition(ctx, current, previous, kind, time, w, h) {
+    if (!previous || kind === "cut" || time >= 0.45) return
+    const e = 1 - Math.pow(1 - Math.min(1, time / 0.45), 3)
+    const shot = snapshotCanvas(current)
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.globalAlpha = 1
+    if (kind === "slide") {
+      ctx.drawImage(previous, -e * w, 0, w, h)
+      ctx.drawImage(shot, (1 - e) * w, 0, w, h)
+    } else if (kind === "kenburns") {
+      ctx.drawImage(previous, 0, 0, w, h)
+      const sc = 1.08 - 0.08 * e
+      ctx.globalAlpha = e
+      ctx.drawImage(shot, (w - w * sc) / 2, (h - h * sc) / 2, w * sc, h * sc)
+    } else {
+      ctx.drawImage(previous, 0, 0, w, h)
+      ctx.globalAlpha = e
+      ctx.drawImage(shot, 0, 0, w, h)
+    }
+    ctx.restore()
+  }
+
+  function togglePlayback(all) {
+    if (state.playing) {
+      stopPlayback()
+      return
+    }
+    const item = project()
+    const slide = currentSlide()
+    if (!item || !slide) return
+    state.playing = true
+    state.playAll = all
+    state.playOrigin = performance.now()
+    const button = document.getElementById("video-play")
+    if (button) button.textContent = "⏸ Pausar"
+    const cache = new Map()
+    let busy = false
+    let previous = null
+    const tick = async (now) => {
+      if (!state.playing) return
+      if (busy) {
+        state.raf = requestAnimationFrame(tick)
+        return
+      }
+      busy = true
+      const current = project()
+      const activeBefore = current && current.slides[state.slideIndex]
+      if (!current || !activeBefore) {
+        busy = false
+        stopPlayback()
+        return
+      }
+      const clip = (activeBefore.media && activeBefore.media.clipDuration) || current.video.duration || 4
+      const time = (now - state.playOrigin) / 1000
+      if (time >= clip) {
+        const canvasNow = document.getElementById("stage-canvas")
+        if (state.playAll && state.slideIndex < current.slides.length - 1 && canvasNow.width) previous = snapshotCanvas(canvasNow)
+        if (state.playAll && state.slideIndex < current.slides.length - 1) {
+          state.slideIndex += 1
+          state.playOrigin = now
+          ensureThumbs(false)
+          syncForm()
+        } else {
+          busy = false
+          stopPlayback()
+          return
+        }
+      }
+      const active = current.slides[state.slideIndex]
+      const src = active.media && active.media.kind === "video" ? active.media.videoUrl : ""
+      if (src && M.videoEl) {
+        const video = M.videoEl(src)
+        if (video.paused) video.play().catch(function () {})
+      }
+      if (!cache.has(active.id)) {
+        cache.set(active.id, {
+          img: await M.loadImage(active.media && active.media.src),
+          imgB: await M.loadImage(active.mediaB && active.mediaB.src),
+          avatar: await M.loadImage(current.brand && current.brand.avatar),
+        })
+      }
+      if (!state.playing) {
+        busy = false
+        return
+      }
+      const loaded = cache.get(active.id)
+      const ratio = M.RATIOS[current.ratio]
+      const canvas = document.getElementById("stage-canvas")
+      const ctx = canvas.getContext("2d")
+      const live = Math.max(0, (performance.now() - state.playOrigin) / 1000)
+      ctx.setTransform(1, 0, 0, 1, 0, 0)
+      M.paint(ctx, current, active, ratio.w, ratio.h, {
+        img: loaded.img,
+        imgB: loaded.imgB,
+        avatar: loaded.avatar,
+        animate: true,
+        time: live,
+        progress: Math.min(1, live / clip),
+        slideIndex: state.slideIndex,
+        isLast: state.slideIndex === current.slides.length - 1,
+      })
+      if (previous && state.slideIndex > 0) blendTransition(ctx, canvas, previous, (current.video && current.video.transition) || "fade", live, ratio.w, ratio.h)
+      busy = false
+      if (state.playing) state.raf = requestAnimationFrame(tick)
+    }
+    state.raf = requestAnimationFrame(tick)
+  }
+
+  function recorderMime() {
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"]
+    return types.find((type) => window.MediaRecorder && MediaRecorder.isTypeSupported(type)) || "video/webm"
+  }
+
+  async function recordAnimated(indexes) {
+    const item = project()
+    if (!item || typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+      toast("Este navegador não grava vídeo no canvas.")
+      return null
+    }
+    showJob("Renderizando vídeo")
+    const ratio = M.RATIOS[item.ratio]
+    const canvas = document.createElement("canvas")
+    canvas.width = ratio.w
+    canvas.height = ratio.h
+    canvas.style.cssText = "position:fixed;left:-9000px;top:0"
+    document.body.appendChild(canvas)
+    const ctx = canvas.getContext("2d")
+    const mime = recorderMime()
+    const stream = canvas.captureStream(30)
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 5000000 })
+    const chunks = []
+    rec.ondataavailable = (event) => { if (event.data && event.data.size) chunks.push(event.data) }
+    const stopped = new Promise((resolve) => { rec.onstop = resolve })
+    const plans = indexes.map((index) => {
+      const slide = item.slides[index]
+      const dur = (slide.media && slide.media.clipDuration) || item.video.duration || 4
+      return { index, frames: Math.max(8, Math.round(dur * 30)), dur }
+    })
+    const total = plans.reduce((sum, plan) => sum + plan.frames, 0)
+    let frame = 0
+    let previous = null
+    rec.start(200)
+    for (const plan of plans) {
+      const slide = item.slides[plan.index]
+      const img = await M.loadImage(slide.media && slide.media.src)
+      const imgB = await M.loadImage(slide.mediaB && slide.mediaB.src)
+      const avatar = await M.loadImage(item.brand && item.brand.avatar)
+      const src = slide.media && slide.media.kind === "video" ? slide.media.videoUrl : ""
+      const video = src && M.videoEl ? M.videoEl(src) : null
+      if (video && video.readyState < 2) {
+        await new Promise((resolve) => {
+          const done = () => { video.removeEventListener("loadeddata", done); resolve() }
+          video.addEventListener("loadeddata", done)
+          setTimeout(done, 2500)
+        })
+      }
+      if (video) {
+        video.muted = slide.media.muted !== false
+        video.playbackRate = Number(slide.media.speed) || 1
+        try { video.currentTime = slide.media.trimStart || 0 } catch (error) {}
+        video.play().catch(function () {})
+      }
+      for (let f = 0; f < plan.frames; f++) {
+        const time = f / 30
+        ctx.setTransform(1, 0, 0, 1, 0, 0)
+        M.paint(ctx, item, slide, ratio.w, ratio.h, {
+          img, imgB, avatar,
+          animate: true,
+          time,
+          progress: (f + 1) / plan.frames,
+          slideIndex: plan.index,
+          isLast: plan.index === item.slides.length - 1,
+        })
+        if (previous && plans.length > 1) blendTransition(ctx, canvas, previous, (item.video && item.video.transition) || "fade", time, ratio.w, ratio.h)
+        frame += 1
+        if (frame % 6 === 0) setJob(frame / total, "Renderizando vídeo")
+        await frameWait()
+      }
+      previous = snapshotCanvas(canvas)
+      if (video) video.pause()
+    }
+    await sleep(160)
+    rec.stop()
+    await stopped
+    stream.getTracks().forEach((track) => track.stop())
+    canvas.remove()
+    const type = mime.indexOf("mp4") >= 0 ? "video/mp4" : "video/webm"
+    const blob = new Blob(chunks, { type })
+    if (!blob.size) throw new Error("Vídeo vazio")
+    const name = slug(item.name) + (indexes.length === 1 ? "-slide-" + String(indexes[0] + 1).padStart(2, "0") : "") + (type === "video/mp4" ? ".mp4" : ".webm")
+    download(blob, name)
+    hideJob()
+    toast(indexes.length === 1 ? "Vídeo do slide pronto" : "Vídeo completo pronto")
+    return blob
+  }
+
+  async function searchPexels() {
+    const key = document.getElementById("pexels-key").value.trim()
+    try { localStorage.setItem("ultra.maquina.pexels", key) } catch (error) {}
+    const query = document.getElementById("video-query").value.trim() || "news"
+    if (!key) {
+      toast("Sem chave do Pexels. Abra a busca no site e baixe o clipe.")
+      return
+    }
+    const host = document.getElementById("pexels-results")
+    host.innerHTML = ""
+    try {
+      const response = await fetch("https://api.pexels.com/videos/search?query=" + encodeURIComponent(query) + "&per_page=6&orientation=portrait", {
+        headers: { Authorization: key },
+      })
+      const payload = await response.json()
+      if (!response.ok) throw new Error((payload && payload.error) || "O Pexels recusou a busca.")
+      ;(payload.videos || []).forEach((video) => {
+        const file = (video.video_files || []).find((item) => item.file_type === "video/mp4") || (video.video_files || [])[0]
+        if (!file) return
+        const button = document.createElement("button")
+        button.type = "button"
+        button.className = "btn btn-ghost"
+        button.dataset.action = "pexels-use"
+        button.dataset.src = file.link
+        button.textContent = ((video.user && video.user.name) || "Clipe") + " · " + Math.round(video.duration || 0) + "s"
+        host.appendChild(button)
+      })
+      if (!host.children.length) toast("Nenhum clipe encontrado para esse termo.")
+    } catch (error) {
+      toast((error && error.message) || "Não consegui buscar no Pexels.")
+    }
   }
 
   async function blobOf(slide, index, total) {
@@ -1334,6 +1752,8 @@
       toast("Posições resetadas")
     } else if (action === "upload-left" || action === "upload-right") {
       state.splitSide = action === "upload-right" ? "right" : "left"
+      state.mediaSide = action === "upload-right" ? "b" : "a"
+      syncForm()
       document.getElementById("split-file").click()
     } else if (action === "pick-photo") {
       currentSlide().media.src = el.dataset.src
@@ -1408,9 +1828,18 @@
       ensureThumbs(false)
       syncForm()
       paintMain()
+    } else if (action === "item-add" || action === "item-remove") {
+      const slide = currentSlide()
+      if (!slide) return
+      slide.items = slide.items || []
+      if (action === "item-add" && slide.items.length < 6) slide.items.push({ label: "", text: "" })
+      if (action === "item-remove" && slide.items.length > 1) slide.items.pop()
+      scheduleSave()
+      syncSlideLayout()
+      paintMain()
     } else if (action === "add-slide") {
       const template = M.templateById(item.templateId)
-      const copy = { role: "point", kicker: String(item.slides.length + 1).padStart(2, "0"), headline: "Novo ponto do carrossel", highlight: "ponto", body: "Desenvolva este quadro com um exemplo concreto." }
+      const copy = { role: "point", layout: "contexto-escuro", kicker: String(item.slides.length + 1).padStart(2, "0"), headline: "Novo ponto do carrossel", highlight: "ponto", body: "Desenvolva este quadro com um exemplo concreto." }
       item.slides.push(makeSlide(template, copy, item.slides.length))
       state.slideIndex = item.slides.length - 1
       scheduleSave()
@@ -1464,6 +1893,68 @@
       const menu = document.getElementById("export-menu")
       menu.hidden = !menu.hidden
       el.setAttribute("aria-expanded", menu.hidden ? "false" : "true")
+    } else if (action === "modal-format") {
+      state.modalFormat = el.dataset.format === "video" ? "video" : "static"
+      document.querySelectorAll("#modal-format button").forEach((button) => {
+        button.classList.toggle("on", button.dataset.format === state.modalFormat)
+      })
+    } else if (action === "media-side") {
+      state.mediaSide = el.dataset.side === "b" ? "b" : "a"
+      syncForm()
+      paintMain()
+    } else if (action === "media-kind") {
+      const media = targetMedia()
+      if (!media) return
+      media.kind = el.dataset.kind
+      if (media.kind === "photo") media.motion = ""
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "upload-video") document.getElementById("video-file").click()
+    else if (action === "use-video-url") {
+      const media = targetMedia()
+      const url = document.getElementById("video-url").value.trim()
+      if (!media || !url) return
+      media.kind = "video"
+      media.videoUrl = url
+      media.motion = ""
+      scheduleSave()
+      paintMain()
+      toast("Vídeo da URL aplicado neste slide")
+    } else if (action === "motion") {
+      const media = targetMedia()
+      if (!media) return
+      media.kind = "motion"
+      media.motion = el.dataset.motion
+      media.videoUrl = ""
+      scheduleSave()
+      syncForm()
+      paintMain()
+    } else if (action === "open-pexels" || action === "open-pixabay") {
+      const query = encodeURIComponent(document.getElementById("video-query").value.trim() || "news")
+      const href = action === "open-pexels"
+        ? "https://www.pexels.com/search/videos/" + query + "/"
+        : "https://pixabay.com/videos/search/" + query + "/"
+      window.open(href, "_blank", "noopener")
+    } else if (action === "pexels-search") searchPexels()
+    else if (action === "pexels-use") {
+      const media = targetMedia()
+      if (!media) return
+      media.kind = "video"
+      media.videoUrl = el.dataset.src
+      media.motion = ""
+      scheduleSave()
+      paintMain()
+      toast("Clipe do Pexels aplicado")
+    } else if (action === "video-toggle") togglePlayback(false)
+    else if (action === "video-all") togglePlayback(true)
+    else if (action === "news-animated") {
+      state.modalTemplate = state.modalTemplate || "editorial-impacto"
+      state.newsStart = true
+      createFrom(state.modalTemplate, document.getElementById("modal-name").value || "Notícia animada")
+    } else if (action === "export-video-slide") {
+      document.getElementById("export-menu").hidden = true
+      recordAnimated([state.slideIndex]).catch(() => { hideJob(); toast("Falha ao gerar o vídeo do slide") })
     } else if (action === "export-png") {
       document.getElementById("export-menu").hidden = true
       exportPng().catch(() => toast("Falha ao gerar o PNG"))
@@ -1472,7 +1963,8 @@
       exportZip().catch(() => { hideJob(); toast("Falha ao gerar o ZIP") })
     } else if (action === "export-video") {
       document.getElementById("export-menu").hidden = true
-      exportVideo().catch(() => { hideJob(); toast("Falha ao gerar o vídeo") })
+      const item = project()
+      recordAnimated(item.slides.map((_, index) => index)).catch(() => { hideJob(); toast("Falha ao gerar o vídeo") })
     } else if (action === "export-json") {
       document.getElementById("export-menu").hidden = true
       exportJson()
@@ -1684,16 +2176,45 @@
         if (wrap) wrap.hidden = modelSelect.value !== "custom"
       })
     }
+    const pexels = document.getElementById("pexels-key")
+    if (pexels) {
+      try { pexels.value = localStorage.getItem("ultra.maquina.pexels") || "" } catch (error) {}
+    }
+    const query = document.getElementById("video-query")
+    if (query) {
+      query.addEventListener("input", () => {
+        const media = targetMedia()
+        if (!media) return
+        media.videoQuery = query.value
+        scheduleSave()
+      })
+    }
     document.body.addEventListener("click", onClick)
     document.body.addEventListener("input", onField)
     document.body.addEventListener("change", (event) => {
       const el = event.target
       if (el.id === "editor-template") switchTemplate(el.value)
+      if (el.id === "video-file" && el.files[0]) {
+        const media = targetMedia()
+        if (media) {
+          media.kind = "video"
+          media.videoUrl = URL.createObjectURL(el.files[0])
+          media.motion = ""
+          scheduleSave()
+          syncForm()
+          paintMain()
+          toast("Vídeo anexado a este slide")
+        }
+        el.value = ""
+      }
       if (el.id === "photo-file" && el.files[0]) {
         const reader = new FileReader()
         reader.onload = () => {
-          currentSlide().media.src = reader.result
-          state.selection = "media"
+          const media = targetMedia()
+          if (!media) return
+          media.src = reader.result
+          media.kind = media.kind === "video" || media.kind === "motion" ? media.kind : "photo"
+          state.selection = state.mediaSide === "b" ? "photo-right" : "media"
           scheduleSave()
           syncForm()
           paintMain()
@@ -1729,7 +2250,8 @@
         importJson(el.files[0])
         el.value = ""
       }
-      if (el.dataset && el.dataset.bind) onField(event)
+      if (el.dataset && (el.dataset.bind || el.dataset.itemIndex != null)) onField(event)
+      if (el.id === "slide-layout" || el.id === "cta-tone" || el.id === "slide-source" || el.id === "slide-metric") onField(event)
     })
     document.getElementById("project-search").addEventListener("input", (event) => {
       state.query = event.target.value

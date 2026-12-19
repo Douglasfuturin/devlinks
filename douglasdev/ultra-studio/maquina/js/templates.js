@@ -529,6 +529,68 @@
     },
   ]
 
+  M.EDITORIAL_SEQUENCE = [
+    "cover",
+    "contexto-escuro",
+    "timeline-laranja",
+    "timeline-clara",
+    "infografico-passos",
+    "claro-midia",
+    "contexto-escuro",
+    "cta-editorial",
+  ]
+
+  M.SLIDE_LAYOUTS = [
+    { id: "cover", label: "Capa" },
+    { id: "contexto-escuro", label: "Contexto Escuro" },
+    { id: "timeline-laranja", label: "Timeline Laranja" },
+    { id: "timeline-clara", label: "Linha do Tempo Clara" },
+    { id: "infografico-passos", label: "Infográfico 4 Passos" },
+    { id: "claro-midia", label: "Card Claro Mídia" },
+    { id: "cta-editorial", label: "CTA Final" },
+  ]
+
+  M.defaultItems = function defaultItems(layoutId) {
+    if (layoutId === "infografico-passos") {
+      return [
+        { label: "01", text: "Escolha uma tese só" },
+        { label: "02", text: "Mostre o dado que prova" },
+        { label: "03", text: "Corte o que não serve" },
+        { label: "04", text: "Feche com uma ação" },
+      ]
+    }
+    if (layoutId === "timeline-laranja" || layoutId === "timeline-clara") {
+      return [
+        { label: "2018", text: "O tema ainda era improviso" },
+        { label: "2021", text: "O critério virou rotina" },
+        { label: "2024", text: "A virada ficou mensurável" },
+      ]
+    }
+    return []
+  }
+
+  function editorialRest() {
+    return [
+      { role: "point", layout: "contexto-escuro", kicker: "02", headline: "O contexto muda quando o *dado* aparece", highlight: "dado", body: "A mídia segura o olhar. A métrica fecha o argumento.", metric: "3 em cada 4 param no primeiro quadro", source: "Fontes: observação editorial" },
+      { role: "point", layout: "timeline-laranja", kicker: "03", headline: "A virada cabe em *três marcos*", highlight: "três", body: "", items: M.defaultItems("timeline-laranja") },
+      { role: "point", layout: "timeline-clara", kicker: "04", headline: "A linha do tempo mostra a *ordem*", highlight: "ordem", body: "", items: [
+        { label: "Começo", text: "O problema aparece sem nome." },
+        { label: "Virada", text: "Um critério separa o ruído." },
+        { label: "Agora", text: "A sequência segura a leitura." },
+      ] },
+      { role: "point", layout: "infografico-passos", kicker: "05", headline: "Quatro passos para *aplicar* hoje", highlight: "aplicar", body: "", items: M.defaultItems("infografico-passos") },
+      { role: "point", layout: "claro-midia", kicker: "06", headline: "O bastidor prova o *método*", highlight: "método", body: "Mostre a cena real e uma frase curta.", source: "Fontes: bastidor do estúdio" },
+      { role: "point", layout: "contexto-escuro", kicker: "07", headline: "A lição prática cabe em uma *frase*", highlight: "frase", body: "Repita a tese com o destaque laranja e pare.", metric: "1 tese. 1 prova. 1 chamada." },
+      { role: "cta", layout: "cta-editorial", kicker: "08", headline: "Salva e comenta a palavra *mapa*", highlight: "mapa", body: "Eu te mando o roteiro dos 8 slides.", ctaTone: "dark" },
+    ]
+  }
+
+  M.TEMPLATES.forEach((template) => {
+    if (template.category !== "Capas Editoriais" || !template.sample || !template.sample[0]) return
+    const cover = Object.assign({ layout: "cover" }, template.sample[0])
+    template.sample = [cover].concat(editorialRest())
+  })
+
   M.templateById = function templateById(id) {
     return M.TEMPLATES.find((template) => template.id === id) || M.TEMPLATES[0]
   }
@@ -547,6 +609,15 @@
       padTop: 0,
       padBottom: 0,
       radius: 0,
+      kind: "photo",
+      motion: "",
+      videoUrl: "",
+      trimStart: 0,
+      clipDuration: 4,
+      speed: 1,
+      loop: true,
+      muted: true,
+      videoQuery: "",
     }
   }
 
