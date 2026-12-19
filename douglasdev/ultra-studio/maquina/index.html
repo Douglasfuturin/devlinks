@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<!-- Página estática da Máquina de Carrosséis. O node build.js não gera este arquivo e não apaga esta pasta. -->
+<html lang="pt-BR" data-shell="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Máquina de Carrosséis · Ultra Studio</title>
+    <meta name="description" content="Editor de carrosséis estáticos e em vídeo no navegador. Templates, texto, mídia e exportação em PNG, ZIP e WebM." />
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" href="../../../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Caveat:wght@600;700&family=Great+Vibes&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@500;700;800&family=Poppins:wght@600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/app.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#inicio">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <b>ULTRA STUDIO</b><i>|</i><span>MÁQUINA</span>
+      </a>
+      <nav class="top-nav" aria-label="Máquina">
+        <a href="#inicio" data-nav="home">Dashboard</a>
+        <a href="#templates" data-nav="templates">Templates</a>
+        <a href="#editor" data-nav="editor">Editor</a>
+        <a href="#projetos" data-nav="projetos">Projetos</a>
+      </nav>
+      <div class="top-right">
+        <a class="back-link" id="offline-download" href="./pacote/maquina-carrosseis-ultra-studio.html" download="maquina-carrosseis-ultra-studio.html">Baixar versão offline</a>
+        <button type="button" class="shell-toggle" id="shell-toggle" data-action="shell" aria-pressed="true">Escuro</button>
+        <a class="back-link" href="../">Ultra Studio</a>
+      </div>
+    </header>
+
+    <main id="view-home" class="view">
+      <div class="wrap">
+        <section class="hero">
+          <div class="hero-main">
+            <h1>Crie carrosséis que <span>chamam atenção</span></h1>
+            <p>Templates editoriais, carrossel estático ou animado com vídeo da notícia, exportados em PNG, ZIP e vídeo direto no navegador.</p>
+            <div class="kpis">
+              <article class="kpi"><b>23</b><span>Templates</span></article>
+              <article class="kpi cream"><b>4:5</b><span>1:1 • 9:16</span></article>
+              <article class="kpi"><b>PNG</b><span>ZIP • Vídeo</span></article>
+            </div>
+          </div>
+          <aside class="hero-card">
+            <p>Atalho</p>
+            <h2>Um tema. Oito slides. Pronto para postar.</h2>
+            <button type="button" class="btn btn-go" data-action="open-modal">Novo Carrossel <span class="go" aria-hidden="true">↗</span></button>
+          </aside>
+        </section>
+        <div class="section-head">
+          <h2>Meus <span>projetos</span></h2>
+          <div class="pills" role="group" aria-label="Ordenar projetos">
+            <button type="button" class="pill on" data-action="sort" data-sort="recent">Recentes</button>
+            <button type="button" class="pill" data-action="sort" data-sort="az">A-Z</button>
+          </div>
+          <input id="project-search" class="search" type="search" placeholder="Buscar projeto" aria-label="Buscar projeto" />
+          <span class="grow"></span>
+          <button type="button" class="btn btn-ghost" data-action="open-modal">Novo projeto</button>
+        </div>
+        <div id="home-projects" class="project-grid"></div>
+        <div class="section-head">
+          <h2>Galeria de <span>templates</span></h2>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-go" data-action="open-modal">Novo Carrossel <span class="go" aria-hidden="true">↗</span></button>
+        </div>
+        <div id="home-templates" class="template-grid"></div>
+      </div>
+    </main>
+
+    <main id="view-templates" class="view" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Galeria de <span>templates</span></h2>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-go" data-action="open-modal">Novo Carrossel <span class="go" aria-hidden="true">↗</span></button>
+        </div>
+        <div id="page-templates" class="template-grid"></div>
+      </div>
+    </main>
+
+    <main id="view-projetos" class="view" hidden>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Meus <span>projetos</span></h2>
+          <span class="grow"></span>
+          <button type="button" class="btn btn-go" data-action="open-modal">Novo projeto <span class="go" aria-hidden="true">↗</span></button>
+        </div>
+        <div id="page-projects" class="project-grid"></div>
+      </div>
+    </main>
+
+    <main id="view-editor" class="view view-editor" hidden>
+      <div id="editor-empty" class="editor-empty">
+        <h2>Nenhum carrossel aberto</h2>
+        <p>Escolha um template para começar.</p>
+        <button type="button" class="btn btn-accent" data-action="open-modal">+ NOVO CARROSSEL</button>
+      </div>
+      <div id="editor-app" class="editor-app" hidden>
+        <div class="editor-bar">
+          <label>PROPORÇÃO
+            <select id="ratio" data-bind="ratio" aria-label="Proporção">
+              <option value="4:5">4:5 (1080×1350)</option>
+              <option value="1:1">1:1 (1080×1080)</option>
+              <option value="9:16">9:16 (1080×1920)</option>
+            </select>
+          </label>
+          <label>FORMATO
+            <select id="format" data-bind="format" aria-label="Formato">
+              <option value="static">Carrossel Estático</option>
+              <option value="video">Carrossel Animado (Vídeo)</option>
+            </select>
+          </label>
+          <div class="seg" role="group" aria-label="Tema">
+            <button type="button" data-action="theme" data-theme="light">Claro</button>
+            <button type="button" data-action="theme" data-theme="dark">Escuro</button>
+          </div>
+          <span class="dims" id="dims">1080×1350</span>
+          <span class="bar-spacer"></span>
+          <button type="button" class="btn btn-ghost" data-action="preview">Preview</button>
+          <button type="button" class="btn btn-ghost" id="save-btn" data-action="save">Salvar</button>
+          <div class="export-wrap">
+            <button type="button" class="btn btn-go" data-action="export-toggle" aria-expanded="false">Exportar <span class="go" aria-hidden="true">↗</span></button>
+            <div id="export-menu" class="export-menu" hidden>
+              <button type="button" data-action="export-png">PNG (slide atual)</button>
+              <button type="button" data-action="export-zip">ZIP (todos os slides)</button>
+              <button type="button" data-action="export-video-slide">Exportar Slide Atual em Vídeo (.webm / .mp4)</button>
+              <button type="button" data-action="export-video">Exportar Vídeo Completo (todos os slides)</button>
+              <button type="button" data-action="export-json">JSON do projeto</button>
+              <button type="button" data-action="import-json">Importar Projeto (.json)</button>
+            </div>
+          </div>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+        </div>
+        <div class="editor-body">
+          <aside class="side">
+            <section class="acc open" id="acc-ia">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-ia">TEMPLATES &amp; IA <span>▾</span></button>
+              <div class="acc-body">
+                <label class="field"><span>Template</span>
+                  <select id="editor-template" aria-label="Trocar template"></select>
+                </label>
+                <label class="field"><span>Tema do carrossel</span>
+                  <textarea id="prompt" data-bind="prompt" placeholder="Ex: 5 erros de iluminação que destroem seu ambiente"></textarea>
+                </label>
+                <label class="check"><input id="news-enabled" data-bind="news.enabled" type="checkbox" /> Basear em notícia</label>
+                <label class="field"><span>Texto ou resumo da notícia</span>
+                  <textarea id="news-text" data-bind="news.text" placeholder="Cole o resumo da notícia. Cada slide ganha um termo de vídeo."></textarea>
+                </label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="reheadline">Refazer Headline</button>
+                </div>
+                <button type="button" class="btn btn-go" id="produce-btn" data-action="produce" style="width:100%;margin-top:8px">Produzir <span class="go" aria-hidden="true">↗</span></button>
+                <div class="claude" id="claude-panel">
+                  <p class="claude-status" id="claude-status">Claude desconectado</p>
+                  <div class="seg claude-tabs" role="tablist" aria-label="Conectar ao Claude">
+                    <button type="button" id="claude-tab-api" data-action="claude-tab" data-tab="api" class="on">Claude API</button>
+                    <button type="button" id="claude-tab-chat" data-action="claude-tab" data-tab="chat">Claude Chat / Code</button>
+                  </div>
+                  <div id="claude-api">
+                    <p class="help">A chave fica só neste navegador. Ela sai da máquina apenas na chamada oficial da Anthropic.</p>
+                    <label class="field"><span>Chave da API</span>
+                      <input id="llm-key" type="password" autocomplete="off" placeholder="sk-ant-..." />
+                    </label>
+                    <label class="field"><span>Modelo</span>
+                      <select id="claude-model" aria-label="Modelo Claude">
+                        <option value="claude-sonnet-4-20250514">Claude Sonnet 4 (Recomendado)</option>
+                        <option value="claude-3-7-sonnet-20250219">Claude 3.7 Sonnet</option>
+                        <option value="claude-3-5-haiku-20241022">Claude 3.5 Haiku (Rápido)</option>
+                        <option value="custom">Modelo customizado</option>
+                      </select>
+                    </label>
+                    <label class="field" id="claude-custom-wrap" hidden><span>Nome do modelo</span>
+                      <input id="claude-model-custom" type="text" autocomplete="off" placeholder="claude-..." />
+                    </label>
+                    <div class="row">
+                      <button type="button" class="btn btn-ghost" data-action="save-key">Salvar chave</button>
+                      <button type="button" class="btn btn-ghost" data-action="clear-key">Limpar chave</button>
+                      <button type="button" class="btn btn-ghost" id="claude-test" data-action="claude-test">Testar conexão</button>
+                    </div>
+                  </div>
+                  <div id="claude-chat" hidden>
+                    <p class="help">Para quem usa o Claude no site ou o Claude Code, sem criar chave de API.</p>
+                    <button type="button" class="btn btn-ghost" data-action="claude-copy">1. Copiar prompt para o Claude</button>
+                    <textarea id="claude-prompt" class="field" readonly hidden></textarea>
+                    <label class="field"><span>2. Colar resposta do Claude</span>
+                      <textarea id="claude-paste" placeholder="Cole o JSON puro ou o bloco ```json"></textarea>
+                    </label>
+                    <button type="button" class="btn btn-go" data-action="claude-mount">Montar carrossel <span class="go" aria-hidden="true">↗</span></button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="acc" id="acc-brand">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-brand">CAMPOS GLOBAIS <span>▾</span></button>
+              <div class="acc-body">
+                <label class="field"><span>@handle</span><input id="brand-handle" data-bind="brand.handle" type="text" /></label>
+                <label class="field"><span>Nome da marca</span><input id="brand-name" data-bind="brand.name" type="text" /></label>
+                <label class="field"><span>Tag do topo</span><input id="brand-tag" data-bind="brand.tag" type="text" placeholder="IA • Automação • Marketing" /></label>
+                <label class="check"><input id="brand-swipe" data-bind="brand.showSwipe" type="checkbox" /> Mostrar "arrasta pro lado →" nos slides 1..N-1</label>
+                <div class="row">
+                  <label class="field"><span>Fundo</span><input id="brand-bg" type="color" /></label>
+                  <label class="field"><span>Texto</span><input id="brand-text" type="color" /></label>
+                  <label class="field"><span>Destaque</span><input id="brand-accent" type="color" /></label>
+                </div>
+                <button type="button" class="btn btn-ghost" data-action="apply-brand">Aplicar em todos os slides</button>
+              </div>
+            </section>
+            <section class="acc" id="acc-text">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-text">TEXTO <span>▾</span></button>
+              <div class="acc-body">
+                <div class="seg" id="text-target">
+                  <button type="button" data-action="text-target" data-target="headline">Headline</button>
+                  <button type="button" data-action="text-target" data-target="body">Corpo</button>
+                </div>
+                <label class="field"><span>Layout deste slide</span>
+                  <select id="slide-layout" aria-label="Layout deste slide"></select>
+                </label>
+                <label class="field" id="cta-tone-wrap" hidden><span>Fundo do CTA</span>
+                  <select id="cta-tone">
+                    <option value="dark">Escuro</option>
+                    <option value="orange">Laranja</option>
+                  </select>
+                </label>
+                <label class="field"><span>Headline</span><textarea id="text-headline" data-bind="slide.headline"></textarea></label>
+                <label class="field"><span>Subtítulo / corpo</span><textarea id="text-body" data-bind="slide.body"></textarea></label>
+                <label class="field" id="metric-wrap" hidden><span>Dado / métrica</span><input id="slide-metric" type="text" /></label>
+                <label class="field"><span>Fontes (rodapé)</span><input id="slide-source" type="text" placeholder="Fontes: ..." /></label>
+                <div id="slide-items" hidden>
+                  <p class="inline-label">MARCOS / PASSOS</p>
+                  <div id="item-list"></div>
+                  <div class="row">
+                    <button type="button" class="btn btn-ghost" data-action="item-add">Adicionar item</button>
+                    <button type="button" class="btn btn-ghost" data-action="item-remove">Remover item</button>
+                  </div>
+                </div>
+                <p class="inline-label">DESTAQUE DE PALAVRA</p>
+                <div id="chips" class="chips"></div>
+                <label class="field"><span>Família tipográfica</span><select id="text-font" data-bind="style.font"></select></label>
+                <div class="row">
+                  <button type="button" class="toggle" id="style-bold" data-action="style-toggle" data-key="bold">B</button>
+                  <button type="button" class="toggle" id="style-italic" data-action="style-toggle" data-key="italic">I</button>
+                  <button type="button" class="toggle" id="style-upper" data-action="style-toggle" data-key="upper">AA</button>
+                  <button type="button" class="align-btn" data-action="align" data-align="left" aria-label="Alinhar à esquerda">E</button>
+                  <button type="button" class="align-btn" data-action="align" data-align="center" aria-label="Centralizar">C</button>
+                  <button type="button" class="align-btn" data-action="align" data-align="right" aria-label="Alinhar à direita">D</button>
+                </div>
+                <label class="field"><span>Tamanho <output id="out-size"></output></span><input id="text-size" data-bind="style.size" type="range" min="24" max="140" step="1" /></label>
+                <label class="field"><span>Altura de linha <output id="out-lh"></output></span><input id="text-lh" data-bind="style.lineHeight" type="range" min="0.8" max="1.6" step="0.01" /></label>
+                <label class="field"><span>Letter-spacing <output id="out-track"></output></span><input id="text-track" data-bind="style.tracking" type="range" min="-4" max="12" step="0.1" /></label>
+                <label class="field"><span>Cor</span><input id="text-color" data-bind="style.color" type="color" /></label>
+                <p class="help">Destaque: envolva um trecho com *asteriscos*, ou selecione o texto e use o botão.</p>
+                <button type="button" class="btn btn-ghost" data-action="mark-selection">Destacar seleção</button>
+              </div>
+            </section>
+            <section class="acc" id="acc-pos">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-pos">POSIÇÃO &amp; CAIXAS <span>▾</span></button>
+              <div class="acc-body">
+                <label class="field"><span>Elemento</span>
+                  <select id="pos-element" aria-label="Elemento ativo">
+                    <option value="headline">Título</option>
+                    <option value="body">Corpo</option>
+                    <option value="card">Caixa / Card</option>
+                    <option value="eyebrow">Selo / Eyebrow</option>
+                    <option value="author">Autor</option>
+                    <option value="bar">Barra Topo</option>
+                    <option value="split">Divisão Split</option>
+                    <option value="items">Marcos / Passos</option>
+                    <option value="source">Fontes</option>
+                    <option value="metric">Dado</option>
+                  </select>
+                </label>
+                <label class="check"><input id="pos-visible" type="checkbox" checked /> Mostrar elemento</label>
+                <label class="field"><span>Posição X <output id="out-pos-x"></output></span><input id="pos-x" type="range" min="-420" max="420" step="1" /></label>
+                <label class="field"><span>Posição Y <output id="out-pos-y"></output></span><input id="pos-y" type="range" min="-500" max="500" step="1" /></label>
+                <label class="field"><span>Largura (%) <output id="out-pos-w"></output></span><input id="pos-w" type="range" min="30" max="100" step="1" /></label>
+                <label class="field"><span>Padding interno <output id="out-pos-pad"></output></span><input id="pos-pad" type="range" min="8" max="80" step="1" /></label>
+                <label class="field"><span>Raio da borda <output id="out-pos-radius"></output></span><input id="pos-radius" type="range" min="0" max="80" step="1" /></label>
+                <label class="field"><span>Tamanho da fonte <output id="out-pos-size"></output></span><input id="pos-size" type="range" min="18" max="140" step="1" /></label>
+                <label class="field"><span>Opacidade do degradê <output id="out-pos-fade"></output></span><input id="pos-fade" type="range" min="0" max="1" step="0.01" /></label>
+                <label class="field"><span>Altura da divisão <output id="out-pos-split-h"></output></span><input id="pos-split-h" type="range" min="40" max="75" step="1" /></label>
+                <label class="field"><span>Posição da linha vertical <output id="out-pos-split-x"></output></span><input id="pos-split-x" type="range" min="20" max="80" step="1" /></label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="center-x">Centralizar X</button>
+                  <button type="button" class="btn btn-ghost" data-action="reset-layout">Resetar posições</button>
+                </div>
+                <label class="check"><input id="pos-verified" type="checkbox" checked /> Selo verificado</label>
+                <label class="check"><input id="pos-divider" type="checkbox" checked /> Divisor do card</label>
+                <label class="check"><input id="pos-pill" type="checkbox" checked /> Pill laranja</label>
+                <label class="field"><span>Topo esquerda</span><input id="chrome-left" type="text" /></label>
+                <label class="field"><span>Topo centro</span><input id="chrome-center" type="text" /></label>
+                <label class="field"><span>Topo direita</span><input id="chrome-right" type="text" /></label>
+                <label class="field"><span>Selo / eyebrow</span><input id="chrome-eyebrow" type="text" /></label>
+                <label class="field"><span>Pill</span><input id="chrome-pill" type="text" /></label>
+                <label class="field"><span>Categoria do card</span><input id="chrome-category" type="text" /></label>
+                <label class="field"><span>Cor do card</span><input id="chrome-card-color" type="color" /></label>
+                <label class="field"><span>Cor da base</span><input id="chrome-base-color" type="color" /></label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="upload-left">Foto esquerda</button>
+                  <button type="button" class="btn btn-ghost" data-action="upload-right">Foto direita</button>
+                </div>
+                <input id="split-file" type="file" accept="image/*" hidden />
+              </div>
+            </section>
+            <section class="acc" id="acc-media">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-media">MÍDIA <span>▾</span></button>
+              <div class="acc-body">
+                <div class="seg" id="media-side">
+                  <button type="button" data-action="media-side" data-side="a">Mídia esquerda</button>
+                  <button type="button" data-action="media-side" data-side="b">Mídia direita</button>
+                </div>
+                <div class="seg" id="media-kind">
+                  <button type="button" data-action="media-kind" data-kind="photo">Foto</button>
+                  <button type="button" data-action="media-kind" data-kind="video">Vídeo</button>
+                </div>
+                <p class="help" id="media-side-label">Mídia do slide. No Split, Foto esquerda e Foto direita ficam independentes.</p>
+                <button type="button" class="btn btn-ghost" data-action="swap-photo">Enviar foto</button>
+                <input id="photo-file" type="file" accept="image/*" hidden />
+                <button type="button" class="btn btn-ghost" data-action="upload-video">Enviar vídeo</button>
+                <input id="video-file" type="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov" hidden />
+                <label class="field"><span>URL direta do vídeo</span>
+                  <input id="video-url" type="url" placeholder="https://.../clip.mp4" />
+                </label>
+                <button type="button" class="btn btn-ghost" data-action="use-video-url">Usar esta URL</button>
+                <label class="field"><span>Busca de vídeo da notícia</span>
+                  <input id="video-query" type="text" />
+                </label>
+                <label class="field"><span>Chave Pexels (opcional)</span>
+                  <input id="pexels-key" type="password" autocomplete="off" placeholder="Fica só neste navegador" />
+                </label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="pexels-search">Buscar no Pexels</button>
+                  <button type="button" class="btn btn-ghost" data-action="open-pexels">Abrir Pexels</button>
+                  <button type="button" class="btn btn-ghost" data-action="open-pixabay">Abrir Pixabay</button>
+                </div>
+                <div id="pexels-results" class="pexels-results"></div>
+                <p class="inline-label">FUNDOS EM MOVIMENTO</p>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="pulso">Pulso Editorial</button>
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="grade">Grade Notícia</button>
+                  <button type="button" class="btn btn-ghost" data-action="motion" data-motion="particulas">Partículas Quentes</button>
+                </div>
+                <label class="field"><span>Início do corte (s) <output id="out-trim"></output></span><input id="clip-trim" data-bind="media.trimStart" type="range" min="0" max="20" step="0.1" /></label>
+                <label class="field"><span>Duração do slide (s) <output id="out-clip"></output></span><input id="clip-duration" data-bind="media.clipDuration" type="range" min="1.5" max="8" step="0.1" /></label>
+                <label class="field"><span>Velocidade</span>
+                  <select id="clip-speed" data-bind="media.speed">
+                    <option value="0.5">0.5x</option>
+                    <option value="0.75">0.75x</option>
+                    <option value="1">1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                  </select>
+                </label>
+                <label class="check"><input id="clip-loop" data-bind="media.loop" type="checkbox" /> Loop</label>
+                <label class="check"><input id="clip-muted" data-bind="media.muted" type="checkbox" /> Mudo</label>
+                <div id="gallery" class="gallery" style="margin:8px 0"></div>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" data-action="remove-photo">Remover foto</button>
+                  <button type="button" class="btn btn-ghost" data-action="apply-media">Aplicar mídia em todos</button>
+                </div>
+                <label class="field"><span>Desfoque (Blur) <output id="out-blur"></output></span><input id="media-blur" data-bind="media.blur" type="range" min="0" max="40" step="0.5" /></label>
+                <label class="field"><span>Saturação</span><input data-bind="media.saturation" type="range" min="0" max="2.4" step="0.02" /></label>
+                <label class="field"><span>Brilho</span><input data-bind="media.brightness" type="range" min="0.2" max="2" step="0.02" /></label>
+                <label class="field"><span>Contraste</span><input data-bind="media.contrast" type="range" min="0.2" max="2" step="0.02" /></label>
+                <label class="field"><span>Zoom / escala</span><input data-bind="media.scale" type="range" min="0.6" max="2.4" step="0.01" /></label>
+                <label class="field"><span>Posição X</span><input data-bind="media.x" type="range" min="-0.6" max="0.6" step="0.01" /></label>
+                <label class="field"><span>Posição Y</span><input data-bind="media.y" type="range" min="-0.6" max="0.6" step="0.01" /></label>
+                <label class="field"><span>Opacidade</span><input data-bind="media.opacity" type="range" min="0" max="1" step="0.01" /></label>
+                <label class="field"><span>Preenchimento superior</span><input data-bind="media.padTop" type="range" min="0" max="240" step="1" /></label>
+                <label class="field"><span>Preenchimento inferior</span><input data-bind="media.padBottom" type="range" min="0" max="240" step="1" /></label>
+                <label class="field"><span>Raio da borda</span><input data-bind="media.radius" type="range" min="0" max="240" step="1" /></label>
+              </div>
+            </section>
+            <section class="acc" id="acc-color">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-color">CORES &amp; FUNDO <span>▾</span></button>
+              <div class="acc-body">
+                <label class="field"><span>Cor de fundo</span><input id="color-bg" data-bind="colors.bg" type="color" /></label>
+                <label class="field"><span>Gradiente / overlay</span>
+                  <select id="color-overlay" data-bind="colors.overlay">
+                    <option value="">Padrão do template</option>
+                    <option value="none">Nenhum</option>
+                    <option value="bottom">Escuro na base</option>
+                    <option value="full-dark">Escuro chapado</option>
+                    <option value="light">Claro</option>
+                  </select>
+                </label>
+                <label class="field"><span>Opacidade do overlay</span><input id="color-op" data-bind="colors.overlayOpacity" type="range" min="0" max="0.9" step="0.01" /></label>
+                <label class="field"><span>Textura</span>
+                  <select id="color-texture" data-bind="colors.texture">
+                    <option value="">Padrão do template</option>
+                    <option value="none">Nenhuma</option>
+                    <option value="grid">Grade editorial</option>
+                    <option value="noise">Granulado / noise</option>
+                    <option value="halftone">Halftone</option>
+                  </select>
+                </label>
+              </div>
+            </section>
+            <section class="acc" id="acc-video">
+              <button type="button" class="acc-head" data-action="acc" data-acc="acc-video">VÍDEO &amp; ANIMAÇÃO <span>▾</span></button>
+              <div class="acc-body">
+                <label class="field"><span>Duração por slide <output id="out-dur"></output></span><input id="video-duration" data-bind="video.duration" type="range" min="1.5" max="6" step="0.1" /></label>
+                <label class="field"><span>Estilo de Animação / Desenho</span>
+                  <select id="anim-style" aria-label="Estilo de Animação / Desenho"></select>
+                </label>
+                <label class="field"><span>Animação de entrada do texto</span>
+                  <select id="text-anim" data-bind="video.textAnim">
+                    <option value="rise">Subida Suave</option>
+                    <option value="slide">Slide Lateral</option>
+                    <option value="zoom">Zoom Editorial</option>
+                    <option value="progressive">Destaque Progressivo</option>
+                    <option value="none">Sem animação</option>
+                  </select>
+                </label>
+                <label class="field"><span>Transição entre slides</span>
+                  <select id="video-transition" data-bind="video.transition">
+                    <option value="fade">Crossfade</option>
+                    <option value="slide">Deslizar</option>
+                    <option value="kenburns">Zoom Suave</option>
+                    <option value="cut">Corte Seco</option>
+                  </select>
+                </label>
+                <label class="check"><input id="news-bar" data-bind="video.newsBar" type="checkbox" /> Barra de progresso da notícia</label>
+                <label class="check"><input id="news-badge" data-bind="video.newsBadge" type="checkbox" /> Selo pulsante</label>
+                <label class="field"><span>Texto do selo</span><input id="badge-text" data-bind="video.badgeText" type="text" placeholder="AGORA" /></label>
+                <div class="row">
+                  <button type="button" class="btn btn-ghost" id="video-play" data-action="video-toggle">▶ Play</button>
+                  <button type="button" class="btn btn-ghost" data-action="video-all">Tocar todos</button>
+                </div>
+                <p class="help">O preview e a exportação rodam a 30fps no canvas, com o vídeo do slide e a animação do texto.</p>
+                <button type="button" class="btn btn-ghost" data-action="pick-audio">Escolher trilha</button>
+                <input id="audio-file" type="file" accept="audio/mpeg,audio/wav,audio/mp3,audio/*" hidden />
+                <p class="help" id="audio-name">Sem trilha</p>
+              </div>
+            </section>
+          </aside>
+          <div class="center">
+            <div class="stage" id="stage">
+              <div class="stage-frame" id="stage-frame">
+                <canvas id="stage-canvas" width="1080" height="1350"></canvas>
+                <div id="guide-x" class="guide-x" hidden></div>
+                <div id="guide-y" class="guide-y" hidden></div>
+                <div id="sel-frame" hidden><span id="sel-label"></span></div>
+                <textarea id="inline-edit" hidden></textarea>
+              </div>
+            </div>
+            <div id="media-float" class="media-float" hidden>
+              <label>Brilho<input data-bind="media.brightness" type="range" min="0.2" max="2" step="0.02" /></label>
+              <label>Contraste<input data-bind="media.contrast" type="range" min="0.2" max="2" step="0.02" /></label>
+              <label>Escala<input data-bind="media.scale" type="range" min="0.6" max="2.4" step="0.01" /></label>
+              <label>Opacidade<input data-bind="media.opacity" type="range" min="0" max="1" step="0.01" /></label>
+              <button type="button" class="btn btn-ghost" data-action="swap-photo">Trocar</button>
+              <button type="button" class="btn btn-ghost" data-action="remove-photo">Remover</button>
+            </div>
+            <div class="zoombar">
+              <button type="button" data-action="zoom" data-dir="-1" aria-label="Diminuir">−</button>
+              <span id="zoom-label">Ajustar</span>
+              <button type="button" data-action="zoom" data-dir="1" aria-label="Aumentar">+</button>
+              <button type="button" data-action="zoom-100">100%</button>
+              <button type="button" data-action="zoom-fit">Ajustar</button>
+            </div>
+          </div>
+          <aside class="rail">
+            <div class="rail-head">
+              <span>SLIDES</span>
+              <button type="button" class="btn btn-accent" data-action="add-slide">+ Adicionar slide</button>
+            </div>
+            <div id="thumbs" class="thumbs"></div>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <div id="modal" class="overlay" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-head">
+          <h2 id="modal-title" style="margin:0;font-size:16px">Novo carrossel</h2>
+          <input id="modal-search" class="search" type="search" placeholder="Buscar" aria-label="Buscar" />
+          <span class="grow"></span>
+          <button type="button" class="btn btn-ghost" data-action="close-modal">Fechar</button>
+        </div>
+        <div id="cats" class="cats"></div>
+        <div id="modal-grid" class="modal-grid"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-action="close-modal">Cancelar</button>
+          <input id="modal-name" type="text" placeholder="Falta dar nome ao carrossel" aria-label="Nome do carrossel" />
+          <div class="seg" id="modal-format">
+            <button type="button" class="on" data-action="modal-format" data-format="static">Estático</button>
+            <button type="button" data-action="modal-format" data-format="video">Carrossel Animado (Vídeo)</button>
+          </div>
+          <button type="button" class="btn btn-ghost" data-action="news-animated">Notícia Animada (com Vídeo)</button>
+          <button type="button" class="btn btn-go" id="create-btn" data-action="create" disabled>Criar Carrossel <span class="go" aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="preview" class="overlay" hidden>
+      <div class="preview-modal" role="dialog" aria-modal="true" aria-label="Pré-visualização">
+        <header>
+          <strong id="preview-title">Preview</strong>
+          <button type="button" class="btn btn-ghost" data-action="close-preview">Fechar</button>
+        </header>
+        <canvas id="preview-canvas" width="540" height="675"></canvas>
+        <div class="preview-controls">
+          <button type="button" class="btn btn-ghost" data-action="preview-prev" aria-label="Anterior">←</button>
+          <button type="button" class="btn btn-accent" id="preview-play" data-action="preview-toggle">Pausar</button>
+          <button type="button" class="btn btn-ghost" data-action="preview-next" aria-label="Próximo">→</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="job" class="job" hidden>
+      <div class="job-card">
+        <strong id="job-label">Exportando</strong>
+        <div class="job-track"><span id="job-bar"></span></div>
+      </div>
+    </div>
+    <div id="toast" class="toast" hidden role="status"></div>
+
+    <script src="js/zip.js"></script>
+    <script src="js/templates.js"></script>
+    <script src="js/engine.js"></script>
+    <script src="js/motion.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

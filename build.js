@@ -821,6 +821,7 @@ function build() {
     ...(rootId ? [directoryCanonical] : [`${base}/`]),
     ...profiles.map((profile) => profileCanonical(profile, base)),
     `${base}/douglasdev/ultra-studio/`,
+    `${base}/douglasdev/ultra-studio/maquina/`,
   ]
   writeText(
     path.join(ROOT, "sitemap.xml"),
@@ -1157,6 +1158,20 @@ function assertBuilt(profiles) {
   }
   const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")
   expect(sitemap, "/douglasdev/ultra-studio/", "Sitemap sem a página do Ultra Studio")
+  const maquinaIndex = path.join(ROOT, "douglasdev", "ultra-studio", "maquina", "index.html")
+  if (!fs.existsSync(maquinaIndex)) {
+    throw new Error("douglasdev/ultra-studio/maquina/index.html ausente. O build não pode apagar essa página.")
+  }
+  const maquinaHtml = fs.readFileSync(maquinaIndex, "utf8")
+  reject(maquinaHtml, "Página gerada por build.js", "build.js sobrescreveu a Máquina de Carrosséis")
+  expect(maquinaHtml, "ULTRA STUDIO", "Máquina sem a marca Ultra Studio")
+  expect(maquinaHtml, "PRODUZIR", "Máquina sem o botão de produzir")
+  for (const file of ["css/app.css", "js/app.js", "js/render.js", "js/engine.js", "js/templates.js", "js/zip.js"]) {
+    if (!fs.existsSync(path.join(ROOT, "douglasdev", "ultra-studio", "maquina", file))) {
+      throw new Error("Arquivo da Máquina ausente: " + file)
+    }
+  }
+  expect(sitemap, "/douglasdev/ultra-studio/maquina/", "Sitemap sem a Máquina de Carrosséis")
 }
 
 build()
